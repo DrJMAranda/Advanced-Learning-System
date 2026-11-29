@@ -18,14 +18,16 @@
         }
 
         /* Locked (0, 0) Left Stage for Kay-T */
-        #kt-stage-frame {
+        #kt-stage {
             position: fixed;
             top: 0px;
             left: 0px;
-            border: 0;
+            box-sizing: border-box;
+            border: 1px solid #000000;
             margin: 0;
-            padding: 0;
+            padding: 10px;
             background: #FAF6EE;
+            overflow: hidden;
             z-index: 1;
         }
 
@@ -111,7 +113,7 @@
 <body>
 
     <!-- Kay-T Invariant (0, 0) Stage -->
-    <iframe id="kt-stage-frame" title="Kay-T Stage"></iframe>
+    <div id="kt-stage"></div>
 
     <!-- Docked Right Outline -->
     <aside id="right-outline-panel">
@@ -146,9 +148,18 @@
     <script>
         // Exact pixel constants for deterministic coordinate locking
         const GEOMETRY = {
-            cell:    { width: 360, height: 640, target: 'kt-cell.html' },
-            monitor: { width: 960, height: 640, target: 'kt-monitor.html' }
+            cell:    { width: 360, height: 640, name: 'kt-cell' },
+            monitor: { width: 960, height: 640, name: 'kt-monitor' }
         };
+
+        // Self-contained module definitions (zero external file calls)
+        function loadKtCell(stage) {
+            stage.innerHTML = '<strong>kt-cell</strong> locked at (0, 0) — 360x640';
+        }
+
+        function loadKtMonitor(stage) {
+            stage.innerHTML = '<strong>kt-monitor</strong> locked at (0, 0) — 960x640';
+        }
 
         function runHandshake() {
             const params = new URLSearchParams(window.location.search);
@@ -156,19 +167,19 @@
             const isCell = forcedMode === 'cell' || (forcedMode !== 'monitor' && window.innerWidth <= 768);
             const profile = isCell ? GEOMETRY.cell : GEOMETRY.monitor;
 
-            const frame = document.getElementById('kt-stage-frame');
-            frame.style.width = profile.width + 'px';
-            frame.style.height = profile.height + 'px';
-            frame.src = profile.target;
+            const stage = document.getElementById('kt-stage');
+            stage.style.width = profile.width + 'px';
+            stage.style.height = profile.height + 'px';
 
-            // On cell viewport, tuck outline unless toggled; on monitor, keep docked right
-            const outline = document.getElementById('right-outline-panel');
             if (isCell) {
-                outline.style.display = 'none';
+                loadKtCell(stage);
+                document.getElementById('right-outline-panel').style.display = 'none';
+            } else {
+                loadKtMonitor(stage);
             }
 
             document.getElementById('handshake-status').textContent =
-                `Target: ${profile.target} (${profile.width}x${profile.height}) @ (0,0)`;
+                `Active: ${profile.name} (${profile.width}x${profile.height}) @ (0,0)`;
         }
 
         function toggleDirectory() {
