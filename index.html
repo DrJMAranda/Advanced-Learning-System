@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Advanced Learning System - SEA Baseline</title>
+    <title>Advanced Learning System - SEA Self-Aware (+, +)</title>
     <style>
         /* Zero-margin deterministic reset: no flex, no reflow */
         html, body {
@@ -17,18 +17,41 @@
             font-family: 'Courier New', Courier, monospace;
         }
 
-        /* Locked (0, 0) Left Stage for Kay-T */
-        #kt-stage {
+        /* Quadrant I (+, +) Cartesian Stage */
+        #cartesian-stage {
             position: fixed;
             top: 0px;
             left: 0px;
+            margin: 0;
+            padding: 0;
+            background: #FAF6EE;
+            z-index: 1;
+        }
+
+        .kt-box {
+            position: absolute;
             box-sizing: border-box;
             border: 1px solid #000000;
             margin: 0;
-            padding: 10px;
+            padding: 12px;
             background: #FAF6EE;
             overflow: hidden;
-            z-index: 1;
+        }
+
+        .telemetry-table {
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 9pt;
+        }
+
+        .telemetry-table td, .telemetry-table th {
+            border: 1px solid #000000;
+            padding: 4px 8px;
+            text-align: left;
+        }
+
+        .telemetry-table th {
+            background: #EFE9DC;
         }
 
         /* Docked Right Outline & Fundamental Mathematics Directory */
@@ -112,8 +135,11 @@
 </head>
 <body>
 
-    <!-- Kay-T Invariant (0, 0) Stage -->
-    <div id="kt-stage"></div>
+    <!-- Quadrant I (+, +) Stage -->
+    <div id="cartesian-stage">
+        <div id="kt-monitor" class="kt-box"></div>
+        <div id="kt-cell" class="kt-box"></div>
+    </div>
 
     <!-- Docked Right Outline -->
     <aside id="right-outline-panel">
@@ -143,43 +169,132 @@
         <div id="sub-outline-container"></div>
     </aside>
 
-    <div id="handshake-status">Mode: Initializing...</div>
+    <div id="handshake-status">Probing environment...</div>
 
     <script>
-        // Exact pixel constants for deterministic coordinate locking
+        // Spec Constants (100 px = 1 inch, usable 6.5" x 9" live block)
+        const PX_PER_INCH   = 100;
+        const OUTLINE_WIDTH = 260;
+        const SISTER_GAP    = 10;
+
         const GEOMETRY = {
-            cell:    { width: 360, height: 640, name: 'kt-cell' },
-            monitor: { width: 960, height: 640, name: 'kt-monitor' }
+            monitorLandscape: { w: 900, h: 650 },
+            monitorPortrait:  { w: 650, h: 900 },
+            cell:             { w: 360, h: 640 }
         };
 
-        // Self-contained module definitions (zero external file calls)
-        function loadKtCell(stage) {
-            stage.innerHTML = '<strong>kt-cell</strong> locked at (0, 0) — 360x640';
+        // Self-probe: Big Sister measures her exact environment on arrival
+        function probeEnvironment() {
+            const innerW = window.innerWidth;
+            const innerH = window.innerHeight;
+            const dpr    = window.devicePixelRatio || 1;
+            const isMobileWidth = innerW <= 768;
+            const usableW = isMobileWidth ? innerW : Math.max(0, innerW - OUTLINE_WIDTH);
+
+            // Choose Big Sister's 6.5" x 9" orientation that fits actual vertical height
+            const monitorSpec = (innerH >= GEOMETRY.monitorPortrait.h)
+                ? GEOMETRY.monitorPortrait
+                : GEOMETRY.monitorLandscape;
+
+            // Total Quadrant I stage height H equals the tallest active module
+            const stageH = isMobileWidth
+                ? GEOMETRY.cell.h
+                : Math.max(monitorSpec.h, GEOMETRY.cell.h);
+
+            // Check if Little Sister fits beside Big Sister in remaining horizontal estate
+            const cellX = monitorSpec.w + SISTER_GAP;
+            const fitsDual = !isMobileWidth && (usableW >= (cellX + GEOMETRY.cell.w));
+
+            return {
+                screenW: screen.width,
+                screenH: screen.height,
+                availW:  screen.availWidth,
+                availH:  screen.availHeight,
+                innerW,
+                innerH,
+                usableW,
+                dpr,
+                isMobileWidth,
+                monitorSpec,
+                stageH,
+                cellX,
+                fitsDual
+            };
         }
 
-        function loadKtMonitor(stage) {
-            stage.innerHTML = '<strong>kt-monitor</strong> locked at (0, 0) — 960x640';
+        // Quadrant I (+, +) -> Browser Screen Transform:
+        // Screen X = x
+        // Screen Y = stageH - (y + h)
+        function placeBox(el, x, y, w, h, stageH) {
+            el.style.left   = x + 'px';
+            el.style.top    = (stageH - (y + h)) + 'px';
+            el.style.width  = w + 'px';
+            el.style.height = h + 'px';
         }
 
-        function runHandshake() {
-            const params = new URLSearchParams(window.location.search);
-            const forcedMode = params.get('mode'); // Optional ?mode=cell or ?mode=monitor override
-            const isCell = forcedMode === 'cell' || (forcedMode !== 'monitor' && window.innerWidth <= 768);
-            const profile = isCell ? GEOMETRY.cell : GEOMETRY.monitor;
+        function renderTelemetry(env) {
+            return `
+                <table class="telemetry-table">
+                    <thead>
+                        <tr><th>Given Metric</th><th>Measured Value</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>screen.width x height</td><td>${env.screenW} x ${env.screenH} px</td></tr>
+                        <tr><td>screen.availWidth x availHeight</td><td>${env.availW} x ${env.availH} px</td></tr>
+                        <tr><td>window.innerWidth x innerHeight</td><td>${env.innerW} x ${env.innerH} px</td></tr>
+                        <tr><td>Usable Stage Width (minus 260px outline)</td><td>${env.usableW} px</td></tr>
+                        <tr><td>window.devicePixelRatio (Zoom)</td><td>${env.dpr} (${Math.round(env.dpr * 100)}%)</td></tr>
+                        <tr><td>Quadrant I Stage Height (H)</td><td>${env.stageH} px</td></tr>
+                        <tr><td>Dual Sisters Side-by-Side</td><td>${env.fitsDual ? 'YES — cell @ (+' + env.cellX + ', +0)' : 'NO — single module active'}</td></tr>
+                    </tbody>
+                </table>
+            `;
+        }
 
-            const stage = document.getElementById('kt-stage');
-            stage.style.width = profile.width + 'px';
-            stage.style.height = profile.height + 'px';
+        function bootStage() {
+            const params     = new URLSearchParams(window.location.search);
+            const forcedMode = params.get('mode'); // Optional: ?mode=cell | monitor | dual
+            const env        = probeEnvironment();
 
-            if (isCell) {
-                loadKtCell(stage);
-                document.getElementById('right-outline-panel').style.display = 'none';
+            const stage     = document.getElementById('cartesian-stage');
+            const monitorEl = document.getElementById('kt-monitor');
+            const cellEl    = document.getElementById('kt-cell');
+            const outlineEl = document.getElementById('right-outline-panel');
+            const statusEl  = document.getElementById('handshake-status');
+
+            stage.style.height = env.stageH + 'px';
+
+            if (forcedMode === 'cell' || (forcedMode !== 'monitor' && forcedMode !== 'dual' && env.isMobileWidth)) {
+                stage.style.width = GEOMETRY.cell.w + 'px';
+                monitorEl.style.display = 'none';
+                cellEl.style.display = 'block';
+                placeBox(cellEl, 0, 0, GEOMETRY.cell.w, GEOMETRY.cell.h, env.stageH);
+                cellEl.innerHTML = `<strong>kt-cell</strong> @ (+0, +0) — ${GEOMETRY.cell.w}x${GEOMETRY.cell.h}` + renderTelemetry(env);
+                outlineEl.style.display = 'none';
+                statusEl.textContent = `Quad I (+,+): kt-cell @ (0,0) | H=${env.stageH}`;
+            } else if (forcedMode === 'dual' || (forcedMode !== 'monitor' && env.fitsDual)) {
+                const totalW = env.cellX + GEOMETRY.cell.w;
+                stage.style.width = totalW + 'px';
+                monitorEl.style.display = 'block';
+                cellEl.style.display = 'block';
+
+                placeBox(monitorEl, 0, 0, env.monitorSpec.w, env.monitorSpec.h, env.stageH);
+                placeBox(cellEl, env.cellX, 0, GEOMETRY.cell.w, GEOMETRY.cell.h, env.stageH);
+
+                monitorEl.innerHTML = `<strong>kt-monitor</strong> (Big Sister) @ (+0, +0) — ${env.monitorSpec.w}x${env.monitorSpec.h}` + renderTelemetry(env);
+                cellEl.innerHTML = `<strong>kt-cell</strong> (Little Sister) @ (+${env.cellX}, +0) — ${GEOMETRY.cell.w}x${GEOMETRY.cell.h}`;
+                outlineEl.style.display = 'block';
+                statusEl.textContent = `Quad I (+,+): mon@(0,0) + cell@(${env.cellX},0)`;
             } else {
-                loadKtMonitor(stage);
-            }
+                stage.style.width = env.monitorSpec.w + 'px';
+                monitorEl.style.display = 'block';
+                cellEl.style.display = 'none';
 
-            document.getElementById('handshake-status').textContent =
-                `Active: ${profile.name} (${profile.width}x${profile.height}) @ (0,0)`;
+                placeBox(monitorEl, 0, 0, env.monitorSpec.w, env.monitorSpec.h, env.stageH);
+                monitorEl.innerHTML = `<strong>kt-monitor</strong> (Big Sister) @ (+0, +0) — ${env.monitorSpec.w}x${env.monitorSpec.h}` + renderTelemetry(env);
+                outlineEl.style.display = 'block';
+                statusEl.textContent = `Quad I (+,+): kt-monitor @ (0,0) | H=${env.stageH}`;
+            }
         }
 
         function toggleDirectory() {
@@ -192,7 +307,8 @@
                 : '1. Fundamental Mathematics [+]';
         }
 
-        window.addEventListener('DOMContentLoaded', runHandshake);
+        window.addEventListener('DOMContentLoaded', bootStage);
+        window.addEventListener('resize', bootStage);
     </script>
 </body>
 </html>
