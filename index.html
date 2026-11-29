@@ -1,633 +1,225 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>SEA-Space — Time-Multiplexed (t) Upper/Lower Half-Screen Score</title>
-<style>
-  :root {
-    --page-bg: #FAF6EE;
-    --ink: #000000;
-    --pewter: #8A8D8F;
-    --late-bg: #080808;
-    --past-gray: #8E8E93;
-    --pres-green: #2E7D32;
-    --fut-blue: #1565C0;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: #1C1C1C;
-    color: var(--ink);
-    font-family: "IBM Plex Mono", "B612", "Courier New", monospace;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 14px;
-  }
-
-  .bar {
-    width: 8.5in;
-    background: #2A2A2A;
-    color: #FAF6EE;
-    padding: 8px 14px;
-    margin-bottom: 10px;
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    font-size: 12px;
-  }
-  .bar button, .bar select {
-    background: #FAF6EE;
-    color: #000000;
-    border: none;
-    padding: 4px 10px;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: bold;
-    cursor: pointer;
-  }
-
-  /* 1:1 MLA Stage with .25" Pewter Frame, Box-Free Interior */
-  .stage {
-    width: 8.5in;
-    min-height: 11in;
-    border: 0.25in solid var(--pewter);
-    background: var(--page-bg);
-    color: var(--ink);
-    padding: 0.55in;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    position: relative;
-  }
-
-  .score-header {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    opacity: 0.78;
-  }
-
-  /* Two Generous Time-Multiplexed Half-Screens */
-  .half-screen {
-    min-height: 3.6in;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    transition: opacity 120ms ease;
-  }
-
-  .actor-slot {
-    display: none;
-    width: 100%;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
-  .actor-slot.on-stage {
-    display: flex;
-  }
-
-  /* Referents (t0 Upper) */
-  .triptych-open {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 20px;
-    width: 100%;
-    text-align: center;
-  }
-  .t-pane { padding: 22px 10px; font-weight: bold; }
-  .t-past { background: var(--past-gray); color: #000000; }
-  .t-pres { background: var(--pres-green); color: #FFFFFF; }
-  .t-fut  { background: var(--fut-blue); color: #FFFFFF; }
-
-  .scale-open {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 20px;
-    width: 100%;
-    align-items: end;
-    text-align: center;
-    font-weight: bold;
-  }
-  .s-step { padding: 12px 8px; }
-  .s1 { height: 110px; background: rgba(0,0,0,0.06); }
-  .s2 { height: 165px; background: rgba(0,0,0,0.12); }
-  .s3 { height: 220px; background: rgba(255, 179, 0, 0.35); }
-
-  /* Crystal (t2 Upper) — Full Room for Seamless Late Blend */
-  .late-blend {
-    width: 220px;
-    height: 220px;
-    background: var(--late-bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .spark {
-    width: 165px;
-    height: 165px;
-    border-radius: 50%;
-    background: radial-gradient(circle,
-      #FFFFFF 0%,
-      #FFF59D 18%,
-      #FF9800 42%,
-      rgba(255, 111, 0, 0.35) 66%,
-      rgba(8, 8, 8, 0) 76%);
-    opacity: 0;
-    transform: scale(0.75);
-    transition: opacity 90ms linear, transform 90ms linear;
-  }
-  .spark.on { opacity: 1; transform: scale(1.06); }
-
-  /* Compact Ocseme Pulse Row */
-  .ocseme-compact-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 22px;
-    margin: 8px 0;
-  }
-  .oc-pill {
-    font-size: 12px;
-    line-height: 20px;
-    height: 20px;
-    padding: 0 9px;
-    background: rgba(0, 0, 0, 0.08);
-    font-weight: bold;
-    transition: transform 90ms ease, background 90ms ease, color 90ms ease;
-  }
-  .oc-pill.on {
-    background: #000000;
-    color: #FAF6EE;
-    transform: translateY(-2px) scale(1.08);
-  }
-
-  /* Chesie Catfish Mouth (t1/t2 Lower — Only Visible While Speaking) */
-  .chesie-catfish {
-    text-align: center;
-    padding: 8px 10px;
-    min-height: 112px;
-    opacity: 0;
-    visibility: hidden;
-    transform: scale(0.95);
-    transition: opacity 90ms ease, transform 90ms ease, visibility 0s linear 90ms;
-  }
-  .chesie-catfish.active {
-    opacity: 1;
-    visibility: visible;
-    transform: scale(1);
-    transition: opacity 90ms ease, transform 90ms ease, visibility 0s linear 0s;
-  }
-  .big-mouth-word {
-    font-size: 44px;
-    line-height: 46px;
-    font-weight: 900;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-  }
-  .catfish-barbels {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 4px;
-  }
-  .barbel-side { font-size: 17px; font-weight: bold; letter-spacing: -1px; }
-  .catfish-jaw {
-    display: inline-block;
-    width: 116px;
-    height: 16px;
-    border-bottom: 4px solid #000000;
-    border-left: 3px solid #000000;
-    border-right: 3px solid #000000;
-    border-radius: 0 0 20px 20px;
-    background: rgba(0, 0, 0, 0.08);
-  }
-  .lip-clarity-cue {
-    font-size: 13px;
-    font-weight: bold;
-    margin-top: 6px;
-  }
-
-  /* Ground & R-Links (t3 Lower) */
-  .meaning-open {
-    font-size: 16px;
-    text-align: center;
-    max-width: 5.8in;
-    margin-bottom: 14px;
-  }
-  .r-group { display: flex; gap: 18px; justify-content: center; }
-  .r-cue {
-    background: transparent;
-    border: none;
-    border-bottom: 2px solid #000000;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: bold;
-    cursor: pointer;
-    padding: 3px 6px;
-  }
-
-  .score-footer {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    font-weight: bold;
-    opacity: 0.85;
-  }
-
-  .rest-screen {
-    display: none;
-    position: absolute;
-    inset: 0.55in;
-    background: var(--page-bg);
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .rest-screen.visible { display: flex; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Learning System - ONETH INTERACTIVE</title>
+    
+    <style>
+        /* CSS remains the same as the previous version */
+        :root {
+            --color-lighthouse: #f4f4f4; --color-stealth: #d3d3d3; --color-menu: #333; --color-accent-active: #ffdd88; 
+            --bevel-shadow-light: rgba(255, 255, 255, 0.7); --bevel-shadow-dark: rgba(0, 0, 0, 0.3);
+        }
+        .beveled-frame { box-shadow: inset 1px 1px 3px var(--bevel-shadow-light), inset -1px -1px 3px var(--bevel-shadow-dark); border: 1px solid var(--color-stealth); }
+        body { margin: 0; font-family: sans-serif; height: 100vh; display: flex; background: var(--color-lighthouse); }
+        #left-menu { width: 200px; background: var(--color-menu); color: white; padding: 15px; flex-shrink: 0; }
+        #content-wrapper { flex-grow: 1; display: flex; flex-direction: column; }
+        #scrolling-icon-bar { height: 96px; display: flex; overflow-x: scroll; overflow-y: hidden; background: var(--color-stealth); padding: 5px; flex-shrink: 0; }
+        .icon-button {
+            width: 96px; height: 100%; flex-shrink: 0; margin-right: 5px; cursor: pointer; padding: 4px;
+            border: none; background: none; display: flex; flex-direction: column; align-items: center;
+            justify-content: flex-start; box-sizing: border-box;
+        }
+        .icon-button img { height: 54px; width: 100%; object-fit: cover; margin-bottom: 5px; }
+        .icon-title {
+            font-size: 0.75em; color: var(--color-menu); font-weight: bold; text-align: center; line-height: 1.1;
+            width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        #content-area { flex-grow: 1; }
+        #main-flex-container { display: flex; height: 100%; }
+        #main-content { flex-grow: 1; padding: 20px; background: var(--color-lighthouse); overflow-y: auto; }
+        #video-wrapper-16-9 { width: 100%; padding-bottom: 56.25%; position: relative; background-color: black; margin-top: 20px; }
+        #video-container-aspect-lock { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        #video-player { width: 100%; height: 100%; }
+        #return-to-cards-btn-embedded {
+            position: absolute; top: 10px; left: 10px; z-index: 10; background: rgba(51, 51, 51, 0.7); color: white;
+            border: none; padding: 5px 10px; font-size: 1.2em; cursor: pointer; line-height: 1; border-radius: 3px;
+        }
+    </style>
 </head>
 <body>
-
-<div class="bar">
-  <div>
-    <strong>SEA-Space · t-Multiplex</strong> |
-    <select id="sceneSelect"></select>
-  </div>
-  <div style="display:flex; gap:8px;">
-    <button id="btnPlay">Play t0→t3</button>
-    <button id="btnLeap">Coquí Leap →</button>
-    <button id="btnRest">Rest now</button>
-  </div>
-</div>
-
-<div class="stage">
-  <div class="score-header">
-    <span id="movementLabel">MOVIMIENTO 00 · ES → EN</span>
-    <span id="timeBeatLabel">t0 · ANCLA + PRIMA L1</span>
-  </div>
-
-  <!-- UPPER HALF-SCREEN (Time-Multiplexed: t0 Imageme | t1 Athena | t2 Crystal | t3 25fps Motion) -->
-  <div class="half-screen" id="upperHalf">
-    <div class="actor-slot on-stage" id="uImageme"></div>
-
-    <div class="actor-slot" id="uAthena">
-      <svg width="195" height="235" viewBox="0 0 130 160" aria-label="Athena proportional viseme">
-        <path d="M24,72 Q24,18 65,18 Q106,18 106,72 L114,152 L16,152 Z" fill="#2C1E16"/>
-        <rect x="53" y="106" width="24" height="28" rx="6" fill="#C49A6C"/>
-        <path d="M18,154 Q65,124 112,154 Z" fill="#FAF6EE" stroke="#000000" stroke-width="2"/>
-        <ellipse cx="65" cy="70" rx="31" ry="40" fill="#D2A679" stroke="#000000" stroke-width="2"/>
-        <ellipse cx="52" cy="61" rx="6" ry="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
-        <circle cx="52" cy="61" r="3" fill="#5D3A1A"/><circle cx="52" cy="61" r="1.4" fill="#D48817"/>
-        <ellipse cx="78" cy="61" rx="6" ry="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
-        <circle cx="78" cy="61" r="3" fill="#5D3A1A"/><circle cx="78" cy="61" r="1.4" fill="#D48817"/>
-        <path d="M65,64 L62,77 L68,77" fill="none" stroke="#6E472B" stroke-width="1.6"/>
-        <ellipse id="mouth" cx="65" cy="91" rx="11" ry="3" fill="#6D1B1B" stroke="#000000" stroke-width="1.8"/>
-      </svg>
-    </div>
-
-    <div class="actor-slot" id="uCrystal">
-      <div class="late-blend">
-        <div class="spark" id="spark"></div>
-      </div>
-    </div>
-
-    <div class="actor-slot" id="uMotion">
-      <canvas id="mp25" width="320" height="84"></canvas>
-      <div style="font-size:12px; margin-top:8px;" id="motionNote"></div>
-    </div>
-  </div>
-
-  <!-- LOWER HALF-SCREEN (Time-Multiplexed: t0 L1 Pulse | t1-t2 L2 Pulse + Chesie | t3 Meaning & R-Links) -->
-  <div class="half-screen" id="lowerHalf">
-    <div class="actor-slot on-stage" id="lNativePulse">
-      <div style="font-size:12px; opacity:0.75;">PRIMA L1 (ESPAÑOL)</div>
-      <div class="ocseme-compact-row" id="upperOcsemes"></div>
-    </div>
-
-    <div class="actor-slot" id="lXenoStage">
-      <div class="chesie-catfish" id="chesie">
-        <div class="big-mouth-word">BIG MOUTH</div>
-        <div class="catfish-barbels">
-          <span class="barbel-side">~~~&lt;</span>
-          <span class="catfish-jaw" id="catfishJaw"></span>
-          <span class="barbel-side">&gt;~~~</span>
+    
+    <nav id="left-menu" class="beveled-frame">
+        <div id="credits">
+            <h3>Advanced Learning System</h3>
+            <p>Powered by Google Gemini</p>
         </div>
-        <div class="lip-clarity-cue" id="lipClarityCue"></div>
-      </div>
-      <div class="ocseme-compact-row" id="lowerOcsemes"></div>
+    </nav>
+
+    <div id="content-wrapper">
+        
+        <header id="scrolling-icon-bar" class="beveled-frame">
+            
+            <button class="icon-button beveled-frame" 
+                    onclick="launchVideo('https://storage.googleapis.com/noenbalde/Giddyap/AP1U1S1%20Meet%20The%20Digits.mp4', 'A1P1U1S1: The Journey Begins...')"
+                    title="The Journey Begins...">
+                <img src="https://storage.googleapis.com/noenbalde/Car%C3%A1tulas/The%20Journey%20Begins.jpg" alt="A1P1U1S1">
+                <span class="icon-title">A1P1U1S1</span>
+            </button>
+            
+            <button class="icon-button beveled-frame" 
+                    onclick="launchVideo('https://storage.googleapis.com/noenbalde/Giddyap/04%20AP1U1S2%20Counting%20through%20Four.mp4', 'A1P1U1S2: Mr. Zero, The First Something!')"
+                    title="Mr. Zero, The First Something!">
+                <img src="https://storage.googleapis.com/noenbalde/Car%C3%A1tulas/Mr.%20Zero%2C%20The%20First%20Something.jpg" alt="A1P1U1S2">
+                <span class="icon-title">A1P1U1S2</span>
+            </button>
+            
+            <button class="icon-button beveled-frame" 
+                    onclick="launchVideo('https://storage.googleapis.com/noenbalde/Giddyap/AP1U1S3T5-9%20250928%202033%20TN.mp4', 'A1P1U1S3: The Numeral Family')"
+                    title="The Numeral Family">
+                <img src="https://storage.googleapis.com/noenbalde/Car%C3%A1tulas/The%20Numeral%20Family.jpg" alt="A1P1U1S3">
+                <span class="icon-title">A1P1U1S3</span>
+            </button>
+            
+            <button class="icon-button beveled-frame" 
+                    onclick="launchVideo('https://storage.googleapis.com/noenbalde/Videos/Video%20Cien%20Diez%20Uno.mp4', 'Decillones: Counting Concepts')"
+                    title="Counting Concepts">
+                <img src="https://storage.googleapis.com/noenbalde/Car%C3%A1tulas/Decillones.jpg" alt="Decillones">
+                <span class="icon-title">Decillions</span>
+            </button>
+            
+            <button class="icon-button beveled-frame" 
+                    onclick="launchVideo('https://storage.googleapis.com/noenbalde/Videos/Video%20Cien%20Diez%20Uno.mp4', 'A1P1U1S4: The Zero\'s Journey')"
+                    title="The Zero's Journey">
+                <img src="https://storage.googleapis.com/noenbalde/Car%C3%A1tulas/The%20Zero's%20Journey.jpg" alt="A1P1U1S4">
+                <span class="icon-title">A1P1U1S4</span>
+            </button>
+            
+            <button class="icon-button beveled-frame" 
+                    onclick="launchVideo('https://storage.googleapis.com/noenbalde/Videos/Video%20Cien%2C%20Diez%20Uno.mp4', 'A1P1U2S1: Classification Gates')"
+                    title="Classification Gates">
+                <img src="https://storage.googleapis.com/noenbalde/Car%C3%A1tulas/Classification%20Gates.jpg" alt="A1P1U2S1">
+                <span class="icon-title">A1P1U2S1</span>
+            </button>
+            
+            <button class="icon-button beveled-frame" 
+                    onclick="launchVideo('https://storage.googleapis.com/noenbalde/Videos/Video%20Cien%20Diez%20Uno.mp4', 'A1P1U2S2: System Recalibration')"
+                    title="System Recalibration">
+                <img src="https://storage.googleapis.com/noenbalde/Car%C3%A1tulas/System%20Recalibration.jpg" alt="A1P1U2S2">
+                <span class="icon-title">A1P1U2S2</span>
+            </button>
+            
+        </header>
+
+        <div id="content-area">
+             <div id="main-flex-container">
+                <section id="main-content">
+                    <div id="module-view-container">
+                        <div id="landing-status-box" class="beveled-frame" style="padding: 25px; margin-top: 50px; text-align: center; background: white;">
+                            <h2>Welcome to the Advanced Learning System</h2>
+                            <p id="status-message">Select a module from the scrolling icon bar above to begin the ONETH experience.</p>
+                        </div>
+                        <div id="module-detail-panel" class="beveled-frame" style="display: none; padding: 30px; margin-top: 20px; text-align: center; background: white;">
+                            <h3 id="detail-code"></h3>
+                            <h2 id="detail-title" style="margin-bottom: 20px;"></h2>
+                            <button id="detail-control-btn" class="control-btn beveled-frame" onclick="toggleVideoPlayback()" style="width: 50%; padding: 15px; margin-top: 10px;">
+                                â–¶ Begin Module
+                            </button>
+                        </div>
+                    </div>
+                    <div id="video-wrapper-16-9" style="display:none;">
+                        <button id="return-to-cards-btn-embedded" onclick="closeVideo()">&larr;</button>
+                        <div id="video-container-aspect-lock">
+                            <video id="video-player" controls></video>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
     </div>
-
-    <div class="actor-slot" id="lGround">
-      <div class="meaning-open" id="plainMeaning"></div>
-      <div class="r-group" id="rGroup"></div>
-    </div>
-  </div>
-
-  <div class="score-footer">
-    <span id="coquiFoot">COQUÍ READY · MAX 2 ACTORS / BEAT</span>
-    <span>100×100×200 · 25px · 1:1 MLA</span>
-  </div>
-
-  <div class="rest-screen" id="restScreen">
-    <div style="font-size:28px; font-weight:bold;">Rest now</div>
-    <button id="btnContinue" style="padding:8px 18px; font-family:inherit; font-weight:bold; border:2px solid #000; background:#FFD54F; cursor:pointer;">Continue</button>
-  </div>
-</div>
-
-<script>
-const SCENES = [
-  {
-    code: "00",
-    title: "00 · Referente solar",
-    upper: ["·", "oc-1", "·"],
-    lower: ["vox-1", "·"],
-    accents: [1],
-    jawWidth: 118,
-    jawHeight: 16,
-    lipClarity: "Lectura labial: boca abierta y ancha en el golpe principal",
-    mouths: [{ rx: 16, ry: 12 }],
-    meaning: "Estrella que ilumina y entibia el día.",
-    links: [{ label: "Grado alto → 01", to: 1 }, { label: "Acción → 02", to: 2 }],
-    stop25: null,
-    art: () => `
-      <svg width="280" height="210" viewBox="0 0 240 160">
-        <circle cx="120" cy="80" r="40" fill="#FFB300" stroke="#000" stroke-width="2.5"/>
-        <g stroke="#000" stroke-width="2.5">
-          <line x1="120" y1="8" x2="120" y2="26"/><line x1="120" y1="134" x2="120" y2="152"/>
-          <line x1="48" y1="80" x2="66" y2="80"/><line x1="174" y1="80" x2="192" y2="80"/>
-          <line x1="68" y1="28" x2="82" y2="42"/><line x1="158" y1="118" x2="172" y2="132"/>
-          <line x1="172" y1="28" x2="158" y2="42"/><line x1="82" y1="118" x2="68" y2="132"/>
-        </g>
-      </svg>`
-  },
-  {
-    code: "01",
-    title: "01 · Escala superlativa",
-    upper: ["oc-1", "oc-2"],
-    lower: ["vox-1", "vox-2"],
-    accents: [1, 0],
-    jawWidth: 108,
-    jawHeight: 14,
-    lipClarity: "Lectura labial: apertura ancha al inicio → cierre breve al final",
-    mouths: [{ rx: 16, ry: 11 }, { rx: 10, ry: 4 }],
-    meaning: "El grado máximo de luz dentro de una serie.",
-    links: [{ label: "Base → 00", to: 0 }, { label: "Acción → 02", to: 2 }],
-    stop25: "scale",
-    motionNote: "25 fps · ascenso escalar",
-    art: () => `
-      <div class="scale-open">
-        <div class="s-step s1"><div style="font-size:26px;">☀</div></div>
-        <div class="s-step s2"><div style="font-size:34px;">☀☀</div></div>
-        <div class="s-step s3"><div style="font-size:44px;">☀☀☀</div></div>
-      </div>`
-  },
-  {
-    code: "02",
-    title: "02 · Verbo (gris / verde / azul)",
-    upper: ["oc-1", "oc-2"],
-    lower: ["vox-1", "vox-2"],
-    accents: [0, 1],
-    jawWidth: 124,
-    jawHeight: 18,
-    lipClarity: "Lectura labial: paso breve → descenso ancho en el impulso",
-    mouths: [{ rx: 9, ry: 6 }, { rx: 17, ry: 12 }],
-    meaning: "Impulsarse en el aire desde el apoyo.",
-    links: [{ label: "Base → 00", to: 0 }, { label: "Animales #100 → 99", to: 3 }],
-    stop25: "verb",
-    motionNote: "25 fps · gris → verde → azul",
-    art: () => `
-      <div class="triptych-open">
-        <div class="t-pane t-past"><div style="font-size:12px;">GRIS · PASADO</div><div style="font-size:32px;margin-top:8px;">●⎯⎯</div></div>
-        <div class="t-pane t-pres"><div style="font-size:12px;">VERDE · PRESENTE</div><div style="font-size:32px;margin-top:8px;">⎯●⎯</div></div>
-        <div class="t-pane t-fut"><div style="font-size:12px;">AZUL · FUTURO</div><div style="font-size:32px;margin-top:8px;">⎯⎯●</div></div>
-      </div>`
-  },
-  {
-    code: "99",
-    title: "99 · Animales (#100)",
-    upper: ["oc-1", "oc-2"],
-    lower: ["vox-1", "vox-2"],
-    accents: [1, 0],
-    jawWidth: 112,
-    jawHeight: 15,
-    lipClarity: "Lectura labial: ataque claro al comienzo del cierre de animales",
-    mouths: [{ rx: 16, ry: 11 }, { rx: 11, ry: 6 }],
-    meaning: "Pequeña rana arborícola; cierre reservado a animales.",
-    links: [{ label: "Inicio → 00", to: 0 }, { label: "Verbo → 02", to: 2 }],
-    stop25: null,
-    art: () => `
-      <svg width="280" height="210" viewBox="0 0 240 160">
-        <ellipse cx="120" cy="96" rx="52" ry="34" fill="#4CAF50" stroke="#000" stroke-width="2.5"/>
-        <circle cx="96" cy="66" r="14" fill="#81C784" stroke="#000" stroke-width="2.5"/>
-        <circle cx="144" cy="66" r="14" fill="#81C784" stroke="#000" stroke-width="2.5"/>
-        <circle cx="96" cy="66" r="5" fill="#000"/><circle cx="144" cy="66" r="5" fill="#000"/>
-        <path d="M98,103 Q120,116 142,103" fill="none" stroke="#000" stroke-width="2.5"/>
-      </svg>`
-  }
-];
-
-let idx = 0;
-let timers = [];
-let raf = null;
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let ctx = null;
-
-function tone(freq, ms, type = "sine", vol = 0.14) {
-  try {
-    if (!ctx) ctx = new AudioCtx();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(freq, ctx.currentTime);
-    g.gain.setValueAtTime(vol, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + ms / 1000);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(); o.stop(ctx.currentTime + ms / 1000);
-  } catch (e) {}
-}
-
-function coquiSound() {
-  tone(1380, 95, "sine", 0.14);
-  setTimeout(() => tone(2350, 140, "sine", 0.16), 115);
-}
-
-function showStageCast(upperId, lowerId, beatLabel) {
-  ["uImageme", "uAthena", "uCrystal", "uMotion"].forEach(id => {
-    document.getElementById(id).classList.toggle("on-stage", id === upperId);
-  });
-  ["lNativePulse", "lXenoStage", "lGround"].forEach(id => {
-    document.getElementById(id).classList.toggle("on-stage", id === lowerId);
-  });
-  document.getElementById("timeBeatLabel").textContent = beatLabel;
-}
-
-function setChesieSpeaking(speaking) {
-  document.getElementById("chesie").classList.toggle("active", speaking);
-}
-
-function stopAll() {
-  timers.forEach(clearTimeout);
-  timers = [];
-  if (raf) cancelAnimationFrame(raf);
-  setChesieSpeaking(false);
-}
-
-function runStop25(mode) {
-  const c = document.getElementById("mp25");
-  const g = c.getContext("2d");
-  let f = 0, last = 0;
-  const stepMs = 1000 / 25;
-  function loop(ts) {
-    if (ts - last >= stepMs) {
-      last = ts;
-      f = (f + 1) % 30;
-      g.clearRect(0, 0, c.width, c.height);
-      if (mode === "verb") {
-        const cols = ["#8E8E93", "#2E7D32", "#1565C0"];
-        g.fillStyle = cols[Math.floor(f / 10)];
-        g.fillRect(0, 0, c.width, c.height);
-        const x = 24 + (f / 29) * (c.width - 48);
-        const y = 60 - Math.sin((f / 29) * Math.PI) * 38;
-        g.fillStyle = "#FFFFFF";
-        g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.fill();
-      } else {
-        const k = Math.floor(f / 10);
-        for (let i = 0; i <= k; i++) {
-          g.fillStyle = i === 2 ? "#FFB300" : "#8A8D8F";
-          g.fillRect(36 + i * 88, 60 - i * 18, 62, 20 + i * 18);
+    
+    <script>
+        // JS remains the same
+        const player = document.getElementById('video-player');
+        const videoWrapper = document.getElementById('video-wrapper-16-9');
+        const embeddedReturnBtn = document.getElementById('return-to-cards-btn-embedded');
+        const moduleViewContainer = document.getElementById('module-view-container');
+        const statusMessage = document.getElementById('status-message');
+        const moduleDetailPanel = document.getElementById('module-detail-panel');
+        const detailCode = document.getElementById('detail-code');
+        const detailTitle = document.getElementById('detail-title');
+        const detailControlBtn = document.getElementById('detail-control-btn'); 
+        let currentModuleTitle = '';
+        let nextVideoSource = '';
+        
+        function toggleVideoPlayback() {
+            if (!nextVideoSource) {
+                alert("Error: No module loaded.");
+                showModules();
+                return;
+            }
+            if (videoWrapper.style.display !== 'block') {
+                playSelectedModule();
+                player.play(); 
+                detailControlBtn.textContent = 'âšâš Pause Module';
+                detailControlBtn.style.backgroundColor = 'var(--color-accent-active)';
+                detailControlBtn.style.color = 'var(--color-menu)';
+            } else if (player.paused) {
+                player.play();
+                detailControlBtn.textContent = 'âšâš Pause Module';
+                detailControlBtn.style.backgroundColor = 'var(--color-accent-active)';
+                detailControlBtn.style.color = 'var(--color-menu)';
+            } else {
+                player.pause();
+                detailControlBtn.textContent = 'â–¶ Resume Module';
+                detailControlBtn.style.backgroundColor = 'white';
+                detailControlBtn.style.color = 'black';
+            }
         }
-      }
-    }
-    raf = requestAnimationFrame(loop);
-  }
-  raf = requestAnimationFrame(loop);
-}
+        
+        function playSelectedModule() {
+            moduleViewContainer.style.display = 'none';
+            moduleDetailPanel.style.display = 'none'; 
+            videoWrapper.style.display = 'block';
+            embeddedReturnBtn.style.display = 'block'; 
+            player.src = nextVideoSource;
+            player.load(); 
+        }
+        
+        function showModules() {
+            moduleViewContainer.style.display = 'block'; 
+            document.getElementById('landing-status-box').style.display = 'block';
+            moduleDetailPanel.style.display = 'none';
+            videoWrapper.style.display = 'none';
+            embeddedReturnBtn.style.display = 'none'; 
+            player.pause();
+            player.removeAttribute('src'); 
+            player.load();
+            currentModuleTitle = '';
+            nextVideoSource = '';
+            statusMessage.textContent = 'Welcome back. Select a new icon to continue.'; 
+            detailControlBtn.textContent = 'â–¶ Begin Module';
+            detailControlBtn.style.backgroundColor = 'white';
+            detailControlBtn.style.color = 'black';
+        }
 
-function playMultiplexedScore() {
-  stopAll();
-  const s = SCENES[idx];
-  const upPills = [...document.querySelectorAll("#upperOcsemes .oc-pill")];
-  const loPills = [...document.querySelectorAll("#lowerOcsemes .oc-pill")];
-  const spark = document.getElementById("spark");
-  const mouth = document.getElementById("mouth");
+        function launchVideo(videoSource, moduleTitle) {
+            currentModuleTitle = moduleTitle; 
+            nextVideoSource = videoSource;
+            const parts = moduleTitle.split(':');
+            const code = parts[0].trim();
+            const title = parts.length > 1 ? parts.slice(1).join(':').trim() : moduleTitle;
+            detailCode.textContent = `Module Code: ${code}`;
+            detailTitle.textContent = title;
+            document.getElementById('landing-status-box').style.display = 'none';
+            moduleDetailPanel.style.display = 'block';
+            moduleViewContainer.style.display = 'block';
+        }
 
-  // t0: Upper = Imageme | Lower = L1 Prime Pulse
-  showStageCast("uImageme", "lNativePulse", "t0 · REFERENTE + PRIMA L1 (ES)");
-  upPills.forEach(p => p.classList.add("on"));
-  tone(330, 260, "triangle", 0.14);
+        function closeVideo() { showModules(); }
 
-  // t1: Upper = Athena Viseme | Lower = Chesie (speaks) + L2 Voxeme
-  timers.push(setTimeout(() => {
-    upPills.forEach(p => p.classList.remove("on"));
-    showStageCast("uAthena", "lXenoStage", "t1 · ATHENA VISEME + CHESIE L2");
-    s.accents.forEach((accent, b) => {
-      timers.push(setTimeout(() => {
-        loPills.forEach((el, j) => el.classList.toggle("on", j === b));
-        const m = s.mouths[b % s.mouths.length];
-        mouth.setAttribute("rx", m.rx);
-        mouth.setAttribute("ry", m.ry);
-        setChesieSpeaking(true);
-        tone(accent ? 620 : 490, 210, "sine", 0.17);
-        timers.push(setTimeout(() => {
-          mouth.setAttribute("rx", 11);
-          mouth.setAttribute("ry", 3);
-          setChesieSpeaking(false);
-        }, 230));
-      }, b * 360));
-    });
-  }, 950));
-
-  const t1Span = s.accents.length * 360 + 260;
-
-  // t2: Upper = Crystal Late Spark (ON/OFF) | Lower = L2 Pulse + Chesie strikes
-  timers.push(setTimeout(() => {
-    showStageCast("uCrystal", "lXenoStage", "t2 · CRYSTAL LATE + DUETO L2");
-    s.accents.forEach((accent, b) => {
-      timers.push(setTimeout(() => {
-        loPills.forEach((el, j) => el.classList.toggle("on", j === b));
-        spark.classList.add("on");
-        setChesieSpeaking(true);
-        tone(accent ? 620 : 490, 210, "sine", 0.17);
-        timers.push(setTimeout(() => {
-          spark.classList.remove("on");
-          setChesieSpeaking(false);
-        }, 230));
-      }, b * 360));
-    });
-  }, 950 + t1Span));
-
-  // t3: Upper = 25fps Motion (if present) or Referent | Lower = Meaning & R-Links
-  timers.push(setTimeout(() => {
-    loPills.forEach(el => el.classList.remove("on"));
-    setChesieSpeaking(false);
-    if (s.stop25) {
-      showStageCast("uMotion", "lGround", "t3 · 25 FPS + SENTIDO / R");
-      runStop25(s.stop25);
-    } else {
-      showStageCast("uImageme", "lGround", "t3 · SENTIDO + ENLACES R");
-    }
-  }, 950 + t1Span * 2));
-}
-
-function renderScene(i, leap = false) {
-  stopAll();
-  idx = i;
-  const s = SCENES[idx];
-  document.getElementById("sceneSelect").value = idx;
-  document.getElementById("movementLabel").textContent = `MOVIMIENTO ${s.code} · ES → EN`;
-  document.getElementById("uImageme").innerHTML = s.art();
-  document.getElementById("upperOcsemes").innerHTML = s.upper.map(x => `<span class="oc-pill">${x}</span>`).join("");
-  document.getElementById("lowerOcsemes").innerHTML = s.lower.map(x => `<span class="oc-pill">${x}</span>`).join("");
-  const jaw = document.getElementById("catfishJaw");
-  jaw.style.width = `${s.jawWidth}px`;
-  jaw.style.height = `${s.jawHeight}px`;
-  document.getElementById("lipClarityCue").textContent = s.lipClarity;
-  document.getElementById("plainMeaning").textContent = s.meaning;
-  document.getElementById("motionNote").textContent = s.motionNote || "";
-
-  const rGroup = document.getElementById("rGroup");
-  rGroup.innerHTML = "";
-  s.links.forEach(l => {
-    const b = document.createElement("button");
-    b.className = "r-cue";
-    b.textContent = l.label;
-    b.onclick = () => renderScene(l.to, true);
-    rGroup.appendChild(b);
-  });
-
-  if (leap) {
-    coquiSound();
-    document.getElementById("coquiFoot").textContent = `COQUÍ · ${s.code}`;
-  }
-  playMultiplexedScore();
-}
-
-const sel = document.getElementById("sceneSelect");
-SCENES.forEach((s, i) => {
-  const o = document.createElement("option");
-  o.value = i; o.textContent = s.title;
-  sel.appendChild(o);
-});
-sel.onchange = e => renderScene(Number(e.target.value), true);
-document.getElementById("btnPlay").onclick = playMultiplexedScore;
-document.getElementById("btnLeap").onclick = () => renderScene((idx + 1) % SCENES.length, true);
-document.getElementById("btnRest").onclick = () => {
-  stopAll();
-  document.getElementById("restScreen").classList.add("visible");
-};
-document.getElementById("btnContinue").onclick = () => {
-  document.getElementById("restScreen").classList.remove("visible");
-  playMultiplexedScore();
-};
-
-renderScene(0, false);
-</script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (player) {
+                player.addEventListener('ended', () => {
+                    alert(`Module "${currentModuleTitle}" has finished.`);
+                    showModules();
+                });
+            }
+            statusMessage.textContent = 'Select a module from the scrolling icon bar above to begin the ONETH experience.';
+            moduleDetailPanel.style.display = 'none';
+            document.getElementById('landing-status-box').style.display = 'block';
+        });
+    </script>
 </body>
 </html>
