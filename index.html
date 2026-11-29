@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>SEA-Space KTU — Gestalt Engine Working Model</title>
+<title>SEA-Space — Time-Multiplexed (t) Upper/Lower Half-Screen Score</title>
 <style>
   :root {
     --page-bg: #FAF6EE;
@@ -24,164 +24,111 @@
     padding: 14px;
   }
 
-  /* Control Bar (Administrator Demo Controls) */
-  .admin-bar {
+  .bar {
     width: 8.5in;
     background: #2A2A2A;
     color: #FAF6EE;
     padding: 8px 14px;
     margin-bottom: 10px;
     display: flex;
+    gap: 8px;
     flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
     justify-content: space-between;
     font-size: 12px;
-    border: 1px solid var(--pewter);
   }
-  .admin-bar button, .admin-bar select {
+  .bar button, .bar select {
     background: #FAF6EE;
     color: #000000;
-    border: 1px solid #000000;
+    border: none;
     padding: 4px 10px;
     font-family: inherit;
     font-size: 12px;
     font-weight: bold;
     cursor: pointer;
   }
-  .admin-bar button.active {
-    background: #FFD54F;
-  }
 
-  /* 1:1 MLA Page with .25" Pewter Frame */
-  .mla-frame {
+  /* 1:1 MLA Stage with .25" Pewter Frame, Box-Free Interior */
+  .stage {
     width: 8.5in;
     min-height: 11in;
     border: 0.25in solid var(--pewter);
     background: var(--page-bg);
     color: var(--ink);
-    padding: 0.45in;
+    padding: 0.55in;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     position: relative;
   }
 
-  /* Header / Status Strip */
-  .top-meta {
+  .score-header {
     display: flex;
     justify-content: space-between;
-    border-bottom: 2px solid var(--ink);
-    padding-bottom: 6px;
     font-size: 12px;
-    font-weight: bold;
+    opacity: 0.78;
   }
 
-  /* 1. Upper Zone: Imageme / Verb Triptych / Superlative Scale */
-  .upper-zone {
-    margin-top: 14px;
-    border: 2px solid var(--ink);
-    background: #FFFFFF;
-    min-height: 245px;
+  /* Two Generous Time-Multiplexed Half-Screens */
+  .half-screen {
+    min-height: 3.6in;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 12px;
     position: relative;
+    transition: opacity 120ms ease;
   }
-  .zone-tag {
-    position: absolute;
-    top: 6px;
-    left: 8px;
-    font-size: 11px;
-    font-weight: bold;
-    background: var(--page-bg);
-    padding: 1px 6px;
-    border: 1px solid var(--ink);
-  }
-  .imageme-canvas {
+
+  .actor-slot {
+    display: none;
     width: 100%;
-    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
   }
+  .actor-slot.on-stage {
+    display: flex;
+  }
 
-  /* Verb 3-Pane Comic Triptych */
-  .triptych {
+  /* Referents (t0 Upper) */
+  .triptych-open {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    gap: 10px;
+    gap: 20px;
     width: 100%;
-  }
-  .pane {
-    border: 2px solid var(--ink);
-    padding: 10px;
     text-align: center;
-    color: #FFFFFF;
-    font-weight: bold;
   }
-  .pane.past { background: var(--past-gray); color: #000000; }
-  .pane.present { background: var(--pres-green); }
-  .pane.future { background: var(--fut-blue); }
-  .pane-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
-  .pane-art { font-size: 28px; margin: 8px 0; }
-  .pane-form { font-size: 14px; }
+  .t-pane { padding: 22px 10px; font-weight: bold; }
+  .t-past { background: var(--past-gray); color: #000000; }
+  .t-pres { background: var(--pres-green); color: #FFFFFF; }
+  .t-fut  { background: var(--fut-blue); color: #FFFFFF; }
 
-  /* Superlative 3-Tier Scale */
-  .scalar-trio {
+  .scale-open {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    gap: 10px;
+    gap: 20px;
     width: 100%;
     align-items: end;
-  }
-  .tier {
-    border: 2px solid var(--ink);
-    background: var(--page-bg);
     text-align: center;
-    padding: 8px;
     font-weight: bold;
   }
-  .tier.t1 { height: 95px; }
-  .tier.t2 { height: 135px; background: #EFE8D8; }
-  .tier.t3 { height: 180px; background: #FFE082; border-width: 3px; }
+  .s-step { padding: 12px 8px; }
+  .s1 { height: 110px; background: rgba(0,0,0,0.06); }
+  .s2 { height: 165px; background: rgba(0,0,0,0.12); }
+  .s3 { height: 220px; background: rgba(255, 179, 0, 0.35); }
 
-  /* 2. Middle Triad: Crystal (Left) | Ocsyl Stack (Center) | Athena (Right) */
-  .middle-triad {
-    margin-top: 14px;
-    display: grid;
-    grid-template-columns: 170px 1fr 170px;
-    gap: 12px;
-    align-items: stretch;
-  }
-
-  /* Crystal Left Stack: Late Background with Seamless Spark ON / Fade OFF */
-  .crystal-box {
-    background: var(--late-bg);
-    color: #FAF6EE;
-    border: 2px solid var(--ink);
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 210px;
-  }
-  .crystal-title { font-size: 11px; letter-spacing: 1px; color: #CCCCCC; }
-  .late-field {
-    width: 120px;
-    height: 120px;
+  /* Crystal (t2 Upper) — Full Room for Seamless Late Blend */
+  .late-blend {
+    width: 220px;
+    height: 220px;
     background: var(--late-bg);
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
   }
-  /* Spark burst blended into Late (#080808); OFF fades completely into Late */
-  .spark-core {
-    width: 96px;
-    height: 96px;
+  .spark {
+    width: 165px;
+    height: 165px;
     border-radius: 50%;
     background: radial-gradient(circle,
       #FFFFFF 0%,
@@ -192,689 +139,495 @@
     opacity: 0;
     transform: scale(0.75);
     transition: opacity 90ms linear, transform 90ms linear;
-    pointer-events: none;
   }
-  .spark-core.on {
-    opacity: 1;
-    transform: scale(1.06);
-  }
-  .crystal-state {
-    font-size: 12px;
-    font-weight: bold;
-    padding: 2px 8px;
-    border: 1px solid #555555;
-  }
+  .spark.on { opacity: 1; transform: scale(1.06); }
 
-  /* Center Ocsyl Stack (Native on Top, Xeno on Bottom, 25px Band Rhythm) */
-  .center-stack {
-    border: 2px solid var(--ink);
-    background: #FFFFFF;
-    padding: 12px;
+  /* Compact Ocseme Pulse Row */
+  .ocseme-compact-row {
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .lexical-slot {
-    border: 1px solid var(--ink);
-    padding: 10px;
-    background: var(--page-bg);
-  }
-  .lexical-slot.inactive { opacity: 0.25; }
-  .lexical-slot.active {
-    opacity: 1;
-    outline: 3px solid var(--ink);
-    background: #FFFDF7;
-  }
-  .slot-header {
-    font-size: 11px;
-    font-weight: bold;
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 4px;
-  }
-  .lemma-word {
-    font-size: 30px;
-    font-weight: bold;
-    letter-spacing: 2px;
-    line-height: 25px;
-    padding: 6px 0;
-  }
-  .ocsyl-strip {
-    font-size: 14px;
-    font-weight: bold;
-    margin-top: 4px;
-    color: #222222;
-  }
-  .ocseme-pulse {
-    display: inline-block;
-    padding: 1px 6px;
-    border: 1px solid var(--ink);
-    margin-right: 4px;
-    background: #FFFFFF;
-  }
-  .ocseme-pulse.stress {
-    background: #000000;
-    color: #FAF6EE;
-    transform: translateY(-2px);
-  }
-
-  /* Athena Right Stack: Front-Bust Viseme */
-  .athena-box {
-    background: #FFFFFF;
-    border: 2px solid var(--ink);
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .athena-title { font-size: 11px; font-weight: bold; }
-
-  /* 3. Definition & R-Link Band */
-  .definition-band {
-    margin-top: 12px;
-    border: 2px solid var(--ink);
-    background: #FFFFFF;
-    padding: 10px 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-  }
-  .def-text { font-size: 14px; }
-  .r-links { display: flex; gap: 8px; flex-shrink: 0; }
-  .r-btn {
-    background: var(--page-bg);
-    border: 2px solid var(--ink);
-    padding: 4px 8px;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  .r-btn:hover { background: #000000; color: #FAF6EE; }
-
-  /* 4. Conditional 25 fps Stop-Motion Breakout Slot */
-  .breakout-band {
-    margin-top: 12px;
-    border: 2px dashed var(--ink);
-    background: #FFFFFF;
-    padding: 10px 12px;
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .breakout-band.visible { display: flex; }
-
-  /* Simasia Optional Panel (OFF by Default) */
-  .simasia-panel {
-    margin-top: 10px;
-    border: 1px solid var(--ink);
-    background: #EFECE4;
-    padding: 6px 10px;
-    font-size: 11px;
-    display: none;
-  }
-  .simasia-panel.visible { display: block; }
-
-  /* Coquí Leap & Rest Now Overlay */
-  .cue-banner {
-    margin-top: 10px;
-    border-top: 2px solid var(--ink);
-    padding-top: 6px;
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    font-weight: bold;
-  }
-  .rest-overlay {
-    display: none;
-    position: absolute;
-    inset: 0.45in;
-    background: var(--page-bg);
-    border: 3px solid var(--ink);
-    z-index: 20;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    gap: 16px;
+    gap: 10px;
+    min-height: 22px;
+    margin: 8px 0;
   }
-  .rest-overlay.visible { display: flex; }
+  .oc-pill {
+    font-size: 12px;
+    line-height: 20px;
+    height: 20px;
+    padding: 0 9px;
+    background: rgba(0, 0, 0, 0.08);
+    font-weight: bold;
+    transition: transform 90ms ease, background 90ms ease, color 90ms ease;
+  }
+  .oc-pill.on {
+    background: #000000;
+    color: #FAF6EE;
+    transform: translateY(-2px) scale(1.08);
+  }
+
+  /* Chesie Catfish Mouth (t1/t2 Lower — Only Visible While Speaking) */
+  .chesie-catfish {
+    text-align: center;
+    padding: 8px 10px;
+    min-height: 112px;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.95);
+    transition: opacity 90ms ease, transform 90ms ease, visibility 0s linear 90ms;
+  }
+  .chesie-catfish.active {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    transition: opacity 90ms ease, transform 90ms ease, visibility 0s linear 0s;
+  }
+  .big-mouth-word {
+    font-size: 44px;
+    line-height: 46px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .catfish-barbels {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .barbel-side { font-size: 17px; font-weight: bold; letter-spacing: -1px; }
+  .catfish-jaw {
+    display: inline-block;
+    width: 116px;
+    height: 16px;
+    border-bottom: 4px solid #000000;
+    border-left: 3px solid #000000;
+    border-right: 3px solid #000000;
+    border-radius: 0 0 20px 20px;
+    background: rgba(0, 0, 0, 0.08);
+  }
+  .lip-clarity-cue {
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 6px;
+  }
+
+  /* Ground & R-Links (t3 Lower) */
+  .meaning-open {
+    font-size: 16px;
+    text-align: center;
+    max-width: 5.8in;
+    margin-bottom: 14px;
+  }
+  .r-group { display: flex; gap: 18px; justify-content: center; }
+  .r-cue {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid #000000;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 3px 6px;
+  }
+
+  .score-footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: bold;
+    opacity: 0.85;
+  }
+
+  .rest-screen {
+    display: none;
+    position: absolute;
+    inset: 0.55in;
+    background: var(--page-bg);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .rest-screen.visible { display: flex; }
 </style>
 </head>
 <body>
 
-<div class="admin-bar">
+<div class="bar">
   <div>
-    <strong>SEA-Space KTU v1.0</strong> |
-    Screen: <select id="screenSelect"></select>
+    <strong>SEA-Space · t-Multiplex</strong> |
+    <select id="sceneSelect"></select>
   </div>
-  <div style="display:flex; gap:6px; flex-wrap:wrap;">
-    <button id="btnRunGestalt">Run 4-Phase Gestalt</button>
-    <button id="btnNext">Coquí Leap → Next</button>
-    <button id="btnSimasia">Simasia: OFF</button>
+  <div style="display:flex; gap:8px;">
+    <button id="btnPlay">Play t0→t3</button>
+    <button id="btnLeap">Coquí Leap →</button>
     <button id="btnRest">Rest now</button>
   </div>
 </div>
 
-<div class="mla-frame" id="mlaFrame">
-  <div>
-    <div class="top-meta">
-      <span id="metaLeft">SCREEN 00 / 99 | ELEMENT BANK: EMPTY → PRIMED</span>
-      <span id="metaPhase">PHASE 1: ANCHOR &amp; NATIVE PRIME</span>
-    </div>
-
-    <!-- 1. UPPER ZONE: IMAGEME / VERB TRIPTYCH / SUPERLATIVE SCALE -->
-    <div class="upper-zone">
-      <span class="zone-tag" id="posTag">REFERENT ANCHOR (NOUN)</span>
-      <div class="imageme-canvas" id="imagemeCanvas"></div>
-    </div>
-
-    <!-- 2. MIDDLE TRIAD -->
-    <div class="middle-triad">
-      <!-- CRYSTAL (LEFT) -->
-      <div class="crystal-box">
-        <div class="crystal-title">CRYSTAL · LATE</div>
-        <div class="late-field">
-          <div class="spark-core" id="sparkCore"></div>
-        </div>
-        <div class="crystal-state" id="crystalState">OFF</div>
-      </div>
-
-      <!-- CENTER OCSYL STACK (NATIVE TOP, XENO BOTTOM) -->
-      <div class="center-stack">
-        <div class="lexical-slot active" id="nativeSlot">
-          <div class="slot-header">
-            <span>NATIVE PRIME (TOP)</span>
-            <span id="nativeAudioTag">NATIVE OCSEME: SYNC</span>
-          </div>
-          <div class="lemma-word" id="nativeLemma">sun</div>
-          <div class="ocsyl-strip" id="nativeOcsyl"></div>
-        </div>
-
-        <div class="lexical-slot inactive" id="xenoSlot">
-          <div class="slot-header">
-            <span>XENO TARGET (BOTTOM)</span>
-            <span id="xenoAudioTag">XENO VOXEME: STANDBY</span>
-          </div>
-          <div class="lemma-word" id="xenoLemma">sol</div>
-          <div class="ocsyl-strip" id="xenoOcsyl"></div>
-        </div>
-      </div>
-
-      <!-- ATHENA (RIGHT) -->
-      <div class="athena-box">
-        <div class="athena-title">ATHENA · VISEME</div>
-        <svg width="130" height="145" viewBox="0 0 130 145" aria-label="Athena front bust viseme">
-          <!-- Hair & Bust -->
-          <path d="M25,65 Q25,18 65,18 Q105,18 105,65 L112,135 L18,135 Z" fill="#2C1E16"/>
-          <!-- Olive Skin Face & Neck -->
-          <rect x="53" y="96" width="24" height="24" rx="6" fill="#C49A6C"/>
-          <path d="M20,138 Q65,112 110,138 Z" fill="#FAF6EE" stroke="#000000" stroke-width="2"/>
-          <ellipse cx="65" cy="64" rx="30" ry="37" fill="#D2A679" stroke="#000000" stroke-width="2"/>
-          <!-- Brown & Amber Eyes -->
-          <ellipse cx="52" cy="56" rx="6" ry="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
-          <circle cx="52" cy="56" r="3" fill="#5D3A1A"/>
-          <circle cx="52" cy="56" r="1.4" fill="#D48817"/>
-          <ellipse cx="78" cy="56" rx="6" ry="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
-          <circle cx="78" cy="56" r="3" fill="#5D3A1A"/>
-          <circle cx="78" cy="56" r="1.4" fill="#D48817"/>
-          <!-- Nose -->
-          <path d="M65,58 L62,70 L68,70" fill="none" stroke="#6E472B" stroke-width="1.6"/>
-          <!-- Dynamic Mouth Viseme Aperture -->
-          <ellipse id="athenaMouth" cx="65" cy="83" rx="10" ry="3" fill="#6D1B1B" stroke="#000000" stroke-width="1.8"/>
-        </svg>
-        <div style="font-size:11px; font-weight:bold;" id="visemeTag">REST POSE</div>
-      </div>
-    </div>
-
-    <!-- 3. DEFINITION & R-LINK BAND -->
-    <div class="definition-band">
-      <div class="def-text" id="defText"><strong>Definition:</strong> The bright star that lights and warms Earth by day.</div>
-      <div class="r-links" id="rLinks"></div>
-    </div>
-
-    <!-- 4. OPTIONAL 25 FPS STOP-MOTION BREAKOUT SLOT -->
-    <div class="breakout-band" id="breakoutBand">
-      <div>
-        <strong style="font-size:12px;">25 FPS STOP-MOTION EXEMPLAR</strong>
-        <div style="font-size:12px;" id="breakoutCaption">Kinetic arc: Past (Gray) → Present (Green) → Future (Blue)</div>
-      </div>
-      <canvas id="stopMotionCanvas" width="210" height="54" style="border:2px solid #000000; background:#FAF6EE;"></canvas>
-    </div>
-
-    <!-- SIMASIA ADJUNCT (OFF BY DEFAULT) -->
-    <div class="simasia-panel" id="simasiaPanel"></div>
+<div class="stage">
+  <div class="score-header">
+    <span id="movementLabel">MOVIMIENTO 00 · ES → EN</span>
+    <span id="timeBeatLabel">t0 · ANCLA + PRIMA L1</span>
   </div>
 
-  <!-- FOOTER / COQUÍ CUE -->
-  <div class="cue-banner">
-    <span id="coquiStatus">COQUÍ READY · ELEMENT BANK: EMPTY AT BOOT</span>
-    <span>GRID: 100×100×200 · 25px BANDS · 1:1 MLA</span>
+  <!-- UPPER HALF-SCREEN (Time-Multiplexed: t0 Imageme | t1 Athena | t2 Crystal | t3 25fps Motion) -->
+  <div class="half-screen" id="upperHalf">
+    <div class="actor-slot on-stage" id="uImageme"></div>
+
+    <div class="actor-slot" id="uAthena">
+      <svg width="195" height="235" viewBox="0 0 130 160" aria-label="Athena proportional viseme">
+        <path d="M24,72 Q24,18 65,18 Q106,18 106,72 L114,152 L16,152 Z" fill="#2C1E16"/>
+        <rect x="53" y="106" width="24" height="28" rx="6" fill="#C49A6C"/>
+        <path d="M18,154 Q65,124 112,154 Z" fill="#FAF6EE" stroke="#000000" stroke-width="2"/>
+        <ellipse cx="65" cy="70" rx="31" ry="40" fill="#D2A679" stroke="#000000" stroke-width="2"/>
+        <ellipse cx="52" cy="61" rx="6" ry="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+        <circle cx="52" cy="61" r="3" fill="#5D3A1A"/><circle cx="52" cy="61" r="1.4" fill="#D48817"/>
+        <ellipse cx="78" cy="61" rx="6" ry="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+        <circle cx="78" cy="61" r="3" fill="#5D3A1A"/><circle cx="78" cy="61" r="1.4" fill="#D48817"/>
+        <path d="M65,64 L62,77 L68,77" fill="none" stroke="#6E472B" stroke-width="1.6"/>
+        <ellipse id="mouth" cx="65" cy="91" rx="11" ry="3" fill="#6D1B1B" stroke="#000000" stroke-width="1.8"/>
+      </svg>
+    </div>
+
+    <div class="actor-slot" id="uCrystal">
+      <div class="late-blend">
+        <div class="spark" id="spark"></div>
+      </div>
+    </div>
+
+    <div class="actor-slot" id="uMotion">
+      <canvas id="mp25" width="320" height="84"></canvas>
+      <div style="font-size:12px; margin-top:8px;" id="motionNote"></div>
+    </div>
   </div>
 
-  <!-- REST NOW OVERLAY -->
-  <div class="rest-overlay" id="restOverlay">
+  <!-- LOWER HALF-SCREEN (Time-Multiplexed: t0 L1 Pulse | t1-t2 L2 Pulse + Chesie | t3 Meaning & R-Links) -->
+  <div class="half-screen" id="lowerHalf">
+    <div class="actor-slot on-stage" id="lNativePulse">
+      <div style="font-size:12px; opacity:0.75;">PRIMA L1 (ESPAÑOL)</div>
+      <div class="ocseme-compact-row" id="upperOcsemes"></div>
+    </div>
+
+    <div class="actor-slot" id="lXenoStage">
+      <div class="chesie-catfish" id="chesie">
+        <div class="big-mouth-word">BIG MOUTH</div>
+        <div class="catfish-barbels">
+          <span class="barbel-side">~~~&lt;</span>
+          <span class="catfish-jaw" id="catfishJaw"></span>
+          <span class="barbel-side">&gt;~~~</span>
+        </div>
+        <div class="lip-clarity-cue" id="lipClarityCue"></div>
+      </div>
+      <div class="ocseme-compact-row" id="lowerOcsemes"></div>
+    </div>
+
+    <div class="actor-slot" id="lGround">
+      <div class="meaning-open" id="plainMeaning"></div>
+      <div class="r-group" id="rGroup"></div>
+    </div>
+  </div>
+
+  <div class="score-footer">
+    <span id="coquiFoot">COQUÍ READY · MAX 2 ACTORS / BEAT</span>
+    <span>100×100×200 · 25px · 1:1 MLA</span>
+  </div>
+
+  <div class="rest-screen" id="restScreen">
     <div style="font-size:28px; font-weight:bold;">Rest now</div>
-    <div style="font-size:14px; max-width:440px;">
-      Gestalt consolidation pause. Screen memory and element bank state remain intact.
-    </div>
-    <button id="btnResume" style="padding:8px 18px; font-family:inherit; font-weight:bold; border:2px solid #000; background:#FFD54F; cursor:pointer;">
-      Resume Session
-    </button>
+    <button id="btnContinue" style="padding:8px 18px; font-family:inherit; font-weight:bold; border:2px solid #000; background:#FFD54F; cursor:pointer;">Continue</button>
   </div>
 </div>
 
 <script>
-/* ==========================================================================
-   DELTA STRING TABLE & JUMP-TABLE STATE MACHINE (SEA-SPACE KTU)
-   - Screen 00..99 (Screen 99 reserved for Item #100 Animals)
-   - Pure Text & Glyphs-Only kept clean; Simasia OFF by default
-   ========================================================================== */
-const DELTA_TABLE = [
+const SCENES = [
   {
-    id: 0,
     code: "00",
-    pos: "NOUN",
-    nativeLemma: "sun",
-    nativeOcsyl: ["SUN"],
-    nativeStress: [1],
-    xenoLemma: "sol",
-    xenoOcsyl: ["SOL"],
-    xenoStress: [1],
-    visemes: [{ rx: 13, ry: 9, label: "OPEN-O" }],
-    definition: "The bright star that lights and warms Earth by day.",
-    rLinks: [
-      { label: "SYN: daylight → 01", target: 1 },
-      { label: "ANT: leap/verb → 02", target: 2 }
-    ],
-    breakout25fps: false,
-    simasia: { silo: "(X:01, Y:01, Z:10)", i: 0, d: 1, t: 0, R: "00→01" },
-    renderVisual: () => `
-      <svg width="260" height="175" viewBox="0 0 260 175">
-        <circle cx="130" cy="88" r="42" fill="#FFB300" stroke="#000" stroke-width="3"/>
-        <g stroke="#000" stroke-width="3">
-          <line x1="130" y1="15" x2="130" y2="34"/><line x1="130" y1="142" x2="130" y2="161"/>
-          <line x1="57" y1="88" x2="76" y2="88"/><line x1="184" y1="88" x2="203" y2="88"/>
-          <line x1="78" y1="36" x2="92" y2="50"/><line x1="168" y1="126" x2="182" y2="140"/>
-          <line x1="182" y1="36" x2="168" y2="50"/><line x1="92" y1="126" x2="78" y2="140"/>
+    title: "00 · Referente solar",
+    upper: ["·", "oc-1", "·"],
+    lower: ["vox-1", "·"],
+    accents: [1],
+    jawWidth: 118,
+    jawHeight: 16,
+    lipClarity: "Lectura labial: boca abierta y ancha en el golpe principal",
+    mouths: [{ rx: 16, ry: 12 }],
+    meaning: "Estrella que ilumina y entibia el día.",
+    links: [{ label: "Grado alto → 01", to: 1 }, { label: "Acción → 02", to: 2 }],
+    stop25: null,
+    art: () => `
+      <svg width="280" height="210" viewBox="0 0 240 160">
+        <circle cx="120" cy="80" r="40" fill="#FFB300" stroke="#000" stroke-width="2.5"/>
+        <g stroke="#000" stroke-width="2.5">
+          <line x1="120" y1="8" x2="120" y2="26"/><line x1="120" y1="134" x2="120" y2="152"/>
+          <line x1="48" y1="80" x2="66" y2="80"/><line x1="174" y1="80" x2="192" y2="80"/>
+          <line x1="68" y1="28" x2="82" y2="42"/><line x1="158" y1="118" x2="172" y2="132"/>
+          <line x1="172" y1="28" x2="158" y2="42"/><line x1="82" y1="118" x2="68" y2="132"/>
         </g>
       </svg>`
   },
   {
-    id: 1,
     code: "01",
-    pos: "SUPERLATIVE",
-    nativeLemma: "brightest",
-    nativeOcsyl: ["BRIGHT", "est"],
-    nativeStress: [1, 0],
-    xenoLemma: "brillantísimo",
-    xenoOcsyl: ["bri", "llan", "TÍ", "si", "mo"],
-    xenoStress: [0, 0, 1, 0, 0],
-    visemes: [
-      { rx: 8, ry: 3, label: "BI-LABIAL" },
-      { rx: 12, ry: 5, label: "SPREAD" },
-      { rx: 11, ry: 10, label: "PEAK-Í" },
-      { rx: 10, ry: 4, label: "SIBILANT" },
-      { rx: 12, ry: 8, label: "ROUND-O" }
-    ],
-    definition: "Giving off the highest degree of light in a group.",
-    rLinks: [
-      { label: "BASE: sun → 00", target: 0 },
-      { label: "VERB: jump → 02", target: 2 }
-    ],
-    breakout25fps: true,
-    breakoutMode: "scalar",
-    breakoutCaption: "25 fps scalar climb: bright → brighter → brightest",
-    simasia: { silo: "(X:01, Y:01, Z:10)", i: 120, d: 3, t: 0, R: "01→00" },
-    renderVisual: () => `
-      <div class="scalar-trio">
-        <div class="tier t1"><div>BASE</div><div style="font-size:24px;margin-top:8px;">☀</div><div>bright</div></div>
-        <div class="tier t2"><div>COMPARATIVE</div><div style="font-size:30px;margin-top:16px;">☀☀</div><div>brighter</div></div>
-        <div class="tier t3"><div>SUPERLATIVE (PEAK)</div><div style="font-size:38px;margin-top:24px;">☀☀☀</div><div>brightest</div></div>
+    title: "01 · Escala superlativa",
+    upper: ["oc-1", "oc-2"],
+    lower: ["vox-1", "vox-2"],
+    accents: [1, 0],
+    jawWidth: 108,
+    jawHeight: 14,
+    lipClarity: "Lectura labial: apertura ancha al inicio → cierre breve al final",
+    mouths: [{ rx: 16, ry: 11 }, { rx: 10, ry: 4 }],
+    meaning: "El grado máximo de luz dentro de una serie.",
+    links: [{ label: "Base → 00", to: 0 }, { label: "Acción → 02", to: 2 }],
+    stop25: "scale",
+    motionNote: "25 fps · ascenso escalar",
+    art: () => `
+      <div class="scale-open">
+        <div class="s-step s1"><div style="font-size:26px;">☀</div></div>
+        <div class="s-step s2"><div style="font-size:34px;">☀☀</div></div>
+        <div class="s-step s3"><div style="font-size:44px;">☀☀☀</div></div>
       </div>`
   },
   {
-    id: 2,
     code: "02",
-    pos: "VERB (DOUBLE-TAKE)",
-    nativeLemma: "to jump",
-    nativeOcsyl: ["to", "JUMP"],
-    nativeStress: [0, 1],
-    xenoLemma: "saltar",
-    xenoOcsyl: ["sal", "TAR"],
-    xenoStress: [0, 1],
-    visemes: [
-      { rx: 12, ry: 7, label: "OPEN-A" },
-      { rx: 14, ry: 11, label: "STRESS-AR" }
-    ],
-    definition: "To push off a surface into the air using the legs.",
-    rLinks: [
-      { label: "NOUN: sun → 00", target: 0 },
-      { label: "ITEM #100: animals → 99", target: 99 }
-    ],
-    breakout25fps: true,
-    breakoutMode: "verb",
-    breakoutCaption: "25 fps stop-motion reiteration: Past (Gray) → Present (Green) → Future (Blue)",
-    simasia: { silo: "(X:04, Y:02, Z:15)", i: 240, d: 2, t: "[-1, 0, +1]", R: "02→99" },
-    renderVisual: () => `
-      <div class="triptych">
-        <div class="pane past">
-          <div class="pane-label">Past (Gray · t &lt; 0)</div>
-          <div class="pane-art">●⎯⎯</div>
-          <div class="pane-form">saltó / jumped</div>
-        </div>
-        <div class="pane present">
-          <div class="pane-label">Present (Green · t = 0)</div>
-          <div class="pane-art">⎯●⎯</div>
-          <div class="pane-form">salta / jumps</div>
-        </div>
-        <div class="pane future">
-          <div class="pane-label">Future (Blue · t &gt; 0)</div>
-          <div class="pane-art">⎯⎯●</div>
-          <div class="pane-form">saltará / will jump</div>
-        </div>
+    title: "02 · Verbo (gris / verde / azul)",
+    upper: ["oc-1", "oc-2"],
+    lower: ["vox-1", "vox-2"],
+    accents: [0, 1],
+    jawWidth: 124,
+    jawHeight: 18,
+    lipClarity: "Lectura labial: paso breve → descenso ancho en el impulso",
+    mouths: [{ rx: 9, ry: 6 }, { rx: 17, ry: 12 }],
+    meaning: "Impulsarse en el aire desde el apoyo.",
+    links: [{ label: "Base → 00", to: 0 }, { label: "Animales #100 → 99", to: 3 }],
+    stop25: "verb",
+    motionNote: "25 fps · gris → verde → azul",
+    art: () => `
+      <div class="triptych-open">
+        <div class="t-pane t-past"><div style="font-size:12px;">GRIS · PASADO</div><div style="font-size:32px;margin-top:8px;">●⎯⎯</div></div>
+        <div class="t-pane t-pres"><div style="font-size:12px;">VERDE · PRESENTE</div><div style="font-size:32px;margin-top:8px;">⎯●⎯</div></div>
+        <div class="t-pane t-fut"><div style="font-size:12px;">AZUL · FUTURO</div><div style="font-size:32px;margin-top:8px;">⎯⎯●</div></div>
       </div>`
   },
   {
-    id: 99,
     code: "99",
-    pos: "NOUN · ITEM #100 (RESERVED: ANIMALS)",
-    nativeLemma: "tree frog",
-    nativeOcsyl: ["TREE", "frog"],
-    nativeStress: [1, 0],
-    xenoLemma: "coquí",
-    xenoOcsyl: ["co", "QUÍ"],
-    xenoStress: [0, 1],
-    visemes: [
-      { rx: 10, ry: 8, label: "ROUND-O" },
-      { rx: 13, ry: 5, label: "HIGH-Í" }
-    ],
-    definition: "A small singing frog native to Puerto Rico; Screen 99 reserves item #100 for animals.",
-    rLinks: [
-      { label: "START: sun → 00", target: 0 },
-      { label: "VERB: jump → 02", target: 2 }
-    ],
-    breakout25fps: false,
-    simasia: { silo: "(X:99, Y:99, Z:99)", i: 360, d: 1, t: 0, R: "99→00" },
-    renderVisual: () => `
-      <svg width="260" height="175" viewBox="0 0 260 175">
-        <ellipse cx="130" cy="105" rx="52" ry="34" fill="#4CAF50" stroke="#000" stroke-width="3"/>
-        <circle cx="105" cy="74" r="14" fill="#81C784" stroke="#000" stroke-width="3"/>
-        <circle cx="155" cy="74" r="14" fill="#81C784" stroke="#000" stroke-width="3"/>
-        <circle cx="105" cy="74" r="5" fill="#000"/><circle cx="155" cy="74" r="5" fill="#000"/>
-        <path d="M106,112 Q130,126 154,112" fill="none" stroke="#000" stroke-width="3"/>
+    title: "99 · Animales (#100)",
+    upper: ["oc-1", "oc-2"],
+    lower: ["vox-1", "vox-2"],
+    accents: [1, 0],
+    jawWidth: 112,
+    jawHeight: 15,
+    lipClarity: "Lectura labial: ataque claro al comienzo del cierre de animales",
+    mouths: [{ rx: 16, ry: 11 }, { rx: 11, ry: 6 }],
+    meaning: "Pequeña rana arborícola; cierre reservado a animales.",
+    links: [{ label: "Inicio → 00", to: 0 }, { label: "Verbo → 02", to: 2 }],
+    stop25: null,
+    art: () => `
+      <svg width="280" height="210" viewBox="0 0 240 160">
+        <ellipse cx="120" cy="96" rx="52" ry="34" fill="#4CAF50" stroke="#000" stroke-width="2.5"/>
+        <circle cx="96" cy="66" r="14" fill="#81C784" stroke="#000" stroke-width="2.5"/>
+        <circle cx="144" cy="66" r="14" fill="#81C784" stroke="#000" stroke-width="2.5"/>
+        <circle cx="96" cy="66" r="5" fill="#000"/><circle cx="144" cy="66" r="5" fill="#000"/>
+        <path d="M98,103 Q120,116 142,103" fill="none" stroke="#000" stroke-width="2.5"/>
       </svg>`
   }
 ];
 
-/* Engine State (Element Bank starts EMPTY; Simasia OFF by default) */
-const state = {
-  index: 0,
-  simasiaOn: false,
-  elementBank: [],
-  timers: [],
-  animFrame: null
-};
-
-const screenSelect = document.getElementById("screenSelect");
-DELTA_TABLE.forEach((item, idx) => {
-  const opt = document.createElement("option");
-  opt.value = idx;
-  opt.textContent = `Screen ${item.code} — ${item.nativeLemma} / ${item.xenoLemma}`;
-  screenSelect.appendChild(opt);
-});
-
-/* Web Audio Synthesizer for Native Ocseme, Xeno Voxeme, and Coquí Cue */
+let idx = 0;
+let timers = [];
+let raf = null;
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let audioCtx = null;
-function playTone(freq, durationMs, type = "sine", gainVal = 0.14) {
+let ctx = null;
+
+function tone(freq, ms, type = "sine", vol = 0.14) {
   try {
-    if (!audioCtx) audioCtx = new AudioCtx();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationMs / 1000);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + durationMs / 1000);
+    if (!ctx) ctx = new AudioCtx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, ctx.currentTime);
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + ms / 1000);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + ms / 1000);
   } catch (e) {}
 }
 
-function playCoquiLeap() {
-  // Two-note "co-quí" transition cue
-  playTone(1380, 95, "sine", 0.14);
-  setTimeout(() => playTone(2350, 140, "sine", 0.16), 115);
+function coquiSound() {
+  tone(1380, 95, "sine", 0.14);
+  setTimeout(() => tone(2350, 140, "sine", 0.16), 115);
 }
 
-function clearRunTimers() {
-  state.timers.forEach(t => clearTimeout(t));
-  state.timers = [];
-  if (state.animFrame) cancelAnimationFrame(state.animFrame);
+function showStageCast(upperId, lowerId, beatLabel) {
+  ["uImageme", "uAthena", "uCrystal", "uMotion"].forEach(id => {
+    document.getElementById(id).classList.toggle("on-stage", id === upperId);
+  });
+  ["lNativePulse", "lXenoStage", "lGround"].forEach(id => {
+    document.getElementById(id).classList.toggle("on-stage", id === lowerId);
+  });
+  document.getElementById("timeBeatLabel").textContent = beatLabel;
 }
 
-function renderOcsylRow(container, syls, stress) {
-  container.innerHTML = syls.map((s, idx) =>
-    `<span class="ocseme-pulse ${stress[idx] ? "stress" : ""}">${s}</span>`
-  ).join("");
+function setChesieSpeaking(speaking) {
+  document.getElementById("chesie").classList.toggle("active", speaking);
 }
 
-function setCrystal(on) {
-  const spark = document.getElementById("sparkCore");
-  const label = document.getElementById("crystalState");
-  if (on) {
-    spark.classList.add("on");
-    label.textContent = "ON";
-    label.style.background = "#FF9800";
-    label.style.color = "#000000";
-  } else {
-    spark.classList.remove("on");
-    label.textContent = "OFF";
-    label.style.background = "transparent";
-    label.style.color = "#FAF6EE";
-  }
+function stopAll() {
+  timers.forEach(clearTimeout);
+  timers = [];
+  if (raf) cancelAnimationFrame(raf);
+  setChesieSpeaking(false);
 }
 
-function setAthenaViseme(rx, ry, label) {
-  const mouth = document.getElementById("athenaMouth");
-  mouth.setAttribute("rx", rx);
-  mouth.setAttribute("ry", ry);
-  document.getElementById("visemeTag").textContent = label;
-}
-
-/* 25 fps Stop-Motion Breakout Renderer */
-function startBreakout25fps(mode) {
-  const canvas = document.getElementById("stopMotionCanvas");
-  const ctx = canvas.getContext("2d");
-  let frame = 0;
-  let last = 0;
-  const interval = 1000 / 25; // exact 25 fps
-
-  function tick(ts) {
-    if (ts - last >= interval) {
+function runStop25(mode) {
+  const c = document.getElementById("mp25");
+  const g = c.getContext("2d");
+  let f = 0, last = 0;
+  const stepMs = 1000 / 25;
+  function loop(ts) {
+    if (ts - last >= stepMs) {
       last = ts;
-      frame = (frame + 1) % 30;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
+      f = (f + 1) % 30;
+      g.clearRect(0, 0, c.width, c.height);
       if (mode === "verb") {
-        // Past (Gray) -> Present (Green) -> Future (Blue) arc
-        const colors = ["#8E8E93", "#2E7D32", "#1565C0"];
-        const phase = Math.floor(frame / 10);
-        ctx.fillStyle = colors[phase];
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        const x = 18 + (frame / 29) * (canvas.width - 36);
-        const y = 38 - Math.sin((frame / 29) * Math.PI) * 24;
-        ctx.fillStyle = "#FFFFFF";
-        ctx.beginPath();
-        ctx.arc(x, y, 8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#000000";
-        ctx.stroke();
+        const cols = ["#8E8E93", "#2E7D32", "#1565C0"];
+        g.fillStyle = cols[Math.floor(f / 10)];
+        g.fillRect(0, 0, c.width, c.height);
+        const x = 24 + (f / 29) * (c.width - 48);
+        const y = 60 - Math.sin((f / 29) * Math.PI) * 38;
+        g.fillStyle = "#FFFFFF";
+        g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.fill();
       } else {
-        // Scalar climb for superlative
-        const step = Math.floor(frame / 10);
-        for (let i = 0; i <= step; i++) {
-          ctx.fillStyle = i === 2 ? "#FFB300" : "#8A8D8F";
-          ctx.fillRect(25 + i * 58, 36 - i * 11, 42, 12 + i * 11);
-          ctx.strokeStyle = "#000000";
-          ctx.strokeRect(25 + i * 58, 36 - i * 11, 42, 12 + i * 11);
+        const k = Math.floor(f / 10);
+        for (let i = 0; i <= k; i++) {
+          g.fillStyle = i === 2 ? "#FFB300" : "#8A8D8F";
+          g.fillRect(36 + i * 88, 60 - i * 18, 62, 20 + i * 18);
         }
       }
     }
-    state.animFrame = requestAnimationFrame(tick);
+    raf = requestAnimationFrame(loop);
   }
-  state.animFrame = requestAnimationFrame(tick);
+  raf = requestAnimationFrame(loop);
 }
 
-/* Execute the 4-Phase Gestalt Imprint Sequence */
-function runGestaltSequence() {
-  clearRunTimers();
-  const item = DELTA_TABLE[state.index];
-  const nativeSlot = document.getElementById("nativeSlot");
-  const xenoSlot = document.getElementById("xenoSlot");
-  const metaPhase = document.getElementById("metaPhase");
+function playMultiplexedScore() {
+  stopAll();
+  const s = SCENES[idx];
+  const upPills = [...document.querySelectorAll("#upperOcsemes .oc-pill")];
+  const loPills = [...document.querySelectorAll("#lowerOcsemes .oc-pill")];
+  const spark = document.getElementById("spark");
+  const mouth = document.getElementById("mouth");
 
-  // PHASE 1: Imageme Anchor + Native Prime (Native Ocseme syncs strictly with Native Lemma)
-  metaPhase.textContent = "PHASE 1: IMAGEME ANCHOR + NATIVE PRIME (TOP)";
-  nativeSlot.className = "lexical-slot active";
-  xenoSlot.className = "lexical-slot inactive";
-  document.getElementById("nativeAudioTag").textContent = "NATIVE OCSEME: ACTIVE";
-  document.getElementById("xenoAudioTag").textContent = "XENO VOXEME: STANDBY";
-  setCrystal(false);
-  setAthenaViseme(10, 3, "REST POSE");
-  playTone(330, 260, "triangle", 0.14);
+  // t0: Upper = Imageme | Lower = L1 Prime Pulse
+  showStageCast("uImageme", "lNativePulse", "t0 · REFERENTE + PRIMA L1 (ES)");
+  upPills.forEach(p => p.classList.add("on"));
+  tone(330, 260, "triangle", 0.14);
 
-  // PHASE 2: Imageme holds + Viseme (Athena) loads with Xeno Voxeme
-  state.timers.push(setTimeout(() => {
-    metaPhase.textContent = "PHASE 2: IMAGEME HOLDS + ATHENA VISEME + XENO VOXEME";
-    nativeSlot.className = "lexical-slot inactive";
-    document.getElementById("nativeAudioTag").textContent = "NATIVE OCSEME: DONE";
-    document.getElementById("xenoAudioTag").textContent = "XENO VOXEME: VISEME SYNC";
-    const v0 = item.visemes[0];
-    setAthenaViseme(v0.rx, v0.ry, v0.label);
-    playTone(440, 280, "sine", 0.16);
+  // t1: Upper = Athena Viseme | Lower = Chesie (speaks) + L2 Voxeme
+  timers.push(setTimeout(() => {
+    upPills.forEach(p => p.classList.remove("on"));
+    showStageCast("uAthena", "lXenoStage", "t1 · ATHENA VISEME + CHESIE L2");
+    s.accents.forEach((accent, b) => {
+      timers.push(setTimeout(() => {
+        loPills.forEach((el, j) => el.classList.toggle("on", j === b));
+        const m = s.mouths[b % s.mouths.length];
+        mouth.setAttribute("rx", m.rx);
+        mouth.setAttribute("ry", m.ry);
+        setChesieSpeaking(true);
+        tone(accent ? 620 : 490, 210, "sine", 0.17);
+        timers.push(setTimeout(() => {
+          mouth.setAttribute("rx", 11);
+          mouth.setAttribute("ry", 3);
+          setChesieSpeaking(false);
+        }, 230));
+      }, b * 360));
+    });
   }, 950));
 
-  // PHASE 3: Imageme holds + Xeno Lemma locks onto screen with Xeno Voxeme
-  state.timers.push(setTimeout(() => {
-    metaPhase.textContent = "PHASE 3: IMAGEME HOLDS + XENO LEMMA LOCK + XENO VOXEME";
-    xenoSlot.className = "lexical-slot active";
-    document.getElementById("xenoAudioTag").textContent = "XENO VOXEME: LEMMA LOCK";
-    const vLast = item.visemes[item.visemes.length - 1];
-    setAthenaViseme(vLast.rx, vLast.ry, vLast.label);
-    playTone(523.25, 300, "sine", 0.16);
-  }, 1900));
+  const t1Span = s.accents.length * 360 + 260;
 
-  // PHASE 4: Xeno Lemma holds + Duet shifts to Crystal Latereme-Coloreme (ON/OFF) + Voxeme
-  state.timers.push(setTimeout(() => {
-    metaPhase.textContent = "PHASE 4: XENO LEMMA HOLDS + CRYSTAL LATE SPARK DUET";
-    document.getElementById("xenoAudioTag").textContent = "XENO VOXEME: DUET SYNC";
-    item.xenoOcsyl.forEach((syl, sIdx) => {
-      state.timers.push(setTimeout(() => {
-        const v = item.visemes[sIdx % item.visemes.length];
-        setAthenaViseme(v.rx, v.ry, v.label);
-        setCrystal(true);
-        playTone(item.xenoStress[sIdx] ? 620 : 490, 210, "sine", 0.17);
-        state.timers.push(setTimeout(() => setCrystal(false), 230));
-      }, sIdx * 360));
+  // t2: Upper = Crystal Late Spark (ON/OFF) | Lower = L2 Pulse + Chesie strikes
+  timers.push(setTimeout(() => {
+    showStageCast("uCrystal", "lXenoStage", "t2 · CRYSTAL LATE + DUETO L2");
+    s.accents.forEach((accent, b) => {
+      timers.push(setTimeout(() => {
+        loPills.forEach((el, j) => el.classList.toggle("on", j === b));
+        spark.classList.add("on");
+        setChesieSpeaking(true);
+        tone(accent ? 620 : 490, 210, "sine", 0.17);
+        timers.push(setTimeout(() => {
+          spark.classList.remove("on");
+          setChesieSpeaking(false);
+        }, 230));
+      }, b * 360));
     });
-    state.timers.push(setTimeout(() => {
-      setAthenaViseme(10, 3, "REST POSE");
-      setCrystal(false);
-    }, item.xenoOcsyl.length * 360 + 120));
-  }, 2900));
+  }, 950 + t1Span));
+
+  // t3: Upper = 25fps Motion (if present) or Referent | Lower = Meaning & R-Links
+  timers.push(setTimeout(() => {
+    loPills.forEach(el => el.classList.remove("on"));
+    setChesieSpeaking(false);
+    if (s.stop25) {
+      showStageCast("uMotion", "lGround", "t3 · 25 FPS + SENTIDO / R");
+      runStop25(s.stop25);
+    } else {
+      showStageCast("uImageme", "lGround", "t3 · SENTIDO + ENLACES R");
+    }
+  }, 950 + t1Span * 2));
 }
 
-function loadScreen(idx, withCoqui = false) {
-  clearRunTimers();
-  state.index = idx;
-  screenSelect.value = idx;
-  const item = DELTA_TABLE[idx];
+function renderScene(i, leap = false) {
+  stopAll();
+  idx = i;
+  const s = SCENES[idx];
+  document.getElementById("sceneSelect").value = idx;
+  document.getElementById("movementLabel").textContent = `MOVIMIENTO ${s.code} · ES → EN`;
+  document.getElementById("uImageme").innerHTML = s.art();
+  document.getElementById("upperOcsemes").innerHTML = s.upper.map(x => `<span class="oc-pill">${x}</span>`).join("");
+  document.getElementById("lowerOcsemes").innerHTML = s.lower.map(x => `<span class="oc-pill">${x}</span>`).join("");
+  const jaw = document.getElementById("catfishJaw");
+  jaw.style.width = `${s.jawWidth}px`;
+  jaw.style.height = `${s.jawHeight}px`;
+  document.getElementById("lipClarityCue").textContent = s.lipClarity;
+  document.getElementById("plainMeaning").textContent = s.meaning;
+  document.getElementById("motionNote").textContent = s.motionNote || "";
 
-  if (!state.elementBank.includes(item.code)) {
-    state.elementBank.push(item.code);
-  }
-
-  document.getElementById("metaLeft").textContent =
-    `SCREEN ${item.code} / 99 | ELEMENT BANK: [${state.elementBank.join(", ")}]`;
-  document.getElementById("posTag").textContent = item.pos;
-  document.getElementById("imagemeCanvas").innerHTML = item.renderVisual();
-  document.getElementById("nativeLemma").textContent = item.nativeLemma;
-  document.getElementById("xenoLemma").textContent = item.xenoLemma;
-  renderOcsylRow(document.getElementById("nativeOcsyl"), item.nativeOcsyl, item.nativeStress);
-  renderOcsylRow(document.getElementById("xenoOcsyl"), item.xenoOcsyl, item.xenoStress);
-  document.getElementById("defText").innerHTML = `<strong>Definition:</strong> ${item.definition}`;
-
-  // R-Links (Kessel Run jumps)
-  const rContainer = document.getElementById("rLinks");
-  rContainer.innerHTML = "";
-  item.rLinks.forEach(link => {
-    const btn = document.createElement("button");
-    btn.className = "r-btn";
-    btn.textContent = link.label;
-    btn.onclick = () => {
-      const targetIdx = DELTA_TABLE.findIndex(x => x.id === link.target);
-      if (targetIdx >= 0) loadScreen(targetIdx, true);
-    };
-    rContainer.appendChild(btn);
+  const rGroup = document.getElementById("rGroup");
+  rGroup.innerHTML = "";
+  s.links.forEach(l => {
+    const b = document.createElement("button");
+    b.className = "r-cue";
+    b.textContent = l.label;
+    b.onclick = () => renderScene(l.to, true);
+    rGroup.appendChild(b);
   });
 
-  // Optional 25 fps stop-motion breakout
-  const breakout = document.getElementById("breakoutBand");
-  if (item.breakout25fps) {
-    breakout.classList.add("visible");
-    document.getElementById("breakoutCaption").textContent = item.breakoutCaption;
-    startBreakout25fps(item.breakoutMode);
-  } else {
-    breakout.classList.remove("visible");
+  if (leap) {
+    coquiSound();
+    document.getElementById("coquiFoot").textContent = `COQUÍ · ${s.code}`;
   }
-
-  // Simasia Panel (OFF by default)
-  const simPanel = document.getElementById("simasiaPanel");
-  if (state.simasiaOn) {
-    simPanel.classList.add("visible");
-    simPanel.textContent =
-      `SIMASIA LOGICAL COORDINATES (ON): Silo ${item.simasia.silo} · i=${item.simasia.i}°/720 · d=${item.simasia.d} · t=${item.simasia.t} · R=${item.simasia.R}`;
-  } else {
-    simPanel.classList.remove("visible");
-  }
-
-  if (withCoqui) {
-    playCoquiLeap();
-    document.getElementById("coquiStatus").textContent = `COQUÍ LEAP → SCREEN ${item.code}`;
-  }
-
-  runGestaltSequence();
+  playMultiplexedScore();
 }
 
-/* Admin Bar Controls */
-screenSelect.addEventListener("change", (e) => loadScreen(Number(e.target.value), true));
-document.getElementById("btnRunGestalt").addEventListener("click", () => runGestaltSequence());
-document.getElementById("btnNext").addEventListener("click", () => {
-  const next = (state.index + 1) % DELTA_TABLE.length;
-  loadScreen(next, true);
+const sel = document.getElementById("sceneSelect");
+SCENES.forEach((s, i) => {
+  const o = document.createElement("option");
+  o.value = i; o.textContent = s.title;
+  sel.appendChild(o);
 });
-document.getElementById("btnSimasia").addEventListener("click", (e) => {
-  state.simasiaOn = !state.simasiaOn;
-  e.target.textContent = `Simasia: ${state.simasiaOn ? "ON" : "OFF"}`;
-  e.target.classList.toggle("active", state.simasiaOn);
-  loadScreen(state.index, false);
-});
-document.getElementById("btnRest").addEventListener("click", () => {
-  clearRunTimers();
-  document.getElementById("restOverlay").classList.add("visible");
-});
-document.getElementById("btnResume").addEventListener("click", () => {
-  document.getElementById("restOverlay").classList.remove("visible");
-  runGestaltSequence();
-});
+sel.onchange = e => renderScene(Number(e.target.value), true);
+document.getElementById("btnPlay").onclick = playMultiplexedScore;
+document.getElementById("btnLeap").onclick = () => renderScene((idx + 1) % SCENES.length, true);
+document.getElementById("btnRest").onclick = () => {
+  stopAll();
+  document.getElementById("restScreen").classList.add("visible");
+};
+document.getElementById("btnContinue").onclick = () => {
+  document.getElementById("restScreen").classList.remove("visible");
+  playMultiplexedScore();
+};
 
-// Boot with empty element bank priming Screen 00
-loadScreen(0, false);
+renderScene(0, false);
 </script>
 </body>
 </html>
