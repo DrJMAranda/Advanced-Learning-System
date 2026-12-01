@@ -1,564 +1,435 @@
+
+index.html
+100%
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>SEA.git — Updated Pensum & VMC</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEA~ALS — Bienvenido a SEA | EULA & NCNDA Gate</title>
 <style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    user-select: none;
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --ink: #111827;
+    --muted: #4b5563;
+    --accent: #0f4c81;
+    --accent-dark: #0a355c;
+    --border: #d1d5db;
+    --ok-bg: #ecfdf5;
+    --ok-ink: #065f46;
+    --err-bg: #fef2f2;
+    --err-ink: #991b1b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   }
-
-  html, body {
-    width: 100%;
-    height: 100%;
-    background: #1b1d1f;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .app-shell {
+    max-width: 820px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
     overflow: hidden;
-    font-family: "B612 Mono", "IBM Plex Mono", "Courier New", monospace;
-    color: #000000;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
   }
-
-  /* 0.25" (25px) Pewter Frame */
-  #sea-chassis {
-    background: #8e9296;
-    padding: 25px;
-    border: 2px solid #000000;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
-  }
-
-  /* 6.0" x 4.0" @ 100 PPI = 600px x 400px */
-  #sea-viewport {
-    width: 600px;
-    height: 400px;
-    background: #fcfcf7;
-    border: 1px solid #000000;
+  .titlebar {
+    background: var(--accent);
+    color: #ffffff;
+    padding: 12px 18px;
     display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  /* Typewriter Paper Morph */
-  body.paper-active #sea-viewport {
-    width: 620px;
-    height: 500px;
-  }
-
-  #sea-titlebar {
-    height: 28px;
-    background: #000000;
-    color: #fcfcf7;
-    display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     justify-content: space-between;
-    padding: 0 10px;
+    align-items: center;
+    gap: 8px;
+  }
+  .titlebar h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.02em; }
+  .titlebar .status-pill {
+    font-family: var(--mono);
     font-size: 12px;
+    background: rgba(255, 255, 255, 0.16);
+    padding: 3px 10px;
+    border-radius: 999px;
   }
-
-  #sea-toolbar {
-    height: 32px;
-    background: #e4e4dc;
-    border-bottom: 1px solid #000000;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 8px;
-    font-size: 11px;
-  }
-
-  .btn-group { display: flex; gap: 6px; align-items: center; }
-
-  button {
-    font-family: inherit;
-    font-size: 11px;
-    font-weight: bold;
-    color: #000000;
-    background: #fcfcf7;
-    border: 1px solid #000000;
-    padding: 2px 7px;
-    cursor: pointer;
-  }
-  button:active, button.active-btn {
-    background: #000000;
-    color: #fcfcf7;
-  }
-  button:disabled { opacity: 0.35; cursor: default; }
-
-  #sea-stage {
-    flex: 1;
-    position: relative;
-    padding: 10px;
-    display: flex;
-    overflow: hidden;
-  }
-
-  /* Pensum View */
-  #pensum-view {
-    display: none;
-    flex-direction: column;
-    gap: 5px;
-    width: 100%;
-    overflow-y: auto;
-    font-size: 12px;
-  }
-  #pensum-view.active { display: flex; }
-
-  .pensum-header {
-    display: flex;
-    justify-content: space-between;
-    padding-bottom: 4px;
-    border-bottom: 1px solid #000000;
-    margin-bottom: 2px;
-  }
-
-  .pensum-row {
-    border: 1px solid #000000;
-    padding: 5px 8px;
-    background: #ffffff;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    cursor: pointer;
-  }
-  .pensum-row:hover {
-    background: #000000;
-    color: #fcfcf7;
-  }
-
-  /* 6:4 Stage View (Unit or Vocab) */
-  #stage-view {
-    display: none;
-    gap: 10px;
-    width: 100%;
-    height: 100%;
-  }
-  #stage-view.active { display: flex; }
-
-  #media-box {
-    width: 240px;
-    height: 100%;
-    border: 1px solid #000000;
-    background: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-  #media-box img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-  }
-
-  #text-box {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    font-size: 13px;
-    line-height: 1.45;
-  }
-
-  .callout-list {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  /* Typewriter Paper View */
-  #paper-view {
-    display: none;
-    width: 100%;
-    height: 100%;
-    background: #fcfcf7;
-    padding: 14px 22px;
-    flex-direction: column;
-    justify-content: space-between;
+  .panel { padding: 20px; }
+  .hidden { display: none !important; }
+  .credits {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
     font-size: 14px;
-    line-height: 1.7;
-    user-select: text;
-    overflow-y: auto;
+    color: var(--muted);
   }
-  #paper-view.active { display: flex; }
-
-  .paper-top {
-    border-bottom: 1px solid #000000;
-    padding-bottom: 5px;
-    margin-bottom: 10px;
+  .credits strong { color: var(--ink); }
+  .credits a { color: var(--accent); text-decoration: underline; }
+  .gate-box {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 600px) { .field-grid { grid-template-columns: 1fr; } }
+  label {
+    display: block;
     font-size: 12px;
-    display: flex;
-    justify-content: space-between;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--ink);
   }
-
-  .paper-pad {
+  input[type="text"], input[type="search"] {
     width: 100%;
-    min-height: 120px;
-    margin-top: 10px;
-    padding: 8px;
-    border: 1px solid #000000;
-    background: #ffffff;
-    color: #000000;
+    padding: 9px 11px;
+    border: 1px solid #9ca3af;
+    border-radius: 5px;
+    font-size: 14px;
     font-family: inherit;
-    font-size: 13px;
-    line-height: 1.6;
-    resize: none;
+    background: #ffffff;
   }
-
-  /* MP4 / PDF Overlay */
-  #overlay-layer {
-    display: none;
-    position: absolute;
-    inset: 0;
-    background: #fcfcf7;
-    flex-direction: column;
-    padding: 8px;
-    z-index: 10;
-  }
-  #overlay-layer.active { display: flex; }
-
-  #overlay-bar {
+  .gate-actions {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
-    padding-bottom: 6px;
-    border-bottom: 1px solid #000000;
-    margin-bottom: 6px;
-    font-size: 12px;
-    font-weight: bold;
+    gap: 10px;
   }
-
-  #overlay-content {
-    flex: 1;
-    background: #000000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-  #overlay-content video, #overlay-content iframe {
-    width: 100%;
-    height: 100%;
+  .btn {
+    background: var(--accent);
+    color: #ffffff;
     border: none;
+    border-radius: 5px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
   }
-
-  #sea-statusbar {
-    height: 22px;
-    background: #e4e4dc;
-    border-top: 1px solid #000000;
+  .btn:hover { background: var(--accent-dark); }
+  .btn-secondary {
+    background: #ffffff;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .btn-secondary:hover { background: #f3f4f6; }
+  .msg {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .msg.err { background: var(--err-bg); color: var(--err-ink); }
+  .msg.ok { background: var(--ok-bg); color: var(--ok-ink); }
+  .clauses { font-size: 13.5px; color: var(--ink); }
+  .clauses h2 { font-size: 15px; margin-bottom: 10px; color: var(--accent); }
+  .clauses ol { padding-left: 20px; display: grid; gap: 8px; }
+  .session-bar {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     justify-content: space-between;
-    padding: 0 10px;
-    font-size: 11px;
+    align-items: center;
+    gap: 10px;
+    background: var(--ok-bg);
+    color: var(--ok-ink);
+    border: 1px solid #a7f3d0;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 13px;
   }
+  .session-bar code { font-family: var(--mono); font-weight: 700; }
+  .resource-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .chip-link {
+    display: inline-block;
+    padding: 6px 12px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .chip-link:hover { background: var(--accent); color: #ffffff; }
+  .unit-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .unit-toolbar input[type="search"] { max-width: 280px; }
+  .unit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+  }
+  .unit-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .unit-card .u-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .unit-card .u-title { font-size: 14px; font-weight: 700; }
+  .unit-card .u-meta { font-size: 12px; color: var(--muted); }
+  .unit-card a {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+    margin-top: 4px;
+  }
+  .unit-card a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
 
-<div id="sea-chassis">
-  <div id="sea-viewport">
-    <div id="sea-titlebar">
-      <span>SEA.git // VMC &amp; PENSUM</span>
-      <div class="btn-group">
-        <button id="btn-paper" onclick="SEA_VMC.dispatch({ type: 'TOGGLE_PAPER' })">[TYPEWRITER PAPER]</button>
-        <button onclick="toggleFullScreen()">[FULLSCREEN]</button>
-      </div>
+<div class="app-shell">
+  <header class="titlebar">
+    <h1>Bienvenido a SEA &mdash; SEA~ALS / KTU</h1>
+    <span id="gateStatusPill" class="status-pill">LOCKED &middot; GATE CLOSED</span>
+  </header>
+
+  <section id="gateView" class="panel">
+    <div class="credits">
+      <p><strong>Creado por:</strong> Jos&eacute; M. Aranda-Figueroa, PhD &middot; <strong>Con la Colaboraci&oacute;n de:</strong> Google Gemini y Nano Banana</p>
+      <p>Contacto: <a href="mailto:jmaf.phd@gmail.com">jmaf.phd@gmail.com</a> &middot; <a href="mailto:jmaf.phd@gmail.com?subject=SEA~ALS%20Lease%20Agreement%20Request">Lease Agreements available upon request</a></p>
     </div>
 
-    <div id="sea-toolbar">
-      <div class="btn-group">
-        <button onclick="SEA_VMC.dispatch({ type: 'PENSUM' })">PENSUM</button>
-        <button id="btn-prev" onclick="SEA_VMC.dispatch({ type: 'STEP', delta: -1 })">&lt; PREV</button>
-        <span id="entry-counter">01 / 06</span>
-        <button id="btn-next" onclick="SEA_VMC.dispatch({ type: 'STEP', delta: 1 })">NEXT &gt;</button>
-      </div>
-      <div class="btn-group">
-        <button id="btn-pdf">PDF SHEET</button>
-      </div>
-    </div>
-
-    <div id="sea-stage">
-      <div id="pensum-view"></div>
-
-      <div id="stage-view">
-        <div id="media-box">
-          <img id="stage-jpg" src="" alt="IMAGEME">
-        </div>
-        <div id="text-box">
-          <div>
-            <strong id="stage-title"></strong>
-            <p id="stage-body" style="margin-top: 8px;"></p>
-          </div>
-          <div class="callout-list" id="stage-callouts"></div>
-        </div>
-      </div>
-
-      <div id="paper-view">
+    <form id="gateForm" class="gate-box" novalidate>
+      <div class="field-grid">
         <div>
-          <div class="paper-top">
-            <span id="paper-code">ENTRY 01</span>
-            <span>TYPEWRITER SHEET</span>
-          </div>
-          <strong id="paper-title"></strong>
-          <p id="paper-body" style="margin-top: 8px;"></p>
-          <textarea class="paper-pad" id="paper-pad" placeholder="Type notes, numerals, or vocabulary sentences..."></textarea>
+          <label for="visitorId">Identifier (Full Name or Email) *</label>
+          <input id="visitorId" type="text" placeholder="e.g., Maria Lopez / name@school.edu" required>
         </div>
-        <div style="font-size: 11px; border-top: 1px solid #000000; padding-top: 4px;">
-          SEA.git // ACTIVE ENCODING SHEET
+        <div>
+          <label for="specialCode">Family / Student / Trainee Code (Optional)</label>
+          <input id="specialCode" type="text" placeholder="Leave blank for 7-day guest evaluation">
         </div>
       </div>
-
-      <div id="overlay-layer">
-        <div id="overlay-bar">
-          <span id="overlay-title">CALL-OUT</span>
-          <button onclick="SEA_VMC.dispatch({ type: 'CLOSE_OVERLAY' })">CLOSE [ESC]</button>
-        </div>
-        <div id="overlay-content"></div>
+      <div class="gate-actions">
+        <span style="font-size:12.5px; color:var(--muted);">Guests: <strong>7-day</strong> evaluation &middot; Family / Students / Trainees with code: <strong>1-semester (180-day)</strong> access</span>
+        <button type="submit" class="btn">Accept &amp; Enter &rarr; HERE</button>
       </div>
+      <div id="gateMsg" class="msg hidden" role="alert"></div>
+    </form>
+
+    <div class="clauses">
+      <h2>EULA &amp; NCNDA</h2>
+      <ol>
+        <li><strong>Intellectual Property &amp; Authorship:</strong> SEA~ALS, KTU, Kay-T, RAMEI, AmaNums and Sichuan Numerals, Knowledge Transfer Gestalt, Equites, Coqu&iacute;, Tetrad Scalars, and Delta S. Compression, together with all Sequence Pads, Primer texts (including <em>Beyond the Core... Elementary Mathematics Primer</em>, U.S. Copyright Reg. <code>TXu 2-055-477</code>), graphics, audio-visual assets, lyrics, and software architectures, are the exclusive intellectual property of Jos&eacute; M. Aranda-Figueroa, PhD (&copy; 2017&ndash;2026, All Rights Reserved).</li>
+        <li><strong>Pro-Bono Non-Commercial Grant (EULA):</strong> Non-pecuniary access may be granted upon request to sincere individual learners, homeschool families, and non-commercial educators for direct personal or classroom study under special circumstances.</li>
+        <li><strong>Non-Circumvention &amp; Non-Disclosure (NCNDA):</strong> Private individuals, institutional evaluators, reviewers, and commercial or governmental entities agree not to copy, reverse-engineer, extract, redistribute, or commercially capture any part of SEA~ALS without a prior written license from the Author. These non-disclosure and non-circumvention obligations survive after the evaluation or semester access period ends.</li>
+        <li><strong>Admission &amp; Access ID:</strong> Entering your identifier (and optional Family, Student, or Trainee code) and pressing the agreement button above records your recognition of these rights and issues a personal Access ID for future visits.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="hubView" class="panel hidden">
+    <div class="session-bar">
+      <div>
+        Access ID: <code id="activeAccessId">-</code> &middot;
+        Tier: <strong id="activeTier">-</strong> &middot;
+        Valid until: <strong id="activeExpiry">-</strong>
+      </div>
+      <button id="lockBtn" type="button" class="btn btn-secondary">Lock Gate / Sign Out</button>
     </div>
 
-    <div id="sea-statusbar">
-      <span id="status-vmc">VMC: PENSUM</span>
-      <span id="status-payload">PAYLOAD: READY</span>
+    <div class="resource-links">
+      <a class="chip-link" href="https://drive.google.com/file/d/1WzHfcio2tvFwhdtVjHX5eU7l5TTEZh-z/view?usp=drivesdk" target="_blank" rel="noopener">Open Full 13-Unit Primer PDF</a>
+      <a class="chip-link" href="https://drjmaranda.github.io/Advanced-Learning-System/" target="_blank" rel="noopener">SEA~ALS Portal</a>
+      <a class="chip-link" href="https://drjmaranda.github.io/Advanced-Learning-System/dst_compression_poc.html" target="_blank" rel="noopener">Coqu&iacute; DST PoC</a>
     </div>
-  </div>
+
+    <div class="unit-toolbar">
+      <h2 style="font-size:16px;">Fundamental Mathematics &mdash; 13-Unit Resource Book</h2>
+      <input id="unitSearch" type="search" placeholder="Filter units (e.g., Fractions, RAMEI)...">
+    </div>
+    <div id="unitGrid" class="unit-grid"></div>
+  </section>
 </div>
 
 <script>
-  const SEA_VMC = (() => {
-    const state = {
-      view: "pensum",      // "pensum" | "stage" | "paper"
-      index: 0,
-      overlay: null        // null | { kind: "mp4" | "pdf", title: string, src: string }
-    };
+(function () {
+  var STORAGE_KEY = "sea_gate_session_v1";
+  var PRIMER_URL = "https://drive.google.com/file/d/1WzHfcio2tvFwhdtVjHX5eU7l5TTEZh-z/view?usp=drivesdk";
 
-    let entries = [];
-    let renderFn = () => {};
+  // Update special codes here before deploying to SEA.git
+  var ACCESS_CODES = {
+    "FAM-SEA-2026": { label: "Family (1 Semester)", prefix: "FAM", days: 180 },
+    "STU-SEA-2026": { label: "Student (1 Semester)", prefix: "STU", days: 180 },
+    "TT-SEA-2026":  { label: "Trainee / TT (1 Semester)", prefix: "TT", days: 180 }
+  };
 
-    function hasTransferPayload(entry) {
-      return Boolean(
-        entry &&
-        entry.jpg &&
-        entry.text &&
-        Array.isArray(entry.callouts) &&
-        entry.callouts.length > 0
-      );
-    }
-
-    function init(list, onRender) {
-      entries = list;
-      renderFn = onRender;
-      renderFn(snapshot());
-    }
-
-    function dispatch(action) {
-      switch (action.type) {
-        case "PENSUM":
-          state.overlay = null;
-          state.view = "pensum";
-          break;
-        case "OPEN":
-          state.overlay = null;
-          state.index = clamp(action.index);
-          state.view = "stage";
-          break;
-        case "STEP":
-          state.overlay = null;
-          state.index = clamp(state.index + action.delta);
-          if (state.view === "pensum") state.view = "stage";
-          break;
-        case "TOGGLE_PAPER":
-          state.overlay = null;
-          state.view = state.view === "paper" ? "stage" : "paper";
-          break;
-        case "OPEN_OVERLAY":
-          state.overlay = { kind: action.kind, title: action.title, src: action.src };
-          break;
-        case "CLOSE_OVERLAY":
-          state.overlay = null;
-          break;
-        default:
-          return;
-      }
-      renderFn(snapshot());
-    }
-
-    function clamp(i) {
-      return Math.max(0, Math.min(entries.length - 1, i));
-    }
-
-    function snapshot() {
-      const currentEntry = entries[state.index] || null;
-      return {
-        view: state.view,
-        index: state.index,
-        total: entries.length,
-        entry: currentEntry,
-        payloadReady: hasTransferPayload(currentEntry),
-        overlay: state.overlay
-      };
-    }
-
-    return { init, dispatch, snapshot, hasTransferPayload };
-  })();
-
-  const updatedPensum = [
-    {
-      kind: "UNIT",
-      code: "01",
-      title: "01. EM'S QUEST IN MÁGICA",
-      jpg: "em_01_magica.jpg",
-      pdf: "unit_01_em_magica.pdf",
-      text: "Em sets out to find something new in Mágica, pairing counting steps with language cues.",
-      callouts: [{ label: "▶ CALL-OUT: EM IN MÁGICA (MP4)", src: "em_01_magica.mp4" }]
-    },
-    {
-      kind: "UNIT",
-      code: "02",
-      title: "02. COMMA & THE COMMA HARE",
-      jpg: "comma_02_hare.jpg",
-      pdf: "unit_02_comma_hare.pdf",
-      text: "Comma chases the Comma Hare across phrases—each pause sets rhythm, breath, and order.",
-      callouts: [{ label: "▶ CALL-OUT: COMMA HARE CHASE (MP4)", src: "comma_02_hare.mp4" }]
-    },
-    {
-      kind: "UNIT",
-      code: "03",
-      title: "03. NIGHT OF THE MESSENGER PARROTS",
-      jpg: "parrots_03_library.jpg",
-      pdf: "unit_03_messenger_parrots.pdf",
-      text: "Messenger parrots deliver invitations to the Great Library and Academia to advance math and language.",
-      callouts: [{ label: "▶ CALL-OUT: GREAT LIBRARY SUMMONS (MP4)", src: "parrots_03_library.mp4" }]
-    },
-    {
-      kind: "VOCAB",
-      code: "04",
-      title: "04. VOCAB // QUEST & DISCOVERY",
-      jpg: "vocab_04_quest.jpg",
-      pdf: "vocab_04_quest.pdf",
-      text: "Lemma: quest — A deliberate search or journey toward a new fact, numeral, or insight.",
-      callouts: [{ label: "▶ CALL-OUT: LEMMA QUEST (MP4)", src: "vocab_04_quest.mp4" }]
-    },
-    {
-      kind: "VOCAB",
-      code: "05",
-      title: "05. VOCAB // PAUSE, RHYTHM & LEAP",
-      jpg: "vocab_05_comma.jpg",
-      pdf: "vocab_05_comma.pdf",
-      text: "Lemma: cadence — Measured flow and pause that guide reading phrasing and numeric steps.",
-      callouts: [{ label: "▶ CALL-OUT: LEMMA CADENCE (MP4)", src: "vocab_05_comma.mp4" }]
-    },
-    {
-      kind: "VOCAB",
-      code: "06",
-      title: "06. VOCAB // LIBRARY & ACADEMIA",
-      jpg: "vocab_06_academia.jpg",
-      pdf: "vocab_06_academia.pdf",
-      text: "Lemma: summons — An invitation into structured study across language and mathematics.",
-      callouts: [{ label: "▶ CALL-OUT: LEMMA SUMMONS (MP4)", src: "vocab_06_academia.mp4" }]
-    }
+  var UNITS = [
+    { n: 1,  title: "Counting to Nine", page: 1, tag: "Sight Math & Visual Tuples" },
+    { n: 2,  title: "Counting to Ninety Nine", page: 3, tag: "Base-10 Bridge & Phalanges" },
+    { n: 3,  title: "Decillions and Skip Counting", page: 6, tag: "Decillones Bilingue & Place Value" },
+    { n: 4,  title: "Addition Principles", page: 10, tag: "Core Operations & RAM" },
+    { n: 5,  title: "Addition with Complements", page: 15, tag: "Complements & Mathemagician Rules" },
+    { n: 6,  title: "Addition: Definitions, Elements, and Principles", page: 21, tag: "Axiomatic Structure" },
+    { n: 7,  title: "Parity, Comparison and Sets", page: 29, tag: "Sets & Relational Symbols" },
+    { n: 8,  title: "Addition, Opposite Signs, and Subtraction", page: 39, tag: "Equites & Signed Logic" },
+    { n: 9,  title: "Multiplication", page: 51, tag: "RAMEI & Rapid Mastery" },
+    { n: 10, title: "Division, Partition and Quotition", page: 60, tag: "Inverse Operations" },
+    { n: 11, title: "Learning and Using Fractions", page: 65, tag: "Ratio & Part-Whole" },
+    { n: 12, title: "Chronos, The Greek Word for Time", page: 70, tag: "Temporal Literacy" },
+    { n: 13, title: "Shapes and Sundry Things", page: 77, tag: "Spatial Geometry" }
   ];
 
-  function buildPensumList() {
-    const box = document.getElementById("pensum-view");
-    box.innerHTML = `<div class="pensum-header"><strong>PENSUM // COGNOS SEQUENCE</strong><span>6 ITEMS</span></div>`;
-    updatedPensum.forEach((item, idx) => {
-      const ok = SEA_VMC.hasTransferPayload(item) ? "1-BIT:OK" : "1-BIT:NO";
-      const row = document.createElement("div");
-      row.className = "pensum-row";
-      row.onclick = () => SEA_VMC.dispatch({ type: "OPEN", index: idx });
-      row.innerHTML = `<span>${item.title}</span><span>[${item.kind} | ${ok}]</span>`;
-      box.appendChild(row);
-    });
-  }
+  var gateView = document.getElementById("gateView");
+  var hubView = document.getElementById("hubView");
+  var gateStatusPill = document.getElementById("gateStatusPill");
+  var gateForm = document.getElementById("gateForm");
+  var visitorIdInput = document.getElementById("visitorId");
+  var specialCodeInput = document.getElementById("specialCode");
+  var gateMsg = document.getElementById("gateMsg");
+  var activeAccessId = document.getElementById("activeAccessId");
+  var activeTier = document.getElementById("activeTier");
+  var activeExpiry = document.getElementById("activeExpiry");
+  var lockBtn = document.getElementById("lockBtn");
+  var unitSearch = document.getElementById("unitSearch");
+  var unitGrid = document.getElementById("unitGrid");
 
-  function renderVMC(snap) {
-    const isPaper = snap.view === "paper";
-    document.body.classList.toggle("paper-active", isPaper);
-    document.getElementById("btn-paper").classList.toggle("active-btn", isPaper);
-
-    document.getElementById("pensum-view").classList.toggle("active", snap.view === "pensum");
-    document.getElementById("stage-view").classList.toggle("active", snap.view === "stage");
-    document.getElementById("paper-view").classList.toggle("active", snap.view === "paper");
-
-    const cur = String(snap.index + 1).padStart(2, "0");
-    const tot = String(snap.total).padStart(2, "0");
-    document.getElementById("entry-counter").textContent = `${cur} / ${tot}`;
-    document.getElementById("btn-prev").disabled = snap.index === 0;
-    document.getElementById("btn-next").disabled = snap.index === snap.total - 1;
-    document.getElementById("status-payload").textContent = snap.payloadReady ? "1-BIT PAYLOAD: VERIFIED" : "1-BIT PAYLOAD: INCOMPLETE";
-
-    if (snap.entry) {
-      document.getElementById("stage-jpg").src = snap.entry.jpg;
-      document.getElementById("stage-title").textContent = snap.entry.title;
-      document.getElementById("stage-body").textContent = snap.entry.text;
-
-      document.getElementById("paper-code").textContent = `${snap.entry.kind} ${snap.entry.code}`;
-      document.getElementById("paper-title").textContent = snap.entry.title;
-      document.getElementById("paper-body").textContent = snap.entry.text;
-
-      const list = document.getElementById("stage-callouts");
-      list.innerHTML = "";
-      snap.entry.callouts.forEach(c => {
-        const b = document.createElement("button");
-        b.textContent = c.label;
-        b.onclick = () => SEA_VMC.dispatch({
-          type: "OPEN_OVERLAY",
-          kind: "mp4",
-          title: c.label,
-          src: c.src
-        });
-        list.appendChild(b);
-      });
-
-      document.getElementById("btn-pdf").onclick = () => SEA_VMC.dispatch({
-        type: "OPEN_OVERLAY",
-        kind: "pdf",
-        title: `PDF // ${snap.entry.title}`,
-        src: snap.entry.pdf
-      });
-    }
-
-    const overlay = document.getElementById("overlay-layer");
-    const content = document.getElementById("overlay-content");
-    if (snap.overlay) {
-      document.getElementById("overlay-title").textContent = snap.overlay.title;
-      if (snap.overlay.kind === "mp4") {
-        content.innerHTML = `<video src="${snap.overlay.src}" controls autoplay preload="metadata"></video>`;
-      } else {
-        content.innerHTML = `<iframe src="${snap.overlay.src}"></iframe>`;
+  function loadSession() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.expiresAt || Date.now() > parsed.expiresAt) {
+        localStorage.removeItem(STORAGE_KEY);
+        return null;
       }
-      overlay.classList.add("active");
-      document.getElementById("status-vmc").textContent = `VMC: ${snap.overlay.kind.toUpperCase()} OVERLAY`;
-    } else {
-      content.innerHTML = "";
-      overlay.classList.remove("active");
-      document.getElementById("status-vmc").textContent = `VMC: ${snap.view.toUpperCase()}`;
+      return parsed;
+    } catch (e) {
+      return null;
     }
   }
 
-  function toggleFullScreen() {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
-    } else {
-      document.exitFullscreen().catch(() => {});
-    }
+  function saveSession(session) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(session)); } catch (e) {}
   }
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") SEA_VMC.dispatch({ type: "CLOSE_OVERLAY" });
-    if (document.activeElement.tagName !== "TEXTAREA") {
-      if (e.key === "ArrowRight") SEA_VMC.dispatch({ type: "STEP", delta: 1 });
-      if (e.key === "ArrowLeft") SEA_VMC.dispatch({ type: "STEP", delta: -1 });
+  function clearSession() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  }
+
+  function makeAccessId(prefix, identifier) {
+    var hash = 0;
+    for (var i = 0; i < identifier.length; i++) {
+      hash = ((hash << 5) - hash + identifier.charCodeAt(i)) | 0;
     }
+    return "SEA-" + prefix + "-" + Math.abs(hash).toString(36).toUpperCase().slice(0, 6);
+  }
+
+  function showMsg(text, isErr) {
+    gateMsg.textContent = text;
+    gateMsg.className = "msg " + (isErr ? "err" : "ok");
+  }
+
+  function renderUnits(filterText) {
+    var q = (filterText || "").trim().toLowerCase();
+    var items = UNITS.filter(function (u) {
+      return !q || u.title.toLowerCase().indexOf(q) !== -1 || u.tag.toLowerCase().indexOf(q) !== -1 || ("unit " + u.n).indexOf(q) !== -1;
+    });
+    unitGrid.innerHTML = items.map(function (u) {
+      return '<article class="unit-card">' +
+        '<div>' +
+          '<div class="u-num">UNIT ' + u.n + ' &middot; PAGE ' + u.page + '</div>' +
+          '<div class="u-title">' + u.title + '</div>' +
+          '<div class="u-meta">' + u.tag + '</div>' +
+        '</div>' +
+        '<a href="' + PRIMER_URL + '" target="_blank" rel="noopener">Open Unit ' + u.n + ' Resource &rarr;</a>' +
+      '</article>';
+    }).join("");
+  }
+
+  function syncUI(session) {
+    if (!session) {
+      gateView.classList.remove("hidden");
+      hubView.classList.add("hidden");
+      gateStatusPill.textContent = "LOCKED · GATE CLOSED";
+      return;
+    }
+    gateView.classList.add("hidden");
+    hubView.classList.remove("hidden");
+    gateStatusPill.textContent = "UNLOCKED · " + session.tier.toUpperCase();
+    activeAccessId.textContent = session.accessId;
+    activeTier.textContent = session.tier;
+    activeExpiry.textContent = new Date(session.expiresAt).toLocaleDateString();
+    renderUnits(unitSearch.value);
+  }
+
+  gateForm.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var idVal = visitorIdInput.value.trim();
+    var codeVal = specialCodeInput.value.trim().toUpperCase();
+    if (!idVal) {
+      showMsg("Please enter your identifier (name or email) before entering.", true);
+      return;
+    }
+    var tierInfo = { label: "Guest Evaluation (7 Days)", prefix: "GST", days: 7 };
+    if (codeVal) {
+      if (!ACCESS_CODES[codeVal]) {
+        showMsg("Unrecognized Family / Student / Trainee code. Leave blank for 7-day guest evaluation or check your code.", true);
+        return;
+      }
+      tierInfo = ACCESS_CODES[codeVal];
+    }
+    var session = {
+      identifier: idVal,
+      accessId: makeAccessId(tierInfo.prefix, idVal),
+      tier: tierInfo.label,
+      expiresAt: Date.now() + tierInfo.days * 86400000
+    };
+    saveSession(session);
+    gateMsg.className = "msg hidden";
+    syncUI(session);
   });
 
-  buildPensumList();
-  SEA_VMC.init(updatedPensum, renderVMC);
+  lockBtn.addEventListener("click", function () {
+    clearSession();
+    visitorIdInput.value = "";
+    specialCodeInput.value = "";
+    syncUI(null);
+  });
+
+  unitSearch.addEventListener("input", function () {
+    renderUnits(unitSearch.value);
+  });
+
+  syncUI(loadSession());
+})();
 </script>
 </body>
 </html>
