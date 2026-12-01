@@ -1,5 +1,6 @@
 
 index.html
+Share
 100%
 <!DOCTYPE html>
 <html lang="en">
@@ -284,12 +285,28 @@ index.html
   var STORAGE_KEY = "sea_gate_session_v1";
   var PRIMER_URL = "https://drive.google.com/file/d/1WzHfcio2tvFwhdtVjHX5eU7l5TTEZh-z/view?usp=drivesdk";
 
-  // Update special codes here before deploying to SEA.git
+  // AUTHOR MASTER KEY & FIXED CODES (edit here before pushing to SEA.git)
   var ACCESS_CODES = {
-    "FAM-SEA-2026": { label: "Family (1 Semester)", prefix: "FAM", days: 180 },
-    "STU-SEA-2026": { label: "Student (1 Semester)", prefix: "STU", days: 180 },
-    "TT-SEA-2026":  { label: "Trainee / TT (1 Semester)", prefix: "TT", days: 180 }
+    "62-0469": { label: "Author / Master Access", prefix: "ADM", days: 36500, perpetual: true },
+    "FAM-SEA-2026":       { label: "Family (1 Semester)", prefix: "FAM", days: 180 },
+    "STU-SEA-2026":       { label: "Student (1 Semester)", prefix: "STU", days: 180 },
+    "TT-SEA-2026":        { label: "Teacher-Trainee / TT (1 Semester)", prefix: "TT", days: 180 }
   };
+
+  // EXPANSION PATTERNS: F####, SYYMM-#####, TYYMM-#####
+  function resolveCode(codeVal) {
+    if (ACCESS_CODES[codeVal]) return ACCESS_CODES[codeVal];
+    if (/^F\d{4}$/.test(codeVal)) {
+      return { label: "Family (1 Semester)", prefix: "FAM", days: 180 };
+    }
+    if (/^S\d{4}-\d{5}$/.test(codeVal)) {
+      return { label: "Student (1 Semester)", prefix: "STU", days: 180 };
+    }
+    if (/^T\d{4}-\d{5}$/.test(codeVal)) {
+      return { label: "Teacher-Trainee / TT (1 Semester)", prefix: "TT", days: 180 };
+    }
+    return null;
+  }
 
   var UNITS = [
     { n: 1,  title: "Counting to Nine", page: 1, tag: "Sight Math & Visual Tuples" },
@@ -386,7 +403,7 @@ index.html
     gateStatusPill.textContent = "UNLOCKED · " + session.tier.toUpperCase();
     activeAccessId.textContent = session.accessId;
     activeTier.textContent = session.tier;
-    activeExpiry.textContent = new Date(session.expiresAt).toLocaleDateString();
+    activeExpiry.textContent = session.perpetual ? "Perpetual (Author)" : new Date(session.expiresAt).toLocaleDateString();
     renderUnits(unitSearch.value);
   }
 
@@ -400,16 +417,17 @@ index.html
     }
     var tierInfo = { label: "Guest Evaluation (7 Days)", prefix: "GST", days: 7 };
     if (codeVal) {
-      if (!ACCESS_CODES[codeVal]) {
-        showMsg("Unrecognized Family / Student / Trainee code. Leave blank for 7-day guest evaluation or check your code.", true);
+      tierInfo = resolveCode(codeVal);
+      if (!tierInfo) {
+        showMsg("Unrecognized code. Leave blank for 7-day guest evaluation or use F####, SYYMM-#####, or TYYMM-#####.", true);
         return;
       }
-      tierInfo = ACCESS_CODES[codeVal];
     }
     var session = {
       identifier: idVal,
       accessId: makeAccessId(tierInfo.prefix, idVal),
       tier: tierInfo.label,
+      perpetual: !!tierInfo.perpetual,
       expiresAt: Date.now() + tierInfo.days * 86400000
     };
     saveSession(session);
