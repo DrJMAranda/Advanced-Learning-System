@@ -1,314 +1,564 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Advanced Learning System - SEA Self-Aware (+, +)</title>
-    <style>
-        /* Zero-margin deterministic reset: no flex, no reflow */
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: #FAF6EE;
-            color: #000000;
-            font-family: 'Courier New', Courier, monospace;
-        }
+<meta charset="UTF-8">
+<title>SEA.git — Updated Pensum & VMC</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
 
-        /* Quadrant I (+, +) Cartesian Stage */
-        #cartesian-stage {
-            position: fixed;
-            top: 0px;
-            left: 0px;
-            margin: 0;
-            padding: 0;
-            background: #FAF6EE;
-            z-index: 1;
-        }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #1b1d1f;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    font-family: "B612 Mono", "IBM Plex Mono", "Courier New", monospace;
+    color: #000000;
+  }
 
-        .kt-box {
-            position: absolute;
-            box-sizing: border-box;
-            border: 1px solid #000000;
-            margin: 0;
-            padding: 12px;
-            background: #FAF6EE;
-            overflow: hidden;
-        }
+  /* 0.25" (25px) Pewter Frame */
+  #sea-chassis {
+    background: #8e9296;
+    padding: 25px;
+    border: 2px solid #000000;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+  }
 
-        .telemetry-table {
-            border-collapse: collapse;
-            margin-top: 10px;
-            font-size: 9pt;
-        }
+  /* 6.0" x 4.0" @ 100 PPI = 600px x 400px */
+  #sea-viewport {
+    width: 600px;
+    height: 400px;
+    background: #fcfcf7;
+    border: 1px solid #000000;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
 
-        .telemetry-table td, .telemetry-table th {
-            border: 1px solid #000000;
-            padding: 4px 8px;
-            text-align: left;
-        }
+  /* Typewriter Paper Morph */
+  body.paper-active #sea-viewport {
+    width: 620px;
+    height: 500px;
+  }
 
-        .telemetry-table th {
-            background: #EFE9DC;
-        }
+  #sea-titlebar {
+    height: 28px;
+    background: #000000;
+    color: #fcfcf7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    font-size: 12px;
+  }
 
-        /* Docked Right Outline & Fundamental Mathematics Directory */
-        #right-outline-panel {
-            position: fixed;
-            top: 0px;
-            right: 0px;
-            width: 260px;
-            height: 100vh;
-            box-sizing: border-box;
-            padding: 12px;
-            background: #FAF6EE;
-            border-left: 1px solid #000000;
-            overflow-y: auto;
-            z-index: 10;
-        }
+  #sea-toolbar {
+    height: 32px;
+    background: #e4e4dc;
+    border-bottom: 1px solid #000000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-size: 11px;
+  }
 
-        #panel-header {
-            text-align: center;
-            border-bottom: 1px solid #000000;
-            padding-bottom: 8px;
-            margin-bottom: 10px;
-        }
+  .btn-group { display: flex; gap: 6px; align-items: center; }
 
-        #panel-header h3 {
-            margin: 0 0 4px 0;
-            font-size: 12pt;
-        }
+  button {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: bold;
+    color: #000000;
+    background: #fcfcf7;
+    border: 1px solid #000000;
+    padding: 2px 7px;
+    cursor: pointer;
+  }
+  button:active, button.active-btn {
+    background: #000000;
+    color: #fcfcf7;
+  }
+  button:disabled { opacity: 0.35; cursor: default; }
 
-        #panel-header p {
-            margin: 0;
-            font-size: 9pt;
-            font-weight: bold;
-        }
+  #sea-stage {
+    flex: 1;
+    position: relative;
+    padding: 10px;
+    display: flex;
+    overflow: hidden;
+  }
 
-        #numeral-header {
-            font-weight: bold;
-            font-size: 10pt;
-            cursor: pointer;
-            margin-bottom: 6px;
-            user-select: none;
-        }
+  /* Pensum View */
+  #pensum-view {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+    overflow-y: auto;
+    font-size: 12px;
+  }
+  #pensum-view.active { display: flex; }
 
-        #numeral-list {
-            list-style: none;
-            margin: 0;
-            padding: 0 0 0 8px;
-            font-size: 9pt;
-            line-height: 1.45;
-        }
+  .pensum-header {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #000000;
+    margin-bottom: 2px;
+  }
 
-        #numeral-list li {
-            cursor: pointer;
-        }
+  .pensum-row {
+    border: 1px solid #000000;
+    padding: 5px 8px;
+    background: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .pensum-row:hover {
+    background: #000000;
+    color: #fcfcf7;
+  }
 
-        #numeral-list li:hover {
-            text-decoration: underline;
-        }
+  /* 6:4 Stage View (Unit or Vocab) */
+  #stage-view {
+    display: none;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+  }
+  #stage-view.active { display: flex; }
 
-        #sub-outline-container {
-            margin-top: 14px;
-            padding-top: 10px;
-            border-top: 1px dashed #000000;
-            font-size: 9pt;
-        }
+  #media-box {
+    width: 240px;
+    height: 100%;
+    border: 1px solid #000000;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #media-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
 
-        #handshake-status {
-            position: fixed;
-            bottom: 0px;
-            right: 0px;
-            width: 260px;
-            box-sizing: border-box;
-            padding: 6px 12px;
-            background: #FAF6EE;
-            border-top: 1px solid #000000;
-            border-left: 1px solid #000000;
-            font-size: 8pt;
-            z-index: 11;
-        }
-    </style>
+  #text-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .callout-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  /* Typewriter Paper View */
+  #paper-view {
+    display: none;
+    width: 100%;
+    height: 100%;
+    background: #fcfcf7;
+    padding: 14px 22px;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 14px;
+    line-height: 1.7;
+    user-select: text;
+    overflow-y: auto;
+  }
+  #paper-view.active { display: flex; }
+
+  .paper-top {
+    border-bottom: 1px solid #000000;
+    padding-bottom: 5px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .paper-pad {
+    width: 100%;
+    min-height: 120px;
+    margin-top: 10px;
+    padding: 8px;
+    border: 1px solid #000000;
+    background: #ffffff;
+    color: #000000;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: none;
+  }
+
+  /* MP4 / PDF Overlay */
+  #overlay-layer {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: #fcfcf7;
+    flex-direction: column;
+    padding: 8px;
+    z-index: 10;
+  }
+  #overlay-layer.active { display: flex; }
+
+  #overlay-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #000000;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  #overlay-content {
+    flex: 1;
+    background: #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #overlay-content video, #overlay-content iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  #sea-statusbar {
+    height: 22px;
+    background: #e4e4dc;
+    border-top: 1px solid #000000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+</style>
 </head>
 <body>
 
-    <!-- Quadrant I (+, +) Stage -->
-    <div id="cartesian-stage">
-        <div id="kt-monitor" class="kt-box"></div>
-        <div id="kt-cell" class="kt-box"></div>
+<div id="sea-chassis">
+  <div id="sea-viewport">
+    <div id="sea-titlebar">
+      <span>SEA.git // VMC &amp; PENSUM</span>
+      <div class="btn-group">
+        <button id="btn-paper" onclick="SEA_VMC.dispatch({ type: 'TOGGLE_PAPER' })">[TYPEWRITER PAPER]</button>
+        <button onclick="toggleFullScreen()">[FULLSCREEN]</button>
+      </div>
     </div>
 
-    <!-- Docked Right Outline -->
-    <aside id="right-outline-panel">
-        <div id="panel-header">
-            <h3>Advanced Learning System</h3>
-            <p>Powered by ARAGEM!</p>
+    <div id="sea-toolbar">
+      <div class="btn-group">
+        <button onclick="SEA_VMC.dispatch({ type: 'PENSUM' })">PENSUM</button>
+        <button id="btn-prev" onclick="SEA_VMC.dispatch({ type: 'STEP', delta: -1 })">&lt; PREV</button>
+        <span id="entry-counter">01 / 06</span>
+        <button id="btn-next" onclick="SEA_VMC.dispatch({ type: 'STEP', delta: 1 })">NEXT &gt;</button>
+      </div>
+      <div class="btn-group">
+        <button id="btn-pdf">PDF SHEET</button>
+      </div>
+    </div>
+
+    <div id="sea-stage">
+      <div id="pensum-view"></div>
+
+      <div id="stage-view">
+        <div id="media-box">
+          <img id="stage-jpg" src="" alt="IMAGEME">
         </div>
+        <div id="text-box">
+          <div>
+            <strong id="stage-title"></strong>
+            <p id="stage-body" style="margin-top: 8px;"></p>
+          </div>
+          <div class="callout-list" id="stage-callouts"></div>
+        </div>
+      </div>
 
-        <div id="numeral-header" onclick="toggleDirectory()">1. Fundamental Mathematics [-]</div>
-        <ul id="numeral-list">
-            <li data-unit="01">01 Numerals to |Nine|</li>
-            <li data-unit="02">02 Numerals to |Ninety-Nine|</li>
-            <li data-unit="03">03 Numerals to |Decillions|</li>
-            <li data-unit="04">04 Addition Principles</li>
-            <li data-unit="05">05 Addition Fundamentals</li>
-            <li data-unit="06">06 Addition Elements and Principles</li>
-            <li data-unit="07">07 Parity, Sets, and Composites</li>
-            <li data-unit="08">08 Opposite Signs and Subtraction</li>
-            <li data-unit="09">09 Multiplication</li>
-            <li data-unit="10">10 Division, Partition, and Quotition</li>
-            <li data-unit="11">11 Fractions</li>
-            <li data-unit="12">12 Chronos</li>
-            <li data-unit="13">13 Shapes and Sundry Things</li>
-        </ul>
+      <div id="paper-view">
+        <div>
+          <div class="paper-top">
+            <span id="paper-code">ENTRY 01</span>
+            <span>TYPEWRITER SHEET</span>
+          </div>
+          <strong id="paper-title"></strong>
+          <p id="paper-body" style="margin-top: 8px;"></p>
+          <textarea class="paper-pad" id="paper-pad" placeholder="Type notes, numerals, or vocabulary sentences..."></textarea>
+        </div>
+        <div style="font-size: 11px; border-top: 1px solid #000000; padding-top: 4px;">
+          SEA.git // ACTIVE ENCODING SHEET
+        </div>
+      </div>
 
-        <!-- Empty hook for future vocabulary sub-outlines (zero-population ready) -->
-        <div id="sub-outline-container"></div>
-    </aside>
+      <div id="overlay-layer">
+        <div id="overlay-bar">
+          <span id="overlay-title">CALL-OUT</span>
+          <button onclick="SEA_VMC.dispatch({ type: 'CLOSE_OVERLAY' })">CLOSE [ESC]</button>
+        </div>
+        <div id="overlay-content"></div>
+      </div>
+    </div>
 
-    <div id="handshake-status">Probing environment...</div>
+    <div id="sea-statusbar">
+      <span id="status-vmc">VMC: PENSUM</span>
+      <span id="status-payload">PAYLOAD: READY</span>
+    </div>
+  </div>
+</div>
 
-    <script>
-        // Spec Constants (100 px = 1 inch, usable 6.5" x 9" live block)
-        const PX_PER_INCH   = 100;
-        const OUTLINE_WIDTH = 260;
-        const SISTER_GAP    = 10;
+<script>
+  const SEA_VMC = (() => {
+    const state = {
+      view: "pensum",      // "pensum" | "stage" | "paper"
+      index: 0,
+      overlay: null        // null | { kind: "mp4" | "pdf", title: string, src: string }
+    };
 
-        const GEOMETRY = {
-            monitorLandscape: { w: 900, h: 650 },
-            monitorPortrait:  { w: 650, h: 900 },
-            cell:             { w: 360, h: 640 }
-        };
+    let entries = [];
+    let renderFn = () => {};
 
-        // Self-probe: Big Sister measures her exact environment on arrival
-        function probeEnvironment() {
-            const innerW = window.innerWidth;
-            const innerH = window.innerHeight;
-            const dpr    = window.devicePixelRatio || 1;
-            const isMobileWidth = innerW <= 768;
-            const usableW = isMobileWidth ? innerW : Math.max(0, innerW - OUTLINE_WIDTH);
+    function hasTransferPayload(entry) {
+      return Boolean(
+        entry &&
+        entry.jpg &&
+        entry.text &&
+        Array.isArray(entry.callouts) &&
+        entry.callouts.length > 0
+      );
+    }
 
-            // Choose Big Sister's 6.5" x 9" orientation that fits actual vertical height
-            const monitorSpec = (innerH >= GEOMETRY.monitorPortrait.h)
-                ? GEOMETRY.monitorPortrait
-                : GEOMETRY.monitorLandscape;
+    function init(list, onRender) {
+      entries = list;
+      renderFn = onRender;
+      renderFn(snapshot());
+    }
 
-            // Total Quadrant I stage height H equals the tallest active module
-            const stageH = isMobileWidth
-                ? GEOMETRY.cell.h
-                : Math.max(monitorSpec.h, GEOMETRY.cell.h);
+    function dispatch(action) {
+      switch (action.type) {
+        case "PENSUM":
+          state.overlay = null;
+          state.view = "pensum";
+          break;
+        case "OPEN":
+          state.overlay = null;
+          state.index = clamp(action.index);
+          state.view = "stage";
+          break;
+        case "STEP":
+          state.overlay = null;
+          state.index = clamp(state.index + action.delta);
+          if (state.view === "pensum") state.view = "stage";
+          break;
+        case "TOGGLE_PAPER":
+          state.overlay = null;
+          state.view = state.view === "paper" ? "stage" : "paper";
+          break;
+        case "OPEN_OVERLAY":
+          state.overlay = { kind: action.kind, title: action.title, src: action.src };
+          break;
+        case "CLOSE_OVERLAY":
+          state.overlay = null;
+          break;
+        default:
+          return;
+      }
+      renderFn(snapshot());
+    }
 
-            // Check if Little Sister fits beside Big Sister in remaining horizontal estate
-            const cellX = monitorSpec.w + SISTER_GAP;
-            const fitsDual = !isMobileWidth && (usableW >= (cellX + GEOMETRY.cell.w));
+    function clamp(i) {
+      return Math.max(0, Math.min(entries.length - 1, i));
+    }
 
-            return {
-                screenW: screen.width,
-                screenH: screen.height,
-                availW:  screen.availWidth,
-                availH:  screen.availHeight,
-                innerW,
-                innerH,
-                usableW,
-                dpr,
-                isMobileWidth,
-                monitorSpec,
-                stageH,
-                cellX,
-                fitsDual
-            };
-        }
+    function snapshot() {
+      const currentEntry = entries[state.index] || null;
+      return {
+        view: state.view,
+        index: state.index,
+        total: entries.length,
+        entry: currentEntry,
+        payloadReady: hasTransferPayload(currentEntry),
+        overlay: state.overlay
+      };
+    }
 
-        // Quadrant I (+, +) -> Browser Screen Transform:
-        // Screen X = x
-        // Screen Y = stageH - (y + h)
-        function placeBox(el, x, y, w, h, stageH) {
-            el.style.left   = x + 'px';
-            el.style.top    = (stageH - (y + h)) + 'px';
-            el.style.width  = w + 'px';
-            el.style.height = h + 'px';
-        }
+    return { init, dispatch, snapshot, hasTransferPayload };
+  })();
 
-        function renderTelemetry(env) {
-            return `
-                <table class="telemetry-table">
-                    <thead>
-                        <tr><th>Given Metric</th><th>Measured Value</th></tr>
-                    </thead>
-                    <tbody>
-                        <tr><td>screen.width x height</td><td>${env.screenW} x ${env.screenH} px</td></tr>
-                        <tr><td>screen.availWidth x availHeight</td><td>${env.availW} x ${env.availH} px</td></tr>
-                        <tr><td>window.innerWidth x innerHeight</td><td>${env.innerW} x ${env.innerH} px</td></tr>
-                        <tr><td>Usable Stage Width (minus 260px outline)</td><td>${env.usableW} px</td></tr>
-                        <tr><td>window.devicePixelRatio (Zoom)</td><td>${env.dpr} (${Math.round(env.dpr * 100)}%)</td></tr>
-                        <tr><td>Quadrant I Stage Height (H)</td><td>${env.stageH} px</td></tr>
-                        <tr><td>Dual Sisters Side-by-Side</td><td>${env.fitsDual ? 'YES — cell @ (+' + env.cellX + ', +0)' : 'NO — single module active'}</td></tr>
-                    </tbody>
-                </table>
-            `;
-        }
+  const updatedPensum = [
+    {
+      kind: "UNIT",
+      code: "01",
+      title: "01. EM'S QUEST IN MÁGICA",
+      jpg: "em_01_magica.jpg",
+      pdf: "unit_01_em_magica.pdf",
+      text: "Em sets out to find something new in Mágica, pairing counting steps with language cues.",
+      callouts: [{ label: "▶ CALL-OUT: EM IN MÁGICA (MP4)", src: "em_01_magica.mp4" }]
+    },
+    {
+      kind: "UNIT",
+      code: "02",
+      title: "02. COMMA & THE COMMA HARE",
+      jpg: "comma_02_hare.jpg",
+      pdf: "unit_02_comma_hare.pdf",
+      text: "Comma chases the Comma Hare across phrases—each pause sets rhythm, breath, and order.",
+      callouts: [{ label: "▶ CALL-OUT: COMMA HARE CHASE (MP4)", src: "comma_02_hare.mp4" }]
+    },
+    {
+      kind: "UNIT",
+      code: "03",
+      title: "03. NIGHT OF THE MESSENGER PARROTS",
+      jpg: "parrots_03_library.jpg",
+      pdf: "unit_03_messenger_parrots.pdf",
+      text: "Messenger parrots deliver invitations to the Great Library and Academia to advance math and language.",
+      callouts: [{ label: "▶ CALL-OUT: GREAT LIBRARY SUMMONS (MP4)", src: "parrots_03_library.mp4" }]
+    },
+    {
+      kind: "VOCAB",
+      code: "04",
+      title: "04. VOCAB // QUEST & DISCOVERY",
+      jpg: "vocab_04_quest.jpg",
+      pdf: "vocab_04_quest.pdf",
+      text: "Lemma: quest — A deliberate search or journey toward a new fact, numeral, or insight.",
+      callouts: [{ label: "▶ CALL-OUT: LEMMA QUEST (MP4)", src: "vocab_04_quest.mp4" }]
+    },
+    {
+      kind: "VOCAB",
+      code: "05",
+      title: "05. VOCAB // PAUSE, RHYTHM & LEAP",
+      jpg: "vocab_05_comma.jpg",
+      pdf: "vocab_05_comma.pdf",
+      text: "Lemma: cadence — Measured flow and pause that guide reading phrasing and numeric steps.",
+      callouts: [{ label: "▶ CALL-OUT: LEMMA CADENCE (MP4)", src: "vocab_05_comma.mp4" }]
+    },
+    {
+      kind: "VOCAB",
+      code: "06",
+      title: "06. VOCAB // LIBRARY & ACADEMIA",
+      jpg: "vocab_06_academia.jpg",
+      pdf: "vocab_06_academia.pdf",
+      text: "Lemma: summons — An invitation into structured study across language and mathematics.",
+      callouts: [{ label: "▶ CALL-OUT: LEMMA SUMMONS (MP4)", src: "vocab_06_academia.mp4" }]
+    }
+  ];
 
-        function bootStage() {
-            const params     = new URLSearchParams(window.location.search);
-            const forcedMode = params.get('mode'); // Optional: ?mode=cell | monitor | dual
-            const env        = probeEnvironment();
+  function buildPensumList() {
+    const box = document.getElementById("pensum-view");
+    box.innerHTML = `<div class="pensum-header"><strong>PENSUM // COGNOS SEQUENCE</strong><span>6 ITEMS</span></div>`;
+    updatedPensum.forEach((item, idx) => {
+      const ok = SEA_VMC.hasTransferPayload(item) ? "1-BIT:OK" : "1-BIT:NO";
+      const row = document.createElement("div");
+      row.className = "pensum-row";
+      row.onclick = () => SEA_VMC.dispatch({ type: "OPEN", index: idx });
+      row.innerHTML = `<span>${item.title}</span><span>[${item.kind} | ${ok}]</span>`;
+      box.appendChild(row);
+    });
+  }
 
-            const stage     = document.getElementById('cartesian-stage');
-            const monitorEl = document.getElementById('kt-monitor');
-            const cellEl    = document.getElementById('kt-cell');
-            const outlineEl = document.getElementById('right-outline-panel');
-            const statusEl  = document.getElementById('handshake-status');
+  function renderVMC(snap) {
+    const isPaper = snap.view === "paper";
+    document.body.classList.toggle("paper-active", isPaper);
+    document.getElementById("btn-paper").classList.toggle("active-btn", isPaper);
 
-            stage.style.height = env.stageH + 'px';
+    document.getElementById("pensum-view").classList.toggle("active", snap.view === "pensum");
+    document.getElementById("stage-view").classList.toggle("active", snap.view === "stage");
+    document.getElementById("paper-view").classList.toggle("active", snap.view === "paper");
 
-            if (forcedMode === 'cell' || (forcedMode !== 'monitor' && forcedMode !== 'dual' && env.isMobileWidth)) {
-                stage.style.width = GEOMETRY.cell.w + 'px';
-                monitorEl.style.display = 'none';
-                cellEl.style.display = 'block';
-                placeBox(cellEl, 0, 0, GEOMETRY.cell.w, GEOMETRY.cell.h, env.stageH);
-                cellEl.innerHTML = `<strong>kt-cell</strong> @ (+0, +0) — ${GEOMETRY.cell.w}x${GEOMETRY.cell.h}` + renderTelemetry(env);
-                outlineEl.style.display = 'none';
-                statusEl.textContent = `Quad I (+,+): kt-cell @ (0,0) | H=${env.stageH}`;
-            } else if (forcedMode === 'dual' || (forcedMode !== 'monitor' && env.fitsDual)) {
-                const totalW = env.cellX + GEOMETRY.cell.w;
-                stage.style.width = totalW + 'px';
-                monitorEl.style.display = 'block';
-                cellEl.style.display = 'block';
+    const cur = String(snap.index + 1).padStart(2, "0");
+    const tot = String(snap.total).padStart(2, "0");
+    document.getElementById("entry-counter").textContent = `${cur} / ${tot}`;
+    document.getElementById("btn-prev").disabled = snap.index === 0;
+    document.getElementById("btn-next").disabled = snap.index === snap.total - 1;
+    document.getElementById("status-payload").textContent = snap.payloadReady ? "1-BIT PAYLOAD: VERIFIED" : "1-BIT PAYLOAD: INCOMPLETE";
 
-                placeBox(monitorEl, 0, 0, env.monitorSpec.w, env.monitorSpec.h, env.stageH);
-                placeBox(cellEl, env.cellX, 0, GEOMETRY.cell.w, GEOMETRY.cell.h, env.stageH);
+    if (snap.entry) {
+      document.getElementById("stage-jpg").src = snap.entry.jpg;
+      document.getElementById("stage-title").textContent = snap.entry.title;
+      document.getElementById("stage-body").textContent = snap.entry.text;
 
-                monitorEl.innerHTML = `<strong>kt-monitor</strong> (Big Sister) @ (+0, +0) — ${env.monitorSpec.w}x${env.monitorSpec.h}` + renderTelemetry(env);
-                cellEl.innerHTML = `<strong>kt-cell</strong> (Little Sister) @ (+${env.cellX}, +0) — ${GEOMETRY.cell.w}x${GEOMETRY.cell.h}`;
-                outlineEl.style.display = 'block';
-                statusEl.textContent = `Quad I (+,+): mon@(0,0) + cell@(${env.cellX},0)`;
-            } else {
-                stage.style.width = env.monitorSpec.w + 'px';
-                monitorEl.style.display = 'block';
-                cellEl.style.display = 'none';
+      document.getElementById("paper-code").textContent = `${snap.entry.kind} ${snap.entry.code}`;
+      document.getElementById("paper-title").textContent = snap.entry.title;
+      document.getElementById("paper-body").textContent = snap.entry.text;
 
-                placeBox(monitorEl, 0, 0, env.monitorSpec.w, env.monitorSpec.h, env.stageH);
-                monitorEl.innerHTML = `<strong>kt-monitor</strong> (Big Sister) @ (+0, +0) — ${env.monitorSpec.w}x${env.monitorSpec.h}` + renderTelemetry(env);
-                outlineEl.style.display = 'block';
-                statusEl.textContent = `Quad I (+,+): kt-monitor @ (0,0) | H=${env.stageH}`;
-            }
-        }
+      const list = document.getElementById("stage-callouts");
+      list.innerHTML = "";
+      snap.entry.callouts.forEach(c => {
+        const b = document.createElement("button");
+        b.textContent = c.label;
+        b.onclick = () => SEA_VMC.dispatch({
+          type: "OPEN_OVERLAY",
+          kind: "mp4",
+          title: c.label,
+          src: c.src
+        });
+        list.appendChild(b);
+      });
 
-        function toggleDirectory() {
-            const list = document.getElementById('numeral-list');
-            const header = document.getElementById('numeral-header');
-            const isHidden = list.style.display === 'none';
-            list.style.display = isHidden ? 'block' : 'none';
-            header.textContent = isHidden
-                ? '1. Fundamental Mathematics [-]'
-                : '1. Fundamental Mathematics [+]';
-        }
+      document.getElementById("btn-pdf").onclick = () => SEA_VMC.dispatch({
+        type: "OPEN_OVERLAY",
+        kind: "pdf",
+        title: `PDF // ${snap.entry.title}`,
+        src: snap.entry.pdf
+      });
+    }
 
-        window.addEventListener('DOMContentLoaded', bootStage);
-        window.addEventListener('resize', bootStage);
-    </script>
+    const overlay = document.getElementById("overlay-layer");
+    const content = document.getElementById("overlay-content");
+    if (snap.overlay) {
+      document.getElementById("overlay-title").textContent = snap.overlay.title;
+      if (snap.overlay.kind === "mp4") {
+        content.innerHTML = `<video src="${snap.overlay.src}" controls autoplay preload="metadata"></video>`;
+      } else {
+        content.innerHTML = `<iframe src="${snap.overlay.src}"></iframe>`;
+      }
+      overlay.classList.add("active");
+      document.getElementById("status-vmc").textContent = `VMC: ${snap.overlay.kind.toUpperCase()} OVERLAY`;
+    } else {
+      content.innerHTML = "";
+      overlay.classList.remove("active");
+      document.getElementById("status-vmc").textContent = `VMC: ${snap.view.toUpperCase()}`;
+    }
+  }
+
+  function toggleFullScreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") SEA_VMC.dispatch({ type: "CLOSE_OVERLAY" });
+    if (document.activeElement.tagName !== "TEXTAREA") {
+      if (e.key === "ArrowRight") SEA_VMC.dispatch({ type: "STEP", delta: 1 });
+      if (e.key === "ArrowLeft") SEA_VMC.dispatch({ type: "STEP", delta: -1 });
+    }
+  });
+
+  buildPensumList();
+  SEA_VMC.init(updatedPensum, renderVMC);
+</script>
 </body>
 </html>
