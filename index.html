@@ -1,5 +1,5 @@
 
-index.html
+index_20261203-2130CST_TN.html
 
 100%
 index.html
@@ -206,20 +206,21 @@ Share
   .hotspot:focus-visible .hotspot-label { opacity: 1; }
 
   .hs-screen   { left: 31%; top: 0%;  width: 38%;   height: 15%; }
-  .hs-meeting  { left: 17%; top: 16%; width: 66%;   height: 17%; }
+  .hs-meeting  { left: 17%; top: 16%; width: 66%;   height: 31%; z-index: 2; }
   .hs-books    { left: 0%;  top: 34%; width: 15.5%; height: 24%; }
   .hs-kayt     { left: 15%; top: 46%; width: 11%;   height: 12%; }
-  .hs-monitor  { left: 35%; top: 33%; width: 30%;   height: 24%; }
+  .hs-monitor  { left: 35%; top: 33%; width: 30%;   height: 24%; z-index: 4; }
   .hs-rolodex  { left: 75%; top: 44%; width: 11.5%; height: 15%; }
   .hs-adding   { left: 86%; top: 46%; width: 14%;   height: 24%; }
   .hs-keyboard { left: 27%; top: 82%; width: 46%;   height: 16%; }
   .hs-files    { left: 0%;  top: 80%; width: 19%;   height: 20%; }
   .nameplate {
     position: absolute;
-    left: 35%;
-    top: 63%;
-    width: 30%;
-    padding: 6px 12px;
+    left: 35.5%;
+    top: 29.5%;
+    width: 29%;
+    z-index: 5;
+    padding: 3px 8px;
     background: linear-gradient(180deg, #e7c873 0%, #c89d3c 55%, #a87e24 100%);
     border: 2px solid #5c3a14;
     border-radius: 4px;
@@ -251,6 +252,24 @@ Share
     opacity: 0.85;
   }
 
+  .obj-badge {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(29, 45, 40, 0.92);
+    color: #fffaf0;
+    font-family: var(--mono);
+    font-size: clamp(10px, 1.3vw, 13px);
+    font-weight: 700;
+    padding: 3px 8px;
+    border: 1.5px solid #e7c873;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  }
+  .obj-badge.math { background: #c1121f; color: #fff; border-color: #fff; letter-spacing: 0.06em; }
   .desk-hint {
     margin-top: 8px;
     font-size: 12px;
@@ -387,9 +406,11 @@ Share
         <span class="hotspot-label">Meeting</span>
       </button>
       <button type="button" class="hotspot hs-books" data-action="book" aria-label="Study the Book (13-Unit Math)">
+        <span class="obj-badge math">MATH</span>
         <span class="hotspot-label">Study the Book (13-Unit Math)</span>
       </button>
       <button type="button" class="hotspot hs-kayt" data-action="kayt" aria-label="Kay-T Vocab Card Box">
+        <span class="obj-badge" id="cardexTotalBadge">VOCAB: 100</span>
         <span class="hotspot-label">Kay-T Vocab</span>
       </button>
       <button type="button" class="hotspot hs-monitor" data-action="monitor" aria-label="Virtual Monitor Console (VMC / Coqui DST)">
@@ -579,8 +600,51 @@ Share
     }
     toolDrawer.classList.remove("hidden");
     if (action === "kayt") {
-      toolTitle.textContent = "Kay-T Vocab (Card Box) — Spanglish Gestalt";
-      toolBody.innerHTML = "";
+      toolTitle.textContent = "Kay-T Vocab (Card Box) — Real JPGs Sorted by Len()";
+      toolBody.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#eef6f0;border:1px solid #52b788;border-radius:6px;padding:8px 10px;margin-bottom:8px;">
+          <span id="realJpgStatus" style="font-size:12px;font-weight:700;color:#1b4332;">Select your local SEA_Simasia folder to count &amp; sort real .JPGs by Len()</span>
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('simasiaDirIn').click()">Load Real SEA_Simasia/ (.JPGs)</button>
+          <input id="simasiaDirIn" type="file" webkitdirectory multiple accept=".jpg,.jpeg,image/jpeg" style="display:none">
+        </div>
+        <div id="realJpgStage" style="display:none;text-align:center;border:2px solid #1b4965;border-radius:6px;padding:12px;background:#fff;margin-bottom:10px;">
+          <img id="realJpgImg" style="max-height:240px;max-width:100%;object-fit:contain;border:1px solid #d6cfc2;border-radius:4px;">
+          <div id="realJpgLemma" style="font-family:var(--mono);font-size:22px;font-weight:700;margin-top:8px;color:#1b4965;"></div>
+          <div id="realJpgMeta" style="font-family:var(--mono);font-size:12px;color:#525854;margin:4px 0 8px;"></div>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <button type="button" class="btn btn-secondary" id="rjPrev">&lt; Prev</button>
+            <button type="button" class="btn" id="rjNext">Next &gt;</button>
+          </div>
+        </div>`;
+      var dirIn = document.getElementById("simasiaDirIn");
+      var rjFiles = [], rjIdx = 0;
+      function extractLemma(name) {
+        var base = name.replace(/\.[^.]+$/, "");
+        var parts = base.split("_");
+        return parts.length > 1 ? parts[parts.length - 1] : base;
+      }
+      function showRealJpg() {
+        if (!rjFiles.length) return;
+        var item = rjFiles[rjIdx];
+        document.getElementById("realJpgStage").style.display = "block";
+        document.getElementById("realJpgImg").src = item.url;
+        document.getElementById("realJpgLemma").textContent = item.lemma;
+        document.getElementById("realJpgMeta").textContent = "Len(" + item.lemma.length + ") • File " + (rjIdx + 1) + " / " + rjFiles.length + " (" + item.file.name + ")";
+      }
+      dirIn.onchange = function() {
+        var list = Array.from(dirIn.files || []).filter(function(f){ return /\.jpe?g$/i.test(f.name); });
+        rjFiles = list.map(function(f){
+          var lem = extractLemma(f.name);
+          return { file: f, lemma: lem, len: lem.length, url: URL.createObjectURL(f) };
+        }).sort(function(a, b){ return a.len - b.len || a.lemma.localeCompare(b.lemma); });
+        rjIdx = 0;
+        var badge = document.getElementById("cardexTotalBadge");
+        if (badge) badge.textContent = "VOCAB: " + rjFiles.length + " JPGs";
+        document.getElementById("realJpgStatus").textContent = "Loaded " + rjFiles.length + " real .JPG files sorted by lemma Len()";
+        showRealJpg();
+      };
+      document.getElementById("rjPrev").onclick = function(){ if (rjFiles.length) { rjIdx = (rjIdx - 1 + rjFiles.length) % rjFiles.length; showRealJpg(); } };
+      document.getElementById("rjNext").onclick = function(){ if (rjFiles.length) { rjIdx = (rjIdx + 1) % rjFiles.length; showRealJpg(); } };
       var fr = document.createElement("iframe");
       fr.title = "Kay-T Spanglish Gestalt Carddex";
       fr.style.cssText = "width:100%;max-width:410px;height:520px;border:2px solid #000;display:block;margin:8px auto;background:#fff;";
@@ -724,4 +788,4 @@ Share
 </script>
 </body>
 </html>
-Displaying index.html.
+Displaying index_20261203-2130CST_TN.html.
