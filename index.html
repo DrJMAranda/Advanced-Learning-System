@@ -1,612 +1,1002 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SEA~ALS | Behavioral Assembly Line Workspace</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEA~ALS Executive Office &amp; Learning Workspace — Z0 ± .nnn</title>
 <style>
-  /* === [OPEN :: SEA-CSS | BOND 20 HIGH-CONTRAST GRID] === */
+  :root {
+    --paper: #FAF6EE;
+    --paper-shade: #F1ECE1;
+    --ink: #000000;
+    --pewter: #6E7378;
+    --desk-wood: #EFE9DC;
+    --glass-tint: #F7F3EA;
+  }
+
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
   }
-  html, body {
-    width: 100%;
-    height: 100%;
-    background: #FAF6EE;
-    color: #000000;
-    font-family: "IBM Plex Mono", "B612 Mono", "Courier New", monospace;
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Mono", "B612 Mono", "Courier New", Courier, monospace;
     font-size: 13px;
     line-height: 1.4;
-    overflow: hidden;
+    padding: 0.25in; /* .25" pewter print-roller parity frame */
+    border: 0.25in solid var(--pewter);
+    min-height: 100vh;
   }
-  #zStage {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    background: #FAF6EE;
-    border: 4px solid #000000;
-    display: flex;
-    flex-direction: column;
-  }
-  .atc-bar {
+
+  header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    padding: 6px 12px;
-    border-bottom: 2px solid #000000;
-    background: #FAF6EE;
-    font-weight: bold;
-  }
-  .atc-strip span {
-    display: inline-block;
-    margin-right: 14px;
-    padding: 2px 6px;
-    border: 1px solid #000000;
-  }
-  .btn-flat {
-    background: #FAF6EE;
-    color: #000000;
-    border: 2px solid #000000;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: bold;
-    padding: 3px 10px;
-    cursor: pointer;
-  }
-  .btn-flat:hover, .btn-flat.active {
-    background: #000000;
-    color: #FAF6EE;
-  }
-  .workspace {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 260px 1fr;
-    overflow: hidden;
-  }
-  .menu-rail {
-    border-right: 2px solid #000000;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    overflow-y: auto;
-  }
-  .menu-rail h2 {
-    font-size: 12px;
-    border-bottom: 2px solid #000000;
-    padding-bottom: 4px;
-    margin-bottom: 4px;
-    letter-spacing: 0.04em;
-  }
-  .station-btn {
-    text-align: left;
-    width: 100%;
-    padding: 6px 8px;
-    background: #FAF6EE;
-    color: #000000;
-    border: 1px solid #000000;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  .station-btn:hover, .station-btn.active {
-    background: #000000;
-    color: #FAF6EE;
-  }
-  .deck-area {
-    position: relative;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    overflow-y: auto;
-  }
-  .vmc-console {
-    border: 3px solid #000000;
-    padding: 14px;
-    background: #FAF6EE;
-    min-height: 300px;
-  }
-  .vmc-header {
-    display: flex;
-    justify-content: space-between;
-    border-bottom: 2px solid #000000;
-    padding-bottom: 6px;
-    margin-bottom: 12px;
-    font-weight: bold;
-  }
-  .nameplate {
-    border: 2px solid #000000;
-    padding: 4px 12px;
-    font-weight: bold;
-    align-self: flex-start;
-    margin-top: 10px;
-  }
-  .ledger-readout {
-    white-space: pre-wrap;
-    border: 1px solid #000000;
-    padding: 10px;
-    margin-top: 10px;
-    background: #FFFFFF;
-    font-size: 12px;
-  }
-  /* Gate Security Overlay */
-  .gate-overlay {
-    position: absolute;
-    inset: 0;
-    background: #FAF6EE;
-    z-index: 500;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-  .gate-box {
-    max-width: 580px;
-    width: 100%;
-    border: 3px solid #000000;
-    padding: 18px;
-    background: #FAF6EE;
-  }
-  .gate-box h1 {
-    font-size: 15px;
-    border-bottom: 2px solid #000000;
+    align-items: baseline;
+    border-bottom: 2px solid var(--ink);
     padding-bottom: 6px;
     margin-bottom: 10px;
   }
-  /* ADM Delta Window */
-  .adm-window {
-    position: absolute;
-    right: 18px;
-    top: 46px;
-    width: 540px;
-    max-width: calc(100vw - 36px);
-    background: #FAF6EE;
-    color: #000000;
-    border: 3px solid #000000;
-    padding: 10px;
+
+  header h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .status-bar {
     font-size: 12px;
-    display: none;
-    z-index: 999;
+    font-weight: 700;
   }
-  .adm-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-weight: bold;
-    border-bottom: 2px solid #000000;
-    padding-bottom: 5px;
-    margin-bottom: 8px;
-  }
-  .adm-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-bottom: 6px;
-  }
-  .adm-editor {
+
+  /* OFFICE SHELL: Engrossing Psychological / Experiential Terrain */
+  .office-terrain {
+    position: relative;
     width: 100%;
-    height: 190px;
-    background: #FFFFFF;
-    color: #000000;
-    border: 2px solid #000000;
-    font-family: inherit;
-    font-size: 11px;
-    padding: 6px;
+    border: 2px solid var(--ink);
+    background-color: var(--paper);
+    padding: 8px;
+    margin-bottom: 12px;
+  }
+
+  .window-wall {
+    display: grid;
+    grid-template-columns: 18% 1fr 18%;
+    gap: 8px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 8px;
     margin-bottom: 8px;
   }
-  .adm-footer {
+
+  .shelf-bay {
+    border: 1.5px solid var(--ink);
+    background: var(--paper-shade);
+    padding: 6px;
+    font-size: 11px;
+  }
+
+  .shelf-bay .title {
+    font-weight: 700;
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 4px;
+    padding-bottom: 2px;
+  }
+
+  .sacabocao {
+    margin-top: 6px;
+    border: 1.5px dashed var(--ink);
+    padding: 4px;
+    background: var(--paper);
+  }
+
+  .flower-box-window {
+    border: 1.5px solid var(--ink);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--paper);
+  }
+
+  .uv-ir-strip {
+    border: 1px solid var(--ink);
+    padding: 3px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    background: var(--paper-shade);
+  }
+
+  .conference-abutment {
+    margin: 6px auto 0 auto;
+    width: 44%;
+    border: 1.5px solid var(--ink);
+    border-bottom: none;
+    padding: 4px 6px;
+    text-align: center;
+    font-size: 11px;
+    background: var(--paper-shade);
+  }
+
+  /* EXECUTIVE DESK (72" x 36" at Z0.000) */
+  .executive-desk {
+    border: 2px solid var(--ink);
+    background: var(--desk-wood);
+    padding: 8px;
+    position: relative;
+  }
+
+  .desk-rear-rail {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin-bottom: 8px;
     gap: 8px;
   }
-  /* === [CLOSE :: SEA-CSS | BOND 20 HIGH-CONTRAST GRID] === */
+
+  .vmc-housing {
+    flex: 1;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    padding: 4px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .nameplate {
+    border: 1.5px solid var(--ink);
+    padding: 2px 10px;
+    font-weight: 700;
+    background: var(--paper-shade);
+    letter-spacing: 0.05em;
+  }
+
+  .vmc-toggle-btn {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+
+  .vmc-toggle-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .desk-surface-grid {
+    display: grid;
+    grid-template-columns: 22% 14% 38% 26%;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .desk-prop {
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    padding: 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .desk-prop:hover {
+    outline: 2px solid var(--ink);
+  }
+
+  .prop-header {
+    font-weight: 700;
+    font-size: 11px;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 2px;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .book-stack-visual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    font-size: 10px;
+  }
+
+  .flat-book {
+    border: 1px solid var(--ink);
+    padding: 2px 4px;
+    background: var(--paper-shade);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cardex-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 10px;
+  }
+
+  .cardex-tab {
+    border: 1px solid var(--ink);
+    padding: 2px 4px;
+    background: var(--paper-shade);
+  }
+
+  .touch-glass-surface {
+    background: var(--glass-tint);
+    border: 2px solid var(--ink);
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    font-size: 10px;
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .calc-key {
+    border: 1px solid var(--ink);
+    padding: 2px 0;
+    background: var(--paper-shade);
+  }
+
+  /* ACTIVE 36" VMC INSTRUMENT: 4 IMMEDIATE CORE MODULES */
+  .vmc-active-instrument {
+    border: 2.5px solid var(--ink);
+    background: var(--paper);
+    padding: 10px;
+  }
+
+  .vmc-active-instrument.hiding {
+    display: none;
+  }
+
+  .module-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 8px;
+  }
+
+  .mod-btn {
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 8px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .mod-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .module-panel {
+    display: none;
+  }
+
+  .module-panel.active {
+    display: block;
+  }
+
+  /* EINE: VOCABULARY GESTALT + PICTIONARIES (Mentally Tangible Visuals) */
+  .pictionary-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .topic-btn {
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+
+  .topic-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 700;
+  }
+
+  .gestalt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 10px;
+  }
+
+  .pictionary-card {
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .pictionary-plate {
+    border: 1px solid var(--ink);
+    background: var(--paper-shade);
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 6px;
+  }
+
+  .pictionary-plate svg {
+    width: 96px;
+    height: 96px;
+    stroke: #000000;
+    fill: none;
+    stroke-width: 2;
+  }
+
+  .lemma-stack {
+    border-top: 1px solid var(--ink);
+    padding-top: 4px;
+    font-size: 12px;
+  }
+
+  .lemma-primary {
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .lemma-gloss {
+    font-size: 11px;
+  }
+
+  /* ZWEI: OPEN TEXTBOOK EMULATION (Fixed Grid / 1:1 MLA Parity) */
+  .textbook-spread {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    border: 1.5px solid var(--ink);
+    padding: 10px;
+    background: var(--paper-shade);
+  }
+
+  .book-page {
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    padding: 12px;
+    min-height: 290px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  .page-body {
+    white-space: pre-wrap;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .page-controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--ink);
+  }
+
+  /* DREI: VIDEO PLAYER */
+  .video-workspace {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 10px;
+  }
+
+  .video-stage {
+    border: 1.5px solid var(--ink);
+    background: var(--paper-shade);
+    padding: 8px;
+  }
+
+  video {
+    width: 100%;
+    max-height: 300px;
+    border: 1px solid var(--ink);
+    background: #000000;
+    display: block;
+  }
+
+  .video-loader {
+    margin-top: 6px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 11px;
+  }
+
+  /* VIER: Q&A ZONE */
+  .qa-container {
+    border: 1.5px solid var(--ink);
+    padding: 10px;
+    background: var(--paper);
+  }
+
+  .qa-prompt-box {
+    border: 1px solid var(--ink);
+    background: var(--paper-shade);
+    padding: 8px;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  .qa-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .qa-input {
+    flex: 1;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+
+  .qa-log {
+    border-top: 1px solid var(--ink);
+    padding-top: 6px;
+    max-height: 180px;
+    overflow-y: auto;
+    font-size: 12px;
+  }
+
+  .qa-entry {
+    border-bottom: 1px dashed var(--ink);
+    padding: 4px 0;
+  }
+
+  footer {
+    margin-top: 10px;
+    border-top: 1.5px solid var(--ink);
+    padding-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+  }
 </style>
 </head>
 <body>
-<div id="zStage">
 
-  <!-- TOP ATC CALL-SIGN & BATON STRIP -->
-  <div class="atc-bar">
-    <div class="atc-strip">
-      <span id="hudUser">TRAY: HI_JMAF</span>
-      <span id="hudBaton">BATON: MENU</span>
-      <span id="hudCallSign">CALL: SEA-BOOT</span>
-      <span id="hudZ">Z0: +0.000 | X:0 Y:0</span>
+<header>
+  <h1>SISTEMA DE EDUCACIÓN AVANZADA (SEA~ALS) — EXECUTIVE OFFICE</h1>
+  <div class="status-bar" id="coordStatus">Z-DATUM: Z0.000 | VMC: RAISED (Z0+.024) | ACTIVE: EINE</div>
+</header>
+
+<!-- OFFICE TERRAIN: Psychological & Experiential Spatial Shell -->
+<section class="office-terrain" aria-label="Executive Office Terrain">
+  <div class="window-wall">
+    <!-- Left Floor-to-Ceiling Shelving + Sacabocao -->
+    <div class="shelf-bay">
+      <div class="title">SHELF BAY L [36"×12"×96"]</div>
+      <div>3 Interactive Shelves | 3" Scales</div>
+      <div>Slotted Uprights (Z0 ± .nnn)</div>
+      <div class="sacabocao" title="Display-Only Placeholder">
+        <strong>SACABOCAO [18"×12"×18"]</strong><br>
+        Upper: Heliport / Train / Hoist<br>
+        Lower: Cart Parked (Top Clear; Tea Below)
+      </div>
     </div>
-    <div>
-      <button type="button" class="btn-flat" id="btnRunBattery">BOOT BATTERY</button>
-      <button type="button" class="btn-flat" id="btnToggleAdm">ADM (Alt+A)</button>
+
+    <!-- Wall-to-Wall Window + UV/IR Flower Box + 90-deg Conference Table -->
+    <div class="flower-box-window">
+      <div class="uv-ir-strip">WALL-TO-WALL WINDOW &amp; FLOWER BOX [W_FB × 8" × 8"] — UV + IR FOOD &amp; WARMTH</div>
+      <div style="text-align:center; font-size:11px; padding:6px 0;">
+        48" MOAT CLEARANCE [Z0 ± .nnn] &nbsp;|&nbsp; PENTAD + 1 ERGONOMIC SEATING (×6)
+      </div>
+      <div class="conference-abutment">
+        <strong>CONFERENCE TABLE [48"×72" | Z0+.030]</strong> — 90° FLUSH ABUTMENT TO DESK SEAM
+      </div>
+    </div>
+
+    <!-- Right Floor-to-Ceiling Shelving -->
+    <div class="shelf-bay">
+      <div class="title">SHELF BAY R [36"×12"×96"]</div>
+      <div>3 Interactive Shelves | 3" Scales</div>
+      <div>Anatomy &amp; Geography Exempt</div>
+      <div style="margin-top:6px; border-top:1px solid #000; padding-top:4px;">
+        <strong>FUTURE SPINE:</strong><br>
+        • Secretarial Filing Seed<br>
+        • Office &amp; Student Workflow
+      </div>
     </div>
   </div>
 
-  <!-- MAIN WORKSPACE -->
-  <div class="workspace">
-    <!-- UP-FRONT CALL MENU RAIL -->
-    <nav class="menu-rail" aria-label="Assembly Line Stations">
-      <h2>CALL MENU (BATON HUB)</h2>
-      <button type="button" class="station-btn" data-call="SEA-GTE">SEA-GTE :: GATE GUARD</button>
-      <button type="button" class="station-btn" data-call="SEA-ZLG">SEA-ZLG :: Z0 LOGIC</button>
-      <button type="button" class="station-btn" data-call="SEA-SNC">SEA-SNC :: SYNC UI</button>
-      <button type="button" class="station-btn" data-call="SEA-STP">SEA-STP :: 2-4-6-8 STEP</button>
-      <button type="button" class="station-btn" data-call="SEA-AR1">SEA-AR1 :: ARITHMETIC</button>
-      <button type="button" class="station-btn" data-call="SEA-PC1">SEA-PC1 :: PICTIONARY #1</button>
-      <button type="button" class="station-btn" data-call="SEA-PGT">SEA-PGT :: PARALLEL TEST</button>
-    </nav>
+  <!-- 72" x 36" EXECUTIVE DESK (Z0.000) -->
+  <div class="executive-desk">
+    <div class="desk-rear-rail">
+      <span style="font-size:11px; font-weight:700;">EXECUTIVE DESK [72"×36"×30" | Z0.000]</span>
+      <div class="vmc-housing">
+        <span style="font-size:11px;">36" VMC SLOT [Z0+.002 / Z0+.024]</span>
+        <span class="nameplate" id="userNameplate">HI J. M. Aranda-Figueroa</span>
+        <button type="button" class="vmc-toggle-btn" id="toggleVmcBtn">LOWER MONITOR (HIDE)</button>
+      </div>
+      <span style="font-size:11px; font-weight:700;">CLICK-ACTIVATED SURFACE</span>
+    </div>
 
-    <!-- VIRTUAL MONITOR CONSOLE -->
-    <main class="deck-area">
-      <div class="vmc-console">
-        <div class="vmc-header">
-          <span id="vmcTitle">STATION :: MENU READY</span>
-          <span id="vmcFlag">FLAG: CLOSED</span>
+    <div class="desk-surface-grid">
+      <!-- Left Desk: Vertical Lazy Susan (6 Subjects + Pictionaries) & Credenza Drawer -->
+      <div class="desk-prop" onclick="activateModule('eine')" title="Click to open Eine: Vocabulary Gestalt & Pictionaries">
+        <div>
+          <div class="prop-header"><span>LAZY SUSAN [Z0+.004]</span><span>6 BOOKS</span></div>
+          <div class="book-stack-visual">
+            <div>
+              <div class="flat-book">1. MATH</div>
+              <div class="flat-book">2. SCIENCE</div>
+              <div class="flat-book">3. LANGUAGE</div>
+              <div class="flat-book">4. GEO/HIST</div>
+              <div class="flat-book">5. ARTS</div>
+              <div class="flat-book">6. LOGIC</div>
+            </div>
+            <div>
+              <div class="flat-book">PICT: BIRDS</div>
+              <div class="flat-book">PICT: TOOLS</div>
+              <div class="flat-book">PICT: FLORA</div>
+              <div class="flat-book">PICT: ANAT</div>
+              <div class="flat-book">PICT: HOME</div>
+              <div class="flat-book">PICT: CRAFT</div>
+            </div>
+          </div>
         </div>
-        <div id="vmcBody">Select any ATC call sign on the left menu or press PageDown (GO) to step the assembly line.</div>
-        <pre id="trayLedger" class="ledger-readout"></pre>
+        <div style="margin-top:5px; border-top:1px solid #000; padding-top:3px; font-size:10px;">
+          <strong>CREDENZA DRAWER [Z0±.008]:</strong> Manila Files (Open)
+        </div>
       </div>
-      <div class="nameplate">HI J. M. Aranda-Figueroa</div>
-    </main>
-  </div>
 
-  <!-- GATE SECURITY GUARD OVERLAY (SEA-GTE) -->
-  <div id="gateOverlay" class="gate-overlay" role="dialog" aria-label="EULA and NCNDA Gate">
-    <div class="gate-box">
-      <h1>SEA~ALS :: GATE SECURITY GUARD [SEA-GTE]</h1>
-      <p style="margin-bottom:10px;">
-        Bienvenido a Sistema de Educación Avanzada (SEA~ALS). Access to this workspace is governed by EULA &amp; NCNDA terms. Each user operates inside an isolated tray with single-baton focus.
-      </p>
-      <button type="button" class="btn-flat" id="btnAcceptGate">ACCEPT &amp; ISSUE TRAY CLEARANCE</button>
-    </div>
-  </div>
+      <!-- Left-Center: 6x4 Cardex Databank -->
+      <div class="desk-prop" onclick="activateModule('zwei')" title="Click to open Zwei: Open Textbook Emulation">
+        <div class="prop-header"><span>CARDEX [Z0+.005]</span><span>6×4</span></div>
+        <div class="cardex-tabs">
+          <div class="cardex-tab">[A] PENSUM INDEX</div>
+          <div class="cardex-tab">[B] VOCAB GESTALT</div>
+          <div class="cardex-tab">[C] LESSON REELS</div>
+          <div class="cardex-tab">[D] Q&amp;A DRILLS</div>
+        </div>
+        <div style="font-size:10px; margin-top:4px;">Databank Lookup</div>
+      </div>
 
-  <!-- ADM LIVE CRAFT FETCHER & DELTA WINDOW (SEA-ADM) -->
-  <div id="obj-adm" class="adm-window" role="dialog" aria-label="ADM Live Craft Delta">
-    <div class="adm-head">
-      <span id="admTitle">ADM :: FETCH BY CALL SIGN</span>
-      <button type="button" class="btn-flat" id="btnAdmClose">X</button>
-    </div>
-    <div class="adm-tabs" id="admTabs"></div>
-    <textarea id="admEditor" class="adm-editor" spellcheck="false"></textarea>
-    <div class="adm-footer">
-      <span id="admStatus">JURISDICTION LOCKED</span>
-      <div>
-        <button type="button" class="btn-flat" id="btnAdmTest">PARALLEL TEST</button>
-        <button type="button" class="btn-flat" id="btnAdmApply">APPLY CRAFT</button>
+      <!-- Center: Touch-Glass Plate + Typewriter + 3-Ring Binder -->
+      <div class="desk-prop touch-glass-surface" onclick="activateModule('vier')" title="Click to engage Touch Glass & Q&A Zone">
+        <div class="prop-header"><span>TOUCH GLASS [18"×14" | Z0+.007]</span><span>CLICK ACTIVE</span></div>
+        <div style="font-size:11px; display:grid; grid-template-columns:1fr 1fr; gap:4px;">
+          <div>• Accounting Ledger</div>
+          <div>• Writing Pad Sim</div>
+          <div>• Mech. Drawing</div>
+          <div>• Inverted-V Alphanum</div>
+        </div>
+        <div style="margin-top:6px; border-top:1px solid #000; padding-top:4px; display:flex; justify-content:space-between; font-size:10px;">
+          <span><strong>TYPEWRITER [Z0+.009]:</strong> Royal Pica</span>
+          <span><strong>3-RING BINDER [Z0+.010]:</strong> Ruled Notes</span>
+        </div>
+      </div>
+
+      <!-- Right Desk: Two-Hand Calculator -->
+      <div class="desk-prop" onclick="activateModule('drei')" title="Click to open Drei: Video Player">
+        <div class="prop-header"><span>DIVISUMMA [Z0+.006]</span><span>2-HAND</span></div>
+        <div class="calc-grid">
+          <div class="calc-key">7</div><div class="calc-key">8</div><div class="calc-key">9</div><div class="calc-key">+</div>
+          <div class="calc-key">4</div><div class="calc-key">5</div><div class="calc-key">6</div><div class="calc-key">-</div>
+          <div class="calc-key">1</div><div class="calc-key">2</div><div class="calc-key">3</div><div class="calc-key">×</div>
+          <div class="calc-key">0</div><div class="calc-key">.</div><div class="calc-key">=</div><div class="calc-key">T</div>
+        </div>
+        <div style="font-size:10px; margin-top:4px;">Right-Zone Instrument</div>
       </div>
     </div>
   </div>
+</section>
 
-</div>
+<!-- RAISED 36" VMC INSTRUMENT: THE 4 IMMEDIATE CORE MODULES -->
+<main class="vmc-active-instrument" id="vmcInstrument">
+  <nav class="module-nav" aria-label="Immediate Active Modules">
+    <button type="button" class="mod-btn active" id="btn-eine" onclick="activateModule('eine')">
+      1. EINE: VOCAB GESTALT + PICTIONARIES
+    </button>
+    <button type="button" class="mod-btn" id="btn-zwei" onclick="activateModule('zwei')">
+      2. ZWEI: OPEN TEXTBOOK EMULATION
+    </button>
+    <button type="button" class="mod-btn" id="btn-drei" onclick="activateModule('drei')">
+      3. DREI: VIDEO PLAYER
+    </button>
+    <button type="button" class="mod-btn" id="btn-vier" onclick="activateModule('vier')">
+      4. VIER: Q&amp;A ZONE
+    </button>
+  </nav>
 
-<script id="seaCoreScript">
-/* === [OPEN :: SEA-HUB | UP-FRONT MENU, TRAY & BATON DISPATCHER] === */
-window.SEA_ASSEMBLY = (function () {
-  const BOOT_SEQUENCE = [
-    "SEA-GTE",
-    "SEA-ZLG",
-    "SEA-SNC",
-    "SEA-STP",
-    "SEA-AR1",
-    "SEA-PC1"
+  <!-- MODULE 1 (EINE): VOCABULARY GESTALT WITH PICTIONARIES -->
+  <section class="module-panel active" id="panel-eine">
+    <div class="pictionary-controls">
+      <strong>PICTIONARY SHELF:</strong>
+      <button type="button" class="topic-btn active" onclick="renderPictionary('BIRDS', this)">BIRDS</button>
+      <button type="button" class="topic-btn" onclick="renderPictionary('TOOLS', this)">TOOLS &amp; INSTRUMENTS</button>
+      <button type="button" class="topic-btn" onclick="renderPictionary('NATURE', this)">FLORA &amp; LANDSCAPE</button>
+      <span style="margin-left:auto; font-size:11px;">[Mentally Tangible Plates — Zero Abstract Icons]</span>
+    </div>
+    <div class="gestalt-grid" id="gestaltGrid"></div>
+  </section>
+
+  <!-- MODULE 2 (ZWEI): OPEN TEXTBOOK EMULATION -->
+  <section class="module-panel" id="panel-zwei">
+    <div class="textbook-spread">
+      <article class="book-page">
+        <div>
+          <div class="page-header">
+            <span id="leftPageTitle">UNIT 1 — NUMBER &amp; GESTALT</span>
+            <span id="leftPageNum">PAGE 01</span>
+          </div>
+          <div class="page-body" id="leftPageBody"></div>
+        </div>
+        <div class="page-controls">
+          <button type="button" class="topic-btn" onclick="turnPage(-1)">&lt; PREV SPREAD</button>
+          <span style="font-size:11px;">1:1 FIXED CHARACTER GRID</span>
+        </div>
+      </article>
+
+      <article class="book-page">
+        <div>
+          <div class="page-header">
+            <span id="rightPageTitle">PENSUM &amp; EXERCISES</span>
+            <span id="rightPageNum">PAGE 02</span>
+          </div>
+          <div class="page-body" id="rightPageBody"></div>
+        </div>
+        <div class="page-controls">
+          <span style="font-size:11px;">BOND 20 / MLA PARITY</span>
+          <button type="button" class="topic-btn" onclick="turnPage(1)">NEXT SPREAD &gt;</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- MODULE 3 (DREI): VIDEO PLAYER -->
+  <section class="module-panel" id="panel-drei">
+    <div class="video-workspace">
+      <div class="video-stage">
+        <video id="lessonVideo" controls preload="metadata">
+          <source src="" type="video/mp4">
+          Your browser supports local or networked MP4 lesson reels.
+        </video>
+        <div class="video-loader">
+          <label for="videoFileInput" class="topic-btn" style="font-weight:700;">LOAD LOCAL MP4 / WEBM FILE</label>
+          <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" style="display:none;">
+          <span id="videoFileName">No reel loaded — select an MP4 lesson file from local drive.</span>
+        </div>
+      </div>
+      <div class="book-page" style="min-height:auto;">
+        <div>
+          <div class="page-header"><span>LESSON REEL NOTES</span><span>[Z0+.024]</span></div>
+          <div class="page-body" id="videoNotes">1. Select any local MP4 lesson reel to play directly inside the raised 36" VMC frame.
+2. Pair playback with Eine (Pictionary plates) or Vier (Q&amp;A Zone) for immediate recall.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 4 (VIER): Q&A ZONE -->
+  <section class="module-panel" id="panel-vier">
+    <div class="qa-container">
+      <div class="qa-prompt-box" id="qaCurrentPrompt">
+        Q1 [VOCABULARY GESTALT]: Which bird in the Pictionary is noted for hovering flight and long slender bill?
+      </div>
+      <div class="qa-input-row">
+        <input type="text" id="qaAnswerInput" class="qa-input" placeholder="Type answer and press Enter or click VERIFY..." onkeydown="if(event.key==='Enter') checkQaAnswer();">
+        <button type="button" class="topic-btn" style="font-weight:700;" onclick="checkQaAnswer()">VERIFY</button>
+        <button type="button" class="topic-btn" onclick="nextQaPrompt()">NEXT QUESTION &gt;</button>
+      </div>
+      <div class="qa-log" id="qaLog">
+        <div class="qa-entry"><strong>READY:</strong> Enter response above to verify comprehension against active lesson items.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>SEA~ALS DETERMINISTIC RUNTIME | PURE BLACK ON #FAF6EE BOND 20 | .25" PEWTER FRAME</span>
+  <span>CHRISTMAS FUTURE SHELL: DISPLAY-ONLY PSYCHOLOGICAL ANCHORS</span>
+</footer>
+
+<script>
+  // 1. PICTIONARY DATA (Mentally tangible line-art plates — no abstract icons)
+  const PICTIONARY_BANK = {
+    BIRDS: [
+      {
+        en: "HERON",
+        es: "GARZA",
+        gloss: "Long-legged wading bird with S-curved neck and spear bill.",
+        svg: `<svg viewBox="0 0 100 100"><path d="M25,85 L45,85 M35,85 L35,58 M42,85 L46,58"/><ellipse cx="42" cy="52" rx="14" ry="8"/><path d="M54,50 C64,46 60,28 54,24 C50,21 54,14 60,15"/><polygon points="62,14 88,17 62,19"/><line x1="12" y1="85" x2="88" y2="85"/></svg>`
+      },
+      {
+        en: "OWL",
+        es: "BÚHO",
+        gloss: "Nocturnal raptor with forward eyes, ear tufts, and hooked beak.",
+        svg: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="18" ry="24"/><circle cx="50" cy="28" r="13"/><polyline points="38,18 42,10 46,16"/><polyline points="62,18 58,10 54,16"/><circle cx="45" cy="27" r="3"/><circle cx="55" cy="27" r="3"/><polygon points="48,31 52,31 50,36"/><line x1="25" y1="80" x2="75" y2="80"/></svg>`
+      },
+      {
+        en: "HUMMINGBIRD",
+        es: "COLIBRÍ / ZUMBADOR",
+        gloss: "Hovering nectar bird with rapid wings and needle-thin bill.",
+        svg: `<svg viewBox="0 0 100 100"><ellipse cx="46" cy="54" rx="12" ry="7" transform="rotate(-25 46 54)"/><circle cx="57" cy="43" r="6"/><line x1="63" y1="42" x2="88" y2="36"/><polygon points="44,48 24,22 36,46"/><polygon points="42,52 18,40 38,54"/><polygon points="35,60 22,74 39,63"/></svg>`
+      },
+      {
+        en: "PELICAN",
+        es: "PELÍCANO",
+        gloss: "Coastal seabird with long bill and expandable throat pouch.",
+        svg: `<svg viewBox="0 0 100 100"><ellipse cx="38" cy="56" rx="16" ry="10"/><path d="M50,50 C54,38 52,26 48,22"/><circle cx="48" cy="20" r="6"/><line x1="54" y1="19" x2="88" y2="23"/><path d="M54,21 C62,36 78,34 88,23"/><line x1="34" y1="66" x2="34" y2="84"/><line x1="42" y1="66" x2="42" y2="84"/><line x1="15" y1="84" x2="85" y2="84"/></svg>`
+      }
+    ],
+    TOOLS: [
+      {
+        en: "CALIPER",
+        es: "CALIBRADOR",
+        gloss: "Precision sliding scale for inner, outer, and depth measurement.",
+        svg: `<svg viewBox="0 0 100 100"><rect x="14" y="34" width="74" height="8"/><polygon points="14,34 14,68 22,56 22,42"/><polygon points="36,34 36,68 44,56 44,42"/><line x1="24" y1="34" x2="24" y2="38"/><line x1="34" y1="34" x2="34" y2="38"/><line x1="54" y1="34" x2="54" y2="38"/><line x1="64" y1="34" x2="64" y2="38"/><line x1="74" y1="34" x2="74" y2="38"/></svg>`
+      },
+      {
+        en: "ANVIL",
+        es: "YUNQUE",
+        gloss: "Heavy forged steel block with horn and flat face for shaping metal.",
+        svg: `<svg viewBox="0 0 100 100"><polygon points="14,36 34,32 76,32 76,44 64,48 64,68 78,78 26,78 38,68 38,48 34,44"/><rect x="64" y="26" width="6" height="6"/></svg>`
+      },
+      {
+        en: "COMPASS",
+        es: "COMPÁS",
+        gloss: "Hinged two-leg drafting instrument for arcs and circles.",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="22" r="5"/><line x1="50" y1="12" x2="50" y2="17"/><line x1="47" y1="26" x2="28" y2="84"/><line x1="53" y1="26" x2="72" y2="84"/><path d="M36,54 Q50,60 64,54"/></svg>`
+      }
+    ],
+    NATURE: [
+      {
+        en: "ACORN",
+        es: "BELLOTA",
+        gloss: "Oak seed nut seated inside a textured cupule cap.",
+        svg: `<svg viewBox="0 0 100 100"><path d="M32,42 C32,26 68,26 68,42 Z"/><line x1="50" y1="26" x2="54" y2="16"/><path d="M35,42 C35,68 50,80 50,84 C50,80 65,68 65,42 Z"/><line x1="38" y1="34" x2="62" y2="34"/></svg>`
+      },
+      {
+        en: "VOLCANO",
+        es: "VOLCÁN",
+        gloss: "Conical mountain vent with summit crater.",
+        svg: `<svg viewBox="0 0 100 100"><polyline points="12,82 40,36 60,36 88,82"/><ellipse cx="50" cy="36" rx="10" ry="3"/><path d="M44,28 C40,20 48,16 50,12 C52,16 60,20 56,28"/></svg>`
+      }
+    ]
+  };
+
+  function renderPictionary(topic, btnEl) {
+    if (btnEl) {
+      document.querySelectorAll('#panel-eine .topic-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+    }
+    const grid = document.getElementById('gestaltGrid');
+    const items = PICTIONARY_BANK[topic] || [];
+    grid.innerHTML = items.map(item => `
+      <div class="pictionary-card">
+        <div class="pictionary-plate">${item.svg}</div>
+        <div class="lemma-stack">
+          <div class="lemma-primary">${item.en} / ${item.es}</div>
+          <div class="lemma-gloss">${item.gloss}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // 2. OPEN TEXTBOOK SPREADS (Fixed Grid / 1:1 MLA Parity)
+  const TEXTBOOK_SPREADS = [
+    {
+      leftTitle: "UNIT 1 — GESTALT & CONCRETE REFERENTS",
+      leftNum: "PAGE 01",
+      leftBody: `1.0 PRINCIPLE OF MENTALLY TANGIBLE IMAGES
+
+Every foundational concept begins with a concrete,
+observable object—never an arbitrary symbol.
+
+When a learner pairs a clear visual plate (such
+as a HERON, ANVIL, or CALIPER) directly with its
+spoken and written word, recall anchors in both
+visual memory and structured language simultaneously.
+
+Fixed-width character cells guarantee that every
+line aligns vertically and horizontally on a 1:1
+screen-to-print grid.`,
+      rightTitle: "PENSUM — OBSERVATION & NAMING",
+      rightNum: "PAGE 02",
+      rightBody: `EXERCISE 1.1 — DIRECT IDENTIFICATION
+
+1. Inspect the four plates on the BIRDS shelf
+   in Module 1 (Eine).
+2. State both the English and Spanish names
+   aloud while tracing the defining structural
+   trait (bill shape, stance, or wing posture).
+3. Proceed to Module 4 (Vier — Q&A Zone) to
+   verify precision without guesswork.
+
+NOTE: Page layout honors Bond 20 (#FAF6EE)
+contrast and .25" print-roller margins.`
+    },
+    {
+      leftTitle: "UNIT 2 — COMPLEMENTS OF TEN",
+      leftNum: "PAGE 03",
+      leftBody: `2.0 STRUCTURAL ARITHMETIC IN BASE TEN
+
+Numbers compose cleanly into tens:
+
+   1 + 9 = 10      6 + 4 = 10
+   2 + 8 = 10      7 + 3 = 10
+   3 + 7 = 10      8 + 2 = 10
+   4 + 6 = 10      9 + 1 = 10
+   5 + 5 = 10
+
+Mastering immediate complements eliminates
+finger-counting and accelerates multi-column
+addition and subtraction.`,
+      rightTitle: "PENSUM — MENTAL COMPLEMENT DRILL",
+      rightNum: "PAGE 04",
+      rightBody: `EXERCISE 2.1 — INSTANT PAIRINGS
+
+Complete each pair to reach 10:
+
+   [A]  7 + ___ = 10
+   [B]  4 + ___ = 10
+   [C]  9 + ___ = 10
+   [D]  2 + ___ = 10
+
+Record answers in the Q&A Zone (Vier) or
+practice two-hand entry when the Divisumma
+instrument is activated in later phases.`
+    }
   ];
 
-  function createUserTray(userId) {
-    return {
-      userId: userId || "HI_JMAF",
-      baton: "MENU",
-      callSign: "SEA-BOOT",
-      flag: "CLOSED",
-      gateCleared: false,
-      z: { x: 0, y: 0, z: 0.000, stepMode: 2 },
-      arithmetic: { mode: "drill", a: 4, b: 5, op: "+", answer: 9, score: 0 },
-      pictionary1: { deck: "PICTIONARY-1", index: 0, items: ["ToaD", "TaR", "TaM", "ToN", "eND"], current: "ToaD" },
-      lastNote: "Tray initialized at MENU."
-    };
+  let currentSpread = 0;
+
+  function renderSpread() {
+    const s = TEXTBOOK_SPREADS[currentSpread];
+    document.getElementById('leftPageTitle').textContent = s.leftTitle;
+    document.getElementById('leftPageNum').textContent = s.leftNum;
+    document.getElementById('leftPageBody').textContent = s.leftBody;
+    document.getElementById('rightPageTitle').textContent = s.rightTitle;
+    document.getElementById('rightPageNum').textContent = s.rightNum;
+    document.getElementById('rightPageBody').textContent = s.rightBody;
   }
 
-  const activeTray = createUserTray("HI_JMAF");
-  const STATIONS = {};
-
-  function dispatchStation(tray, callSign) {
-    const craft = STATIONS[callSign];
-    if (typeof craft !== "function") {
-      tray.lastNote = "Unknown call sign: " + callSign;
-      return tray;
-    }
-    if (callSign !== "SEA-GTE" && !tray.gateCleared) {
-      tray.lastNote = "GATE HOLD [SEA-GTE]: Clearance required before running " + callSign + ".";
-      syncHud(tray);
-      return tray;
-    }
-    tray.baton = callSign;
-    tray.callSign = callSign;
-    tray.flag = "OPEN";
-    craft(tray);
-    tray.flag = "CLOSED";
-    tray.baton = "MENU";
-    syncHud(tray);
-    return tray;
+  function turnPage(delta) {
+    currentSpread = (currentSpread + delta + TEXTBOOK_SPREADS.length) % TEXTBOOK_SPREADS.length;
+    renderSpread();
   }
 
-  function runBootBattery(tray) {
-    for (let i = 0; i < BOOT_SEQUENCE.length; i++) {
-      dispatchStation(tray, BOOT_SEQUENCE[i]);
-      if (!tray.gateCleared) break;
-    }
-    return tray;
-  }
-
-  function syncHud(tray) {
-    const hudUser = document.getElementById("hudUser");
-    const hudBaton = document.getElementById("hudBaton");
-    const hudCall = document.getElementById("hudCallSign");
-    const hudZ = document.getElementById("hudZ");
-    const ledger = document.getElementById("trayLedger");
-    if (hudUser) hudUser.textContent = "TRAY: " + tray.userId;
-    if (hudBaton) hudBaton.textContent = "BATON: " + tray.baton;
-    if (hudCall) hudCall.textContent = "CALL: " + tray.callSign;
-    if (hudZ) {
-      const zSign = tray.z.z >= 0 ? "+" : "";
-      hudZ.textContent = "Z0: " + zSign + tray.z.z.toFixed(3) + " | X:" + tray.z.x + " Y:" + tray.z.y;
-    }
-    if (ledger) ledger.textContent = JSON.stringify(tray, null, 2);
-  }
-
-  return {
-    BOOT_SEQUENCE: BOOT_SEQUENCE,
-    STATIONS: STATIONS,
-    createUserTray: createUserTray,
-    dispatchStation: dispatchStation,
-    runBootBattery: runBootBattery,
-    syncHud: syncHud,
-    activeTray: activeTray
-  };
-})();
-/* === [CLOSE :: SEA-HUB | UP-FRONT MENU, TRAY & BATON DISPATCHER] === */
-
-/* === [OPEN :: SEA-GTE] === */
-SEA_ASSEMBLY.STATIONS["SEA-GTE"] = function (tray) {
-  const overlay = document.getElementById("gateOverlay");
-  if (overlay) {
-    overlay.style.display = tray.gateCleared ? "none" : "flex";
-  }
-  document.getElementById("vmcTitle").textContent = "SEA-GTE :: GATE SECURITY GUARD";
-  document.getElementById("vmcFlag").textContent = "FLAG: " + (tray.gateCleared ? "CLEARED" : "HOLD");
-  document.getElementById("vmcBody").textContent = tray.gateCleared
-    ? "Clearance verified. Tray permitted along behavioral assembly line."
-    : "Awaiting EULA / NCNDA acceptance on Gate Overlay.";
-  tray.lastNote = tray.gateCleared ? "SEA-GTE clearance active." : "SEA-GTE holding gate.";
-};
-/* === [CLOSE :: SEA-GTE] === */
-
-/* === [OPEN :: SEA-ZLG] === */
-SEA_ASSEMBLY.STATIONS["SEA-ZLG"] = function (tray) {
-  tray.z.z = Number((tray.z.z + 0.001).toFixed(3));
-  document.getElementById("vmcTitle").textContent = "SEA-ZLG :: Z0 COORDINATE ENGINE";
-  document.getElementById("vmcFlag").textContent = "FLAG: CLOSED";
-  document.getElementById("vmcBody").textContent =
-    "Z0 plane stepped to " + (tray.z.z >= 0 ? "+" : "") + tray.z.z.toFixed(3) + " within single-Z workspace.";
-  tray.lastNote = "SEA-ZLG updated Z0 coordinate.";
-};
-/* === [CLOSE :: SEA-ZLG] === */
-
-/* === [OPEN :: SEA-SNC] === */
-SEA_ASSEMBLY.STATIONS["SEA-SNC"] = function (tray) {
-  SEA_ASSEMBLY.syncHud(tray);
-  document.getElementById("vmcTitle").textContent = "SEA-SNC :: UI & HUD SYNCHRONIZER";
-  document.getElementById("vmcFlag").textContent = "FLAG: CLOSED";
-  document.getElementById("vmcBody").textContent = "HUD strip and tray ledger synchronized with zero stray globals.";
-  tray.lastNote = "SEA-SNC synchronized display.";
-};
-/* === [CLOSE :: SEA-SNC] === */
-
-/* === [OPEN :: SEA-STP] === */
-SEA_ASSEMBLY.STATIONS["SEA-STP"] = function (tray) {
-  const cycle = [2, 4, 6, 8];
-  const nextIdx = (cycle.indexOf(tray.z.stepMode) + 1) % cycle.length;
-  tray.z.stepMode = cycle[nextIdx];
-  tray.z.x += tray.z.stepMode;
-  document.getElementById("vmcTitle").textContent = "SEA-STP :: 2-4-6-8 STEPPER";
-  document.getElementById("vmcFlag").textContent = "FLAG: CLOSED";
-  document.getElementById("vmcBody").textContent =
-    "2-4-6-8 cadence active -> step=" + tray.z.stepMode + "px | X=" + tray.z.x;
-  tray.lastNote = "SEA-STP stepped by " + tray.z.stepMode + ".";
-};
-/* === [CLOSE :: SEA-STP] === */
-
-/* === [OPEN :: SEA-AR1] === */
-SEA_ASSEMBLY.STATIONS["SEA-AR1"] = function (tray) {
-  const ar = tray.arithmetic;
-  ar.a += 1;
-  ar.answer = ar.a + ar.b;
-  ar.score += 1;
-  document.getElementById("vmcTitle").textContent = "SEA-AR1 :: ARITHMETIC STATION";
-  document.getElementById("vmcFlag").textContent = "FLAG: CLOSED";
-  document.getElementById("vmcBody").textContent =
-    "Drill Item: " + ar.a + " " + ar.op + " " + ar.b + " = " + ar.answer + " | Score: " + ar.score;
-  tray.lastNote = "SEA-AR1 evaluated " + ar.a + ar.op + ar.b + "=" + ar.answer + ".";
-};
-/* === [CLOSE :: SEA-AR1] === */
-
-/* === [OPEN :: SEA-PC1] === */
-SEA_ASSEMBLY.STATIONS["SEA-PC1"] = function (tray) {
-  const pc = tray.pictionary1;
-  pc.index = (pc.index + 1) % pc.items.length;
-  pc.current = pc.items[pc.index];
-  document.getElementById("vmcTitle").textContent = "SEA-PC1 :: PICTIONARY #1 STATION";
-  document.getElementById("vmcFlag").textContent = "FLAG: CLOSED";
-  document.getElementById("vmcBody").textContent =
-    "Deck: " + pc.deck + " | Peg [" + pc.index + "]: " + pc.current;
-  tray.lastNote = "SEA-PC1 advanced to " + pc.current + ".";
-};
-/* === [CLOSE :: SEA-PC1] === */
-
-/* === [OPEN :: SEA-PGT] === */
-SEA_ASSEMBLY.STATIONS["SEA-PGT"] = function (tray) {
-  const baseline = JSON.parse(JSON.stringify(tray));
-  const candidate = JSON.parse(JSON.stringify(baseline));
-  candidate.baton = "TEST:SEA-PGT";
-  candidate.z.z = Number((candidate.z.z + 0.001).toFixed(3));
-  const oneDiff = candidate.z.z !== baseline.z.z && candidate.userId === baseline.userId;
-  document.getElementById("vmcTitle").textContent = "SEA-PGT :: PARALLEL TEST GATE";
-  document.getElementById("vmcFlag").textContent = "FLAG: " + (oneDiff ? "PERMITTED" : "BLOCKED");
-  document.getElementById("vmcBody").textContent =
-    "Parallel Shadow Run: " + (oneDiff ? "PASS (1 change : 1 difference verified)." : "FAIL.");
-  tray.lastNote = "SEA-PGT parallel gate -> " + (oneDiff ? "PERMITTED" : "BLOCKED");
-};
-/* === [CLOSE :: SEA-PGT] === */
-
-/* === [OPEN :: SEA-ADM] === */
-window.ADM = (function () {
-  const CALL_SIGNS = ["SEA-GTE", "SEA-ZLG", "SEA-SNC", "SEA-STP", "SEA-AR1", "SEA-PC1", "SEA-PGT"];
-  const win = document.getElementById("obj-adm");
-  const tabsEl = document.getElementById("admTabs");
-  const editorEl = document.getElementById("admEditor");
-  const titleEl = document.getElementById("admTitle");
-  const statusEl = document.getElementById("admStatus");
-  let activeSign = "SEA-AR1";
-
-  function fetchCraftByCallSign(callSign) {
-    const openFlag = "/* === [OPEN :: " + callSign + "] === */";
-    const closeFlag = "/* === [CLOSE :: " + callSign + "] === */";
-    const src = document.getElementById("seaCoreScript").textContent || "";
-    const startIdx = src.indexOf(openFlag);
-    if (startIdx === -1) return "// OPEN FLAG NOT FOUND: " + callSign;
-    const endIdx = src.indexOf(closeFlag, startIdx);
-    if (endIdx === -1) return "// CLOSE FLAG NOT FOUND: " + callSign;
-    return src.slice(startIdx, endIdx + closeFlag.length);
-  }
-
-  function renderTabs() {
-    tabsEl.innerHTML = "";
-    CALL_SIGNS.forEach(function (sign) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn-flat" + (sign === activeSign ? " active" : "");
-      btn.textContent = sign;
-      btn.addEventListener("click", function () { open(sign); });
-      tabsEl.appendChild(btn);
-    });
-  }
-
-  function open(sign) {
-    if (sign) activeSign = sign;
-    SEA_ASSEMBLY.activeTray.baton = "ADM:" + activeSign;
-    SEA_ASSEMBLY.syncHud(SEA_ASSEMBLY.activeTray);
-    win.style.display = "block";
-    titleEl.textContent = "ADM :: JURISDICTION [" + activeSign + "]";
-    editorEl.value = fetchCraftByCallSign(activeSign);
-    statusEl.textContent = "SLICE ISOLATED: " + activeSign;
-    renderTabs();
-  }
-
-  function close() {
-    win.style.display = "none";
-    SEA_ASSEMBLY.activeTray.baton = "MENU";
-    SEA_ASSEMBLY.syncHud(SEA_ASSEMBLY.activeTray);
-  }
-
-  function parallelTest() {
-    try {
-      const code = editorEl.value;
-      const openFlag = "/* === [OPEN :: " + activeSign + "] === */";
-      const closeFlag = "/* === [CLOSE :: " + activeSign + "] === */";
-      if (code.indexOf(openFlag) !== 0 || code.lastIndexOf(closeFlag) === -1) {
-        statusEl.textContent = "BLOCKED: JURISDICTION FLAG VIOLATION";
-        return false;
-      }
-      const baseline = JSON.parse(JSON.stringify(SEA_ASSEMBLY.activeTray));
-      const candidate = JSON.parse(JSON.stringify(baseline));
-      const fn = new Function("SEA_ASSEMBLY", code + "\nreturn SEA_ASSEMBLY.STATIONS['" + activeSign + "'];");
-      const testStation = fn(SEA_ASSEMBLY);
-      testStation(candidate);
-      statusEl.textContent = "PARALLEL PASS: " + activeSign + " PERMITTED";
-      return true;
-    } catch (err) {
-      statusEl.textContent = "PARALLEL FAIL: " + err.message;
-      return false;
-    }
-  }
-
-  function applyCraft() {
-    if (!parallelTest()) return;
-    const scriptEl = document.getElementById("seaCoreScript");
-    const openFlag = "/* === [OPEN :: " + activeSign + "] === */";
-    const closeFlag = "/* === [CLOSE :: " + activeSign + "] === */";
-    const fullSrc = scriptEl.textContent;
-    const startIdx = fullSrc.indexOf(openFlag);
-    const endIdx = fullSrc.indexOf(closeFlag, startIdx);
-    if (startIdx !== -1 && endIdx !== -1) {
-      scriptEl.textContent =
-        fullSrc.slice(0, startIdx) + editorEl.value + fullSrc.slice(endIdx + closeFlag.length);
-    }
-    SEA_ASSEMBLY.dispatchStation(SEA_ASSEMBLY.activeTray, activeSign);
-    statusEl.textContent = "APPLIED & BATON RETURNED TO MENU";
-  }
-
-  document.getElementById("btnAdmTest").addEventListener("click", parallelTest);
-  document.getElementById("btnAdmApply").addEventListener("click", applyCraft);
-  document.getElementById("btnAdmClose").addEventListener("click", close);
-
-  return { open: open, close: close, fetchCraftByCallSign: fetchCraftByCallSign, parallelTest: parallelTest, applyCraft: applyCraft };
-})();
-/* === [CLOSE :: SEA-ADM] === */
-
-/* === [OPEN :: SEA-WIRE | DOM & KEYBOARD BINDINGS] === */
-(function wireEvents() {
-  document.getElementById("btnAcceptGate").addEventListener("click", function () {
-    SEA_ASSEMBLY.activeTray.gateCleared = true;
-    SEA_ASSEMBLY.runBootBattery(SEA_ASSEMBLY.activeTray);
+  // 3. VIDEO PLAYER LOADER
+  document.getElementById('videoFileInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const vid = document.getElementById('lessonVideo');
+    vid.src = url;
+    document.getElementById('videoFileName').textContent = "LOADED REEL: " + file.name;
+    vid.play().catch(() => {});
   });
 
-  document.getElementById("btnRunBattery").addEventListener("click", function () {
-    SEA_ASSEMBLY.runBootBattery(SEA_ASSEMBLY.activeTray);
-  });
-
-  document.getElementById("btnToggleAdm").addEventListener("click", function () {
-    const win = document.getElementById("obj-adm");
-    if (win.style.display === "block") ADM.close();
-    else ADM.open();
-  });
-
-  document.querySelectorAll(".station-btn").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      document.querySelectorAll(".station-btn").forEach(function (b) { b.classList.remove("active"); });
-      btn.classList.add("active");
-      SEA_ASSEMBLY.dispatchStation(SEA_ASSEMBLY.activeTray, btn.getAttribute("data-call"));
-    });
-  });
-
-  let seqCursor = 0;
-  window.addEventListener("keydown", function (e) {
-    if (e.altKey && (e.key === "a" || e.key === "A")) {
-      e.preventDefault();
-      const win = document.getElementById("obj-adm");
-      if (win.style.display === "block") ADM.close();
-      else ADM.open();
-      return;
+  // 4. Q&A ZONE
+  const QA_BANK = [
+    {
+      q: "Q1 [VOCABULARY GESTALT]: Which bird in the Pictionary is noted for hovering flight and a needle-thin bill?",
+      a: ["hummingbird", "colibri", "colibrí", "zumbador"]
+    },
+    {
+      q: "Q2 [VOCABULARY GESTALT]: What is the Spanish name for HERON shown on the Birds shelf?",
+      a: ["garza"]
+    },
+    {
+      q: "Q3 [OPEN TEXTBOOK — UNIT 2]: What is the complement of 7 to make 10?",
+      a: ["3", "three", "tres"]
+    },
+    {
+      q: "Q4 [TOOLS PICTIONARY]: Which instrument has a sliding scale for inner, outer, and depth measurement?",
+      a: ["caliper", "calibrador"]
     }
-    if (e.key === "PageDown") {
-      e.preventDefault();
-      const seq = SEA_ASSEMBLY.BOOT_SEQUENCE;
-      const callSign = seq[seqCursor % seq.length];
-      seqCursor += 1;
-      SEA_ASSEMBLY.dispatchStation(SEA_ASSEMBLY.activeTray, callSign);
-    } else if (e.key === "PageUp") {
-      e.preventDefault();
-      const seq = SEA_ASSEMBLY.BOOT_SEQUENCE;
-      seqCursor = (seqCursor - 1 + seq.length) % seq.length;
-      SEA_ASSEMBLY.dispatchStation(SEA_ASSEMBLY.activeTray, seq[seqCursor]);
+  ];
+
+  let qaIndex = 0;
+
+  function checkQaAnswer() {
+    const input = document.getElementById('qaAnswerInput');
+    const raw = input.value.trim();
+    if (!raw) return;
+    const norm = raw.toLowerCase();
+    const item = QA_BANK[qaIndex];
+    const ok = item.a.includes(norm);
+    const log = document.getElementById('qaLog');
+    const entry = document.createElement('div');
+    entry.className = 'qa-entry';
+    entry.innerHTML = ok
+      ? `<strong>[VERIFIED]</strong> "${raw}" — Correct for ${item.q.split(':')[0]}.`
+      : `<strong>[CHECK]</strong> "${raw}" — Expected: ${item.a[0].toUpperCase()}.`;
+    log.prepend(entry);
+    input.value = '';
+  }
+
+  function nextQaPrompt() {
+    qaIndex = (qaIndex + 1) % QA_BANK.length;
+    document.getElementById('qaCurrentPrompt').textContent = QA_BANK[qaIndex].q;
+    document.getElementById('qaAnswerInput').focus();
+  }
+
+  // VMC RAISE / HIDE & MODULE SWITCHING (Z0 ± .nnn)
+  let vmcRaised = true;
+  let activeMod = 'eine';
+
+  function updateStatus() {
+    const vmcState = vmcRaised ? 'RAISED (Z0+.024)' : 'HIDING (Z0+.002 — NAMEPLATE VISIBLE)';
+    document.getElementById('coordStatus').textContent =
+      `Z-DATUM: Z0.000 | VMC: ${vmcState} | ACTIVE: ${activeMod.toUpperCase()}`;
+  }
+
+  document.getElementById('toggleVmcBtn').addEventListener('click', function() {
+    vmcRaised = !vmcRaised;
+    const inst = document.getElementById('vmcInstrument');
+    if (vmcRaised) {
+      inst.classList.remove('hiding');
+      this.textContent = 'LOWER MONITOR (HIDE)';
+    } else {
+      inst.classList.add('hiding');
+      this.textContent = 'RAISE 36" MONITOR';
     }
+    updateStatus();
   });
 
-  SEA_ASSEMBLY.dispatchStation(SEA_ASSEMBLY.activeTray, "SEA-GTE");
-})();
-/* === [CLOSE :: SEA-WIRE | DOM & KEYBOARD BINDINGS] === */
+  function activateModule(modKey) {
+    activeMod = modKey;
+    if (!vmcRaised) {
+      vmcRaised = true;
+      document.getElementById('vmcInstrument').classList.remove('hiding');
+      document.getElementById('toggleVmcBtn').textContent = 'LOWER MONITOR (HIDE)';
+    }
+    document.querySelectorAll('.mod-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.module-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('btn-' + modKey).classList.add('active');
+    document.getElementById('panel-' + modKey).classList.add('active');
+    updateStatus();
+  }
+
+  // INITIALIZE
+  renderPictionary('BIRDS');
+  renderSpread();
+  updateStatus();
 </script>
 </body>
 </html>
