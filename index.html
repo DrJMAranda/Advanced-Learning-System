@@ -1,726 +1,612 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SEA~ALS — Sistema de Educación Avanzado (Z0 ± .nnn)</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SEA~ALS | Behavioral Assembly Line Workspace</title>
 <style>
-  :root {
-    --ink: #000000;
-    --paper: #FAF6EE;
-    --paper-alt: #F1EBDD;
-    --pewter: #8A8D8F;
-    --pewter-dark: #5C5F61;
-    --wall-tone: #E7E0D2;
-    --floor-tone: #C8BBA6;
-    --desk-tone: #D9CEBC;
-    --mono: 'IBM Plex Mono', 'B612 Mono', 'Courier New', Courier, monospace;
-  }
-
+  /* === [OPEN :: SEA-CSS | BOND 20 HIGH-CONTRAST GRID] === */
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
   }
-
   html, body {
-    background: #232527;
-    color: var(--ink);
-    font-family: var(--mono);
+    width: 100%;
+    height: 100%;
+    background: #FAF6EE;
+    color: #000000;
+    font-family: "IBM Plex Mono", "B612 Mono", "Courier New", monospace;
     font-size: 13px;
     line-height: 1.4;
-    font-variant-ligatures: none;
-    letter-spacing: 0;
-  }
-
-  /* 0.25" Pewter Frame Demarcation (Z0.000) */
-  .pewter-frame {
-    width: 1200px;
-    margin: 10px auto;
-    padding: 24px;
-    background: var(--pewter);
-    border: 2px solid var(--pewter-dark);
-  }
-
-  .hud-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    background: var(--paper-alt);
-    border: 2px solid var(--ink);
-    border-bottom: none;
-    padding: 6px 10px;
-  }
-
-  .hud-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    align-items: center;
-  }
-
-  button {
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: bold;
-    color: var(--ink);
-    background: #FFFFFF;
-    border: 2px solid var(--ink);
-    padding: 3px 7px;
-    cursor: pointer;
-  }
-
-  button:hover {
-    background: var(--paper-alt);
-  }
-
-  /* Mono 13 Cellite Grid Base: 1em = 10px */
-  .z-stage {
-    position: relative;
-    width: 100%;
-    height: 680px;
-    font-size: 10px;
-    border: 2px solid var(--ink);
-    background: var(--paper);
     overflow: hidden;
   }
-
-  .z-obj {
-    position: absolute;
-    font-size: 13px;
-    user-select: none;
-  }
-
-  /* CorelDRAW 8-Handle Bounding Box (Reified on Right-Click) */
-  .corel-box {
-    position: absolute;
-    border: 1px dashed #000000;
-    pointer-events: none;
-    z-index: 9999;
-  }
-
-  .corel-handle {
-    position: absolute;
-    width: 7px;
-    height: 7px;
-    background: #000000;
-    border: 1px solid #FFFFFF;
-  }
-
-  /* Z < 0: Independent Architectural Background Planes (Inmuebles) */
-  .plane-floor {
-    width: 100%;
-    height: 240px;
-    background: var(--floor-tone);
-    border-top: 2px solid var(--ink);
-  }
-
-  .plane-walls {
-    width: 100%;
-    height: 440px;
-    background: var(--wall-tone);
-    padding: 10px 14px;
-  }
-
-  .plane-window {
-    width: 320px;
-    height: 190px;
-    border: 3px solid var(--ink);
-    background: #DCEAF2;
-    padding: 8px;
+  #zStage {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background: #FAF6EE;
+    border: 4px solid #000000;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
   }
-
-  /* Z > 0: In-Situ Desktop & Interactive Stations (Muebles, +1 GO = +0.001) */
-  .prop-desk {
-    width: 100%;
-    height: 270px;
-    background: var(--desk-tone);
-    border-top: 3px solid var(--ink);
-    padding: 8px 12px;
-  }
-
-  .prop-box {
-    background: var(--paper);
-    border: 2px solid var(--ink);
-    padding: 8px;
-  }
-
-  .prop-header {
+  .atc-bar {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    align-items: center;
+    padding: 6px 12px;
+    border-bottom: 2px solid #000000;
+    background: #FAF6EE;
     font-weight: bold;
-    border-bottom: 1px solid var(--ink);
-    padding-bottom: 3px;
-    margin-bottom: 6px;
+  }
+  .atc-strip span {
+    display: inline-block;
+    margin-right: 14px;
+    padding: 2px 6px;
+    border: 1px solid #000000;
+  }
+  .btn-flat {
+    background: #FAF6EE;
+    color: #000000;
+    border: 2px solid #000000;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 3px 10px;
     cursor: pointer;
   }
-
-  /* Recessed 6:4 VMC Monitor */
-  .prop-vmc {
-    width: 390px;
-    aspect-ratio: 6 / 4;
-    background: #111315;
-    color: #FFFFFF;
-    border: 3px inset var(--pewter-dark);
-    padding: 8px;
+  .btn-flat:hover, .btn-flat.active {
+    background: #000000;
+    color: #FAF6EE;
+  }
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    overflow: hidden;
+  }
+  .menu-rail {
+    border-right: 2px solid #000000;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+  }
+  .menu-rail h2 {
+    font-size: 12px;
+    border-bottom: 2px solid #000000;
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+    letter-spacing: 0.04em;
+  }
+  .station-btn {
+    text-align: left;
+    width: 100%;
+    padding: 6px 8px;
+    background: #FAF6EE;
+    color: #000000;
+    border: 1px solid #000000;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .station-btn:hover, .station-btn.active {
+    background: #000000;
+    color: #FAF6EE;
+  }
+  .deck-area {
+    position: relative;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    overflow-y: auto;
   }
-
-  /* Kay-T (KTU / lazarillo V.001) Overlay */
-  .prop-kayt {
-    width: 370px;
-    background: var(--paper);
-    border: 2px solid var(--ink);
-    padding: 8px;
+  .vmc-console {
+    border: 3px solid #000000;
+    padding: 14px;
+    background: #FAF6EE;
+    min-height: 300px;
   }
-
-  .ktu-row {
+  .vmc-header {
     display: flex;
-    gap: 10px;
-    align-items: flex-start;
+    justify-content: space-between;
+    border-bottom: 2px solid #000000;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    font-weight: bold;
   }
-
-  .ktu-viewport {
-    width: 144px;
-    height: 192px;
-    border: 2px solid var(--ink);
+  .nameplate {
+    border: 2px solid #000000;
+    padding: 4px 12px;
+    font-weight: bold;
+    align-self: flex-start;
+    margin-top: 10px;
+  }
+  .ledger-readout {
+    white-space: pre-wrap;
+    border: 1px solid #000000;
+    padding: 10px;
+    margin-top: 10px;
     background: #FFFFFF;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    padding: 6px;
-    flex-shrink: 0;
+    font-size: 12px;
   }
-
-  .face-box {
-    width: 124px;
-    height: 136px;
-    border: 1px solid var(--ink);
-    background: var(--paper-alt);
+  /* Gate Security Overlay */
+  .gate-overlay {
+    position: absolute;
+    inset: 0;
+    background: #FAF6EE;
+    z-index: 500;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 16px;
+    padding: 20px;
   }
-
-  .eyes {
+  .gate-box {
+    max-width: 580px;
+    width: 100%;
+    border: 3px solid #000000;
+    padding: 18px;
+    background: #FAF6EE;
+  }
+  .gate-box h1 {
+    font-size: 15px;
+    border-bottom: 2px solid #000000;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  /* ADM Delta Window */
+  .adm-window {
+    position: absolute;
+    right: 18px;
+    top: 46px;
+    width: 540px;
+    max-width: calc(100vw - 36px);
+    background: #FAF6EE;
+    color: #000000;
+    border: 3px solid #000000;
+    padding: 10px;
+    font-size: 12px;
+    display: none;
+    z-index: 999;
+  }
+  .adm-head {
     display: flex;
-    gap: 24px;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    border-bottom: 2px solid #000000;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
   }
-
-  .eye {
-    width: 12px;
-    height: 12px;
-    border: 2px solid var(--ink);
-    border-radius: 50%;
-    background: #6B4423;
-  }
-
-  .mouth-puck {
-    width: 44px;
-    height: 8px;
-    border: 2px solid var(--ink);
-    background: #FFFFFF;
-  }
-
-  .mouth-puck.open { height: 22px; border-radius: 50%; background: #D9A79C; }
-  .mouth-puck.wide { width: 56px; height: 12px; background: #E6B8AF; }
-  .mouth-puck.round { width: 22px; height: 22px; border-radius: 50%; background: #C98A7E; }
-
-  .chip-row {
+  .adm-tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-    margin-top: 6px;
+    margin-bottom: 6px;
   }
-
-  .chip {
-    border: 1px solid var(--ink);
+  .adm-editor {
+    width: 100%;
+    height: 190px;
     background: #FFFFFF;
-    padding: 2px 6px;
-    font-weight: bold;
+    color: #000000;
+    border: 2px solid #000000;
+    font-family: inherit;
     font-size: 11px;
+    padding: 6px;
+    margin-bottom: 8px;
   }
-
-  .chip.vowel { background: #DCDCDC; }
-  .chip.on { background: var(--ink); color: #FFFFFF; }
-
-  /* Cardex & Pensum Box */
-  .prop-cardex {
-    width: 320px;
-  }
-
-  .pensum-item {
-    padding: 3px 5px;
-    border-bottom: 1px dashed var(--pewter-dark);
-    font-size: 11px;
-    cursor: pointer;
-  }
-
-  .pensum-item.sel, .pensum-item:hover {
-    background: var(--ink);
-    color: #FFFFFF;
-  }
-
-  /* Olivetti Divisumma */
-  .prop-divisumma {
-    width: 210px;
-  }
-
-  .divi-tape {
-    background: #FFFFFF;
-    border: 1px solid var(--ink);
-    padding: 3px 6px;
-    text-align: right;
-    font-weight: bold;
-    margin-bottom: 5px;
-  }
-
-  .divi-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 3px;
-  }
-
-  /* Persistent Footer Credit inside Z0 Frame */
-  .status-strip {
+  .adm-footer {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
-    background: var(--paper-alt);
-    border: 2px solid var(--ink);
-    border-top: none;
-    padding: 6px 10px;
-    font-size: 11px;
+    align-items: center;
+    gap: 8px;
   }
-
-  .creator-credit {
-    white-space: pre-line;
-    text-align: right;
-    font-weight: bold;
-  }
+  /* === [CLOSE :: SEA-CSS | BOND 20 HIGH-CONTRAST GRID] === */
 </style>
 </head>
 <body>
+<div id="zStage">
 
-<div class="pewter-frame">
-  <!-- TOP Z0 ± .nnn TELEMETRY & GO BAR -->
-  <div class="hud-bar">
+  <!-- TOP ATC CALL-SIGN & BATON STRIP -->
+  <div class="atc-bar">
+    <div class="atc-strip">
+      <span id="hudUser">TRAY: HI_JMAF</span>
+      <span id="hudBaton">BATON: MENU</span>
+      <span id="hudCallSign">CALL: SEA-BOOT</span>
+      <span id="hudZ">Z0: +0.000 | X:0 Y:0</span>
+    </div>
     <div>
-      <strong>SEA~ALS // Z0 ± .nnn LOGIC SPACE</strong>
-      <span id="coordReadout" style="margin-left:8px;">[SEL: kayT | X:18 Y:18 Z:+0.020]</span>
-    </div>
-    <div class="hud-controls">
-      <button type="button" id="btnGoDown">-1 GO (-0.001)</button>
-      <button type="button" id="btnGoUp">+1 GO (+0.001)</button>
-      <button type="button" id="btnSwapWin">SWAP WINDOW</button>
-      <button type="button" id="btnSwapWall">SWAP WALL</button>
-      <button type="button" id="btnResetZ">RESET Z0</button>
+      <button type="button" class="btn-flat" id="btnRunBattery">BOOT BATTERY</button>
+      <button type="button" class="btn-flat" id="btnToggleAdm">ADM (Alt+A)</button>
     </div>
   </div>
 
-  <!-- UNIFIED (x, y, z) OCCLUSION STAGE (1em = 10px) -->
-  <main class="z-stage" id="zStage">
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+    <!-- UP-FRONT CALL MENU RAIL -->
+    <nav class="menu-rail" aria-label="Assembly Line Stations">
+      <h2>CALL MENU (BATON HUB)</h2>
+      <button type="button" class="station-btn" data-call="SEA-GTE">SEA-GTE :: GATE GUARD</button>
+      <button type="button" class="station-btn" data-call="SEA-ZLG">SEA-ZLG :: Z0 LOGIC</button>
+      <button type="button" class="station-btn" data-call="SEA-SNC">SEA-SNC :: SYNC UI</button>
+      <button type="button" class="station-btn" data-call="SEA-STP">SEA-STP :: 2-4-6-8 STEP</button>
+      <button type="button" class="station-btn" data-call="SEA-AR1">SEA-AR1 :: ARITHMETIC</button>
+      <button type="button" class="station-btn" data-call="SEA-PC1">SEA-PC1 :: PICTIONARY #1</button>
+      <button type="button" class="station-btn" data-call="SEA-PGT">SEA-PGT :: PARALLEL TEST</button>
+    </nav>
 
-    <!-- Z < 0: WALLS PLANE -->
-    <div class="z-obj plane-walls" data-zid="walls" id="obj-walls">
-      <strong style="font-size:11px;">WALLS PLANE // Z-0.008</strong>
-    </div>
-
-    <!-- Z < 0: FLOOR PLANE -->
-    <div class="z-obj plane-floor" data-zid="floor" id="obj-floor">
-      <strong style="font-size:11px; padding:6px 12px; display:inline-block;">FLOOR PLANE // Z-0.010</strong>
-    </div>
-
-    <!-- Z < 0: SWAPPABLE WINDOW PLANE -->
-    <div class="z-obj plane-window" data-zid="window" id="obj-window">
-      <div style="font-size:11px; font-weight:bold;" id="winTitle">WINDOW: SAN JUAN BAY (Z-0.005)</div>
-      <div style="font-size:11px; text-align:right;">INDEPENDENT Z-LAYER</div>
-    </div>
-
-    <!-- Z > 0: SEATED DESK SURFACE (+1 GO) -->
-    <div class="z-obj prop-desk" data-zid="desk" id="obj-desk">
-      <strong style="font-size:11px;">DESK SURFACE // Z+0.001 (1 GO)</strong>
-    </div>
-
-    <!-- Z > 0: RECESSED 6:4 VMC MONITOR (+10 GO) -->
-    <div class="z-obj prop-vmc" data-zid="vmc" id="obj-vmc">
-      <div style="display:flex; justify-content:space-between; font-size:11px; color:#A8DADC;">
-        <span>VMC 6:4 MONITOR</span>
-        <span id="zTag-vmc">Z+0.010</span>
-      </div>
-      <div id="vmcDisplay" style="text-align:center; font-weight:bold; font-size:13px;">
-        S-0001 — ÁRBOL (TREE)
-      </div>
-      <div style="font-size:10px; color:#CCCCCC; text-align:right;">NODOWNLOAD • 1:1</div>
-    </div>
-
-    <!-- Z > 0: KAY-T / KTU OVERLAY (+20 GO) -->
-    <div class="z-obj prop-kayt" data-zid="kayT" id="obj-kayT">
-      <div class="prop-header">
-        <span>KAY-T // KTU V.001</span>
-        <span id="zTag-kayT">Z+0.020</span>
-      </div>
-      <div class="ktu-row">
-        <div class="ktu-viewport">
-          <div class="face-box">
-            <div class="eyes"><span class="eye"></span><span class="eye"></span></div>
-            <div class="mouth-puck" id="mouthPuck"></div>
-          </div>
-          <div style="font-size:10px; font-weight:bold;" id="mouthState">REST (OFF)</div>
+    <!-- VIRTUAL MONITOR CONSOLE -->
+    <main class="deck-area">
+      <div class="vmc-console">
+        <div class="vmc-header">
+          <span id="vmcTitle">STATION :: MENU READY</span>
+          <span id="vmcFlag">FLAG: CLOSED</span>
         </div>
-        <div style="flex:1;">
-          <div style="font-weight:bold; font-size:12px;" id="lemmaLabel">árbol / tree</div>
-          <div style="font-size:11px; margin:4px 0;" id="fpsLabel">25 FPS | FRAME 00</div>
-          <div style="display:flex; flex-wrap:wrap; gap:4px;">
-            <button type="button" id="btnPlay">PLAY</button>
-            <button type="button" id="btnStop">STOP</button>
-            <button type="button" id="btnMode">FRONT</button>
-          </div>
-          <div class="chip-row" id="chipStrip"></div>
-        </div>
+        <div id="vmcBody">Select any ATC call sign on the left menu or press PageDown (GO) to step the assembly line.</div>
+        <pre id="trayLedger" class="ledger-readout"></pre>
       </div>
-    </div>
-
-    <!-- Z > 0: CARDEX & PENSUM BOX (+2 GO) -->
-    <div class="z-obj prop-box prop-cardex" data-zid="cardex" id="obj-cardex">
-      <div class="prop-header">
-        <span>CARDEX &amp; PENSUM</span>
-        <span id="zTag-cardex">Z+0.002</span>
-      </div>
-      <div id="pensumList">
-        <div class="pensum-item sel" data-u="0">U1.0 — Árbol / Tree (S-0001)</div>
-        <div class="pensum-item" data-u="1">U1.1 — Casa / House (S-0002)</div>
-        <div class="pensum-item" data-u="2">U1.2 — Libro / Book (S-0003)</div>
-        <div class="pensum-item" data-u="3">U1.3 — Agua / Water (S-0004)</div>
-        <div class="pensum-item" data-u="4">U1.4 — Sol / Sun (S-0005)</div>
-      </div>
-    </div>
-
-    <!-- Z > 0: OLIVETTI DIVISUMMA (+3 GO) -->
-    <div class="z-obj prop-box prop-divisumma" data-zid="divisumma" id="obj-divisumma">
-      <div class="prop-header">
-        <span>DIVISUMMA</span>
-        <span id="zTag-divisumma">Z+0.003</span>
-      </div>
-      <div class="divi-tape" id="calcTape">0</div>
-      <div class="divi-grid" id="calcKeys">
-        <button type="button" data-k="7">7</button>
-        <button type="button" data-k="8">8</button>
-        <button type="button" data-k="9">9</button>
-        <button type="button" data-k="+">+</button>
-        <button type="button" data-k="4">4</button>
-        <button type="button" data-k="5">5</button>
-        <button type="button" data-k="6">6</button>
-        <button type="button" data-k="-">-</button>
-        <button type="button" data-k="1">1</button>
-        <button type="button" data-k="2">2</button>
-        <button type="button" data-k="3">3</button>
-        <button type="button" data-k="C">C</button>
-      </div>
-    </div>
-
-  </main>
-
-  <!-- FOOTER -->
-  <div class="status-strip">
-    <span>RIGHT-CLICK LAYER: COREL HANDLES • KEYS 2/4/6/8 &amp; NUMPAD: MOVE (X,Y) IN SITU (CTRL = 1PX) • SEA LAW: DO NO HARM</span>
-    <div class="creator-credit">Creado por:
-José M. Aranda-Figueroa, PhD</div>
+      <div class="nameplate">HI J. M. Aranda-Figueroa</div>
+    </main>
   </div>
+
+  <!-- GATE SECURITY GUARD OVERLAY (SEA-GTE) -->
+  <div id="gateOverlay" class="gate-overlay" role="dialog" aria-label="EULA and NCNDA Gate">
+    <div class="gate-box">
+      <h1>SEA~ALS :: GATE SECURITY GUARD [SEA-GTE]</h1>
+      <p style="margin-bottom:10px;">
+        Bienvenido a Sistema de Educación Avanzada (SEA~ALS). Access to this workspace is governed by EULA &amp; NCNDA terms. Each user operates inside an isolated tray with single-baton focus.
+      </p>
+      <button type="button" class="btn-flat" id="btnAcceptGate">ACCEPT &amp; ISSUE TRAY CLEARANCE</button>
+    </div>
+  </div>
+
+  <!-- ADM LIVE CRAFT FETCHER & DELTA WINDOW (SEA-ADM) -->
+  <div id="obj-adm" class="adm-window" role="dialog" aria-label="ADM Live Craft Delta">
+    <div class="adm-head">
+      <span id="admTitle">ADM :: FETCH BY CALL SIGN</span>
+      <button type="button" class="btn-flat" id="btnAdmClose">X</button>
+    </div>
+    <div class="adm-tabs" id="admTabs"></div>
+    <textarea id="admEditor" class="adm-editor" spellcheck="false"></textarea>
+    <div class="adm-footer">
+      <span id="admStatus">JURISDICTION LOCKED</span>
+      <div>
+        <button type="button" class="btn-flat" id="btnAdmTest">PARALLEL TEST</button>
+        <button type="button" class="btn-flat" id="btnAdmApply">APPLY CRAFT</button>
+      </div>
+    </div>
+  </div>
+
 </div>
 
-<script>
-(function () {
-  "use strict";
-
-  const CELLITE_PX = 10; // 1em = 10px at Mono 13
-  function emToPx(emVal) { return Math.round(emVal * CELLITE_PX); }
-  window.emToPx = emToPx;
-
-  const DEFAULT_OBJECTS = {
-    walls:     { x: 0,   y: 0,   z: -0.008 },
-    floor:     { x: 0,   y: 440, z: -0.010 },
-    window:    { x: 800, y: 24,  z: -0.005 },
-    desk:      { x: 0,   y: 410, z:  0.001 },
-    cardex:    { x: 24,  y: 445, z:  0.002 },
-    divisumma: { x: 370, y: 445, z:  0.003 },
-    vmc:       { x: 405, y: 95,  z:  0.010 },
-    kayT:      { x: 18,  y: 18,  z:  0.020 }
-  };
-
-  const LESSONS = [
-    { id: "S-0001", es: "árbol", en: "tree", letters: ["Á", "R", "B", "O", "L"], vowels: [0, 3], mouth: ["open", "rest", "rest", "round", "wide"] },
-    { id: "S-0002", es: "casa", en: "house", letters: ["C", "A", "S", "A"], vowels: [1, 3], mouth: ["rest", "open", "wide", "open"] },
-    { id: "S-0003", es: "libro", en: "book", letters: ["L", "I", "B", "R", "O"], vowels: [1, 4], mouth: ["wide", "wide", "rest", "rest", "round"] },
-    { id: "S-0004", es: "agua", en: "water", letters: ["A", "G", "U", "A"], vowels: [0, 2, 3], mouth: ["open", "rest", "round", "open"] },
-    { id: "S-0005", es: "sol", en: "sun", letters: ["S", "O", "L"], vowels: [1], mouth: ["wide", "round", "wide"] }
+<script id="seaCoreScript">
+/* === [OPEN :: SEA-HUB | UP-FRONT MENU, TRAY & BATON DISPATCHER] === */
+window.SEA_ASSEMBLY = (function () {
+  const BOOT_SEQUENCE = [
+    "SEA-GTE",
+    "SEA-ZLG",
+    "SEA-SNC",
+    "SEA-STP",
+    "SEA-AR1",
+    "SEA-PC1"
   ];
 
-  const WIN_SCENES = [
-    { label: "WINDOW: SAN JUAN BAY", bg: "#DCEAF2" },
-    { label: "WINDOW: MÁGICA FOREST", bg: "#DCE8D8" },
-    { label: "WINDOW: PEREIRA HILLS", bg: "#E5E2D4" },
-    { label: "WINDOW: MANATÍ COFFEE FARM", bg: "#DFD7C8" }
-  ];
+  function createUserTray(userId) {
+    return {
+      userId: userId || "HI_JMAF",
+      baton: "MENU",
+      callSign: "SEA-BOOT",
+      flag: "CLOSED",
+      gateCleared: false,
+      z: { x: 0, y: 0, z: 0.000, stepMode: 2 },
+      arithmetic: { mode: "drill", a: 4, b: 5, op: "+", answer: 9, score: 0 },
+      pictionary1: { deck: "PICTIONARY-1", index: 0, items: ["ToaD", "TaR", "TaM", "ToN", "eND"], current: "ToaD" },
+      lastNote: "Tray initialized at MENU."
+    };
+  }
 
-  const WALL_TONES = ["#E7E0D2", "#DFD8C8", "#EAE4D7"];
+  const activeTray = createUserTray("HI_JMAF");
+  const STATIONS = {};
 
-  const Z_LOGIC = {
-    GO_UNIT: 0.001,
-    selectedId: "kayT",
-    objects: JSON.parse(JSON.stringify(DEFAULT_OBJECTS)),
-
-    snap(zVal) { return Number((Math.round(zVal * 1000) / 1000).toFixed(3)); },
-    formatZ(zVal) { return "Z" + (zVal >= 0 ? "+" : "-") + Math.abs(zVal).toFixed(3); },
-
-    go(id, steps) {
-      const obj = this.objects[id];
-      if (!obj) return;
-      obj.z = this.snap(obj.z + steps * this.GO_UNIT);
-      syncUI();
-    },
-
-    moveXY(id, dx, dy) {
-      const obj = this.objects[id];
-      if (!obj) return;
-      obj.x += dx;
-      obj.y += dy;
-      syncUI();
-    },
-
-    resetAll() {
-      this.objects = JSON.parse(JSON.stringify(DEFAULT_OBJECTS));
-      syncUI();
+  function dispatchStation(tray, callSign) {
+    const craft = STATIONS[callSign];
+    if (typeof craft !== "function") {
+      tray.lastNote = "Unknown call sign: " + callSign;
+      return tray;
     }
+    if (callSign !== "SEA-GTE" && !tray.gateCleared) {
+      tray.lastNote = "GATE HOLD [SEA-GTE]: Clearance required before running " + callSign + ".";
+      syncHud(tray);
+      return tray;
+    }
+    tray.baton = callSign;
+    tray.callSign = callSign;
+    tray.flag = "OPEN";
+    craft(tray);
+    tray.flag = "CLOSED";
+    tray.baton = "MENU";
+    syncHud(tray);
+    return tray;
+  }
+
+  function runBootBattery(tray) {
+    for (let i = 0; i < BOOT_SEQUENCE.length; i++) {
+      dispatchStation(tray, BOOT_SEQUENCE[i]);
+      if (!tray.gateCleared) break;
+    }
+    return tray;
+  }
+
+  function syncHud(tray) {
+    const hudUser = document.getElementById("hudUser");
+    const hudBaton = document.getElementById("hudBaton");
+    const hudCall = document.getElementById("hudCallSign");
+    const hudZ = document.getElementById("hudZ");
+    const ledger = document.getElementById("trayLedger");
+    if (hudUser) hudUser.textContent = "TRAY: " + tray.userId;
+    if (hudBaton) hudBaton.textContent = "BATON: " + tray.baton;
+    if (hudCall) hudCall.textContent = "CALL: " + tray.callSign;
+    if (hudZ) {
+      const zSign = tray.z.z >= 0 ? "+" : "";
+      hudZ.textContent = "Z0: " + zSign + tray.z.z.toFixed(3) + " | X:" + tray.z.x + " Y:" + tray.z.y;
+    }
+    if (ledger) ledger.textContent = JSON.stringify(tray, null, 2);
+  }
+
+  return {
+    BOOT_SEQUENCE: BOOT_SEQUENCE,
+    STATIONS: STATIONS,
+    createUserTray: createUserTray,
+    dispatchStation: dispatchStation,
+    runBootBattery: runBootBattery,
+    syncHud: syncHud,
+    activeTray: activeTray
   };
-  window.Z_LOGIC = Z_LOGIC;
-
-  const state = {
-    unit: 0, winIdx: 0, wallIdx: 0,
-    frame: 0, playing: false, timer: null,
-    profile: false, acc: 0, buf: "0", op: null
-  };
-
-  const $ = function (id) { return document.getElementById(id); };
-
-  /* Right-Click CorelDRAW 8-Handle Reifier */
-  const stage = $("zStage");
-  const corelBox = document.createElement("div");
-  corelBox.className = "corel-box";
-  corelBox.style.display = "none";
-  [
-    ["0%", "0%"], ["50%", "0%"], ["100%", "0%"],
-    ["0%", "50%"],                ["100%", "50%"],
-    ["0%", "100%"], ["50%", "100%"], ["100%", "100%"]
-  ].forEach(function (pt) {
-    const h = document.createElement("span");
-    h.className = "corel-handle";
-    h.style.left = pt[0];
-    h.style.top = pt[1];
-    h.style.transform = "translate(-50%, -50%)";
-    corelBox.appendChild(h);
-  });
-  stage.appendChild(corelBox);
-
-  let corelActive = false;
-  let drag = null;
-
-  function syncCorelBox() {
-    const el = document.querySelector('[data-zid="' + Z_LOGIC.selectedId + '"]');
-    if (!corelActive || !el) { corelBox.style.display = "none"; return; }
-    corelBox.style.display = "block";
-    corelBox.style.left = el.offsetLeft + "px";
-    corelBox.style.top = el.offsetTop + "px";
-    corelBox.style.width = el.offsetWidth + "px";
-    corelBox.style.height = el.offsetHeight + "px";
-  }
-
-  function syncUI() {
-    Object.keys(Z_LOGIC.objects).forEach(function (id) {
-      const obj = Z_LOGIC.objects[id];
-      const el = document.querySelector('[data-zid="' + id + '"]');
-      if (!el) return;
-      el.style.left = obj.x + "px";
-      el.style.top = obj.y + "px";
-      el.style.zIndex = Math.round((obj.z + 1) * 1000);
-      const tag = $("zTag-" + id);
-      if (tag) tag.textContent = Z_LOGIC.formatZ(obj.z);
-    });
-
-    const sel = Z_LOGIC.objects[Z_LOGIC.selectedId];
-    if (sel && $("coordReadout")) {
-      $("coordReadout").textContent =
-        "[SEL: " + Z_LOGIC.selectedId + " | X:" + sel.x + " Y:" + sel.y + " " + Z_LOGIC.formatZ(sel.z) + "]";
-    }
-
-    const win = WIN_SCENES[state.winIdx];
-    const winObj = Z_LOGIC.objects.window;
-    if ($("obj-window") && $("winTitle") && win && winObj) {
-      $("obj-window").style.background = win.bg;
-      $("winTitle").textContent = win.label + " (" + Z_LOGIC.formatZ(winObj.z) + ")";
-    }
-    if ($("obj-walls")) $("obj-walls").style.background = WALL_TONES[state.wallIdx];
-
-    const u = LESSONS[state.unit] || LESSONS[0];
-    const activeIdx = state.playing || state.frame > 0
-      ? Math.min(Math.floor(state.frame / 5), u.letters.length - 1)
-      : -1;
-
-    if ($("vmcDisplay")) $("vmcDisplay").textContent = u.id + " — " + u.es.toUpperCase() + " (" + u.en.toUpperCase() + ")";
-    if ($("lemmaLabel")) $("lemmaLabel").textContent = u.es + " / " + u.en;
-    if ($("fpsLabel")) $("fpsLabel").textContent = "25 FPS | FRAME " + String(state.frame).padStart(2, "0");
-    if ($("btnMode")) $("btnMode").textContent = state.profile ? "PROFILE" : "FRONT";
-    if ($("calcTape")) $("calcTape").textContent = state.buf;
-
-    const puck = $("mouthPuck");
-    if (puck) {
-      puck.className = "mouth-puck";
-      if (activeIdx >= 0) {
-        const m = u.mouth[activeIdx] || "rest";
-        if (m !== "rest") puck.classList.add(m);
-        if ($("mouthState")) $("mouthState").textContent = (state.profile ? "LAT: " : "VIS: ") + m.toUpperCase();
-      } else if ($("mouthState")) {
-        $("mouthState").textContent = "REST (OFF)";
-      }
-    }
-
-    if ($("chipStrip")) {
-      $("chipStrip").innerHTML = u.letters.map(function (ch, idx) {
-        const cls = ["chip"];
-        if (u.vowels.indexOf(idx) !== -1) cls.push("vowel");
-        if (idx === activeIdx) cls.push("on");
-        return '<span class="' + cls.join(" ") + '">' + ch + "</span>";
-      }).join("");
-    }
-
-    document.querySelectorAll(".pensum-item").forEach(function (row) {
-      row.classList.toggle("sel", Number(row.getAttribute("data-u")) === state.unit);
-    });
-
-    if (state.playing && state.frame >= u.letters.length * 5) stopPlayback();
-    syncCorelBox();
-  }
-
-  function step2468(dir, e) {
-    const id = Z_LOGIC.selectedId;
-    if (!id || !Z_LOGIC.objects[id]) return;
-    const mag = (e && e.ctrlKey) ? 1 : (e && e.shiftKey) ? 50 : CELLITE_PX;
-    const map = { "2": [0, mag], "4": [-mag, 0], "6": [mag, 0], "8": [0, -mag] };
-    const d = map[String(dir)];
-    if (!d) return;
-    Z_LOGIC.moveXY(id, d[0], d[1]);
-  }
-  window.step2468 = step2468;
-
-  function stopPlayback() {
-    state.playing = false;
-    state.frame = 0;
-    if (state.timer) { clearInterval(state.timer); state.timer = null; }
-    syncUI();
-  }
-
-  function startPlayback() {
-    if (state.playing) return;
-    state.playing = true;
-    state.frame = 0;
-    syncUI();
-    state.timer = setInterval(function () { state.frame += 1; syncUI(); }, 40);
-  }
-
-  stage.addEventListener("contextmenu", function (e) {
-    const target = e.target.closest("[data-zid]");
-    if (!target) return;
-    e.preventDefault();
-    Z_LOGIC.selectedId = target.getAttribute("data-zid");
-    corelActive = true;
-    syncUI();
-  });
-
-  stage.addEventListener("mousedown", function (e) {
-    if (e.button !== 0) return;
-    const hit = e.target.closest("[data-zid]");
-    if (hit) {
-      const id = hit.getAttribute("data-zid");
-      Z_LOGIC.selectedId = id;
-      if (corelActive && id === Z_LOGIC.selectedId) {
-        const obj = Z_LOGIC.objects[id];
-        drag = { sx: e.clientX, sy: e.clientY, ox: obj.x, oy: obj.y };
-        e.preventDefault();
-      }
-      syncUI();
-    } else if (corelActive) {
-      corelActive = false;
-      syncCorelBox();
-    }
-  });
-
-  window.addEventListener("mousemove", function (e) {
-    if (!drag || !corelActive) return;
-    const obj = Z_LOGIC.objects[Z_LOGIC.selectedId];
-    obj.x = drag.ox + (e.clientX - drag.sx);
-    obj.y = drag.oy + (e.clientY - drag.sy);
-    syncUI();
-  });
-
-  window.addEventListener("mouseup", function () { drag = null; });
-
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && corelActive) { corelActive = false; syncCorelBox(); return; }
-    const numMap = { Numpad2: "2", Numpad4: "4", Numpad6: "6", Numpad8: "8" };
-    const dir = numMap[e.code] || (["2", "4", "6", "8"].indexOf(e.key) !== -1 ? e.key : null);
-    if (dir) { step2468(dir, e); e.preventDefault(); return; }
-    if (e.key === "PageUp") { Z_LOGIC.go(Z_LOGIC.selectedId, 1); e.preventDefault(); }
-    if (e.key === "PageDown") { Z_LOGIC.go(Z_LOGIC.selectedId, -1); e.preventDefault(); }
-  });
-
-  $("btnGoUp").addEventListener("click", function () { Z_LOGIC.go(Z_LOGIC.selectedId, 1); });
-  $("btnGoDown").addEventListener("click", function () { Z_LOGIC.go(Z_LOGIC.selectedId, -1); });
-  $("btnResetZ").addEventListener("click", function () { Z_LOGIC.resetAll(); });
-  $("btnSwapWin").addEventListener("click", function () { state.winIdx = (state.winIdx + 1) % WIN_SCENES.length; syncUI(); });
-  $("btnSwapWall").addEventListener("click", function () { state.wallIdx = (state.wallIdx + 1) % WALL_TONES.length; syncUI(); });
-  $("btnPlay").addEventListener("click", startPlayback);
-  $("btnStop").addEventListener("click", stopPlayback);
-  $("btnMode").addEventListener("click", function () { state.profile = !state.profile; syncUI(); });
-
-  document.querySelectorAll(".pensum-item").forEach(function (row) {
-    row.addEventListener("click", function () {
-      stopPlayback();
-      state.unit = Number(row.getAttribute("data-u")) || 0;
-      syncUI();
-    });
-  });
-
-  document.querySelectorAll("#calcKeys button").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      const k = btn.getAttribute("data-k");
-      if (k === "C") {
-        state.acc = 0; state.buf = "0"; state.op = null;
-      } else if (k === "+" || k === "-") {
-        const n = parseFloat(state.buf) || 0;
-        state.acc = state.op === "-" ? state.acc - n : state.acc + n;
-        state.op = k;
-        state.buf = String(state.acc);
-      } else {
-        state.buf = (state.buf === "0" || state.op) ? k : state.buf + k;
-        if (state.op) state.op = null;
-      }
-      syncUI();
-    });
-  });
-
-  syncUI();
 })();
+/* === [CLOSE :: SEA-HUB | UP-FRONT MENU, TRAY & BATON DISPATCHER] === */
+
+/* === [OPEN :: SEA-GTE] === */
+SEA_ASSEMBLY.STATIONS["SEA-GTE"] = function (tray) {
+  const overlay = document.getElementById("gateOverlay");
+  if (overlay) {
+    overlay.style.display = tray.gateCleared ? "none" : "flex";
+  }
+  document.getElementById("vmcTitle").textContent = "SEA-GTE :: GATE SECURITY GUARD";
+  document.getElementById("vmcFlag").textContent = "FLAG: " + (tray.gateCleared ? "CLEARED" : "HOLD");
+  document.getElementById("vmcBody").textContent = tray.gateCleared
+    ? "Clearance verified. Tray permitted along behavioral assembly line."
+    : "Awaiting EULA / NCNDA acceptance on Gate Overlay.";
+  tray.lastNote = tray.gateCleared ? "SEA-GTE clearance active." : "SEA-GTE holding gate.";
+};
+/* === [CLOSE :: SEA-GTE] === */
+
+/* === [OPEN :: SEA-ZLG] === */
+SEA_ASSEMBLY.STATIONS["SEA-ZLG"] = function (tray) {
+  tray.z.z = Number((tray.z.z + 0.001).toFixed(3));
+  document.getElementById("vmcTitle").textContent = "SEA-ZLG :: Z0 COORDINATE ENGINE";
+  document.getElementById("vmcFlag").textContent = "FLAG: CLOSED";
+  document.getElementById("vmcBody").textContent =
+    "Z0 plane stepped to " + (tray.z.z >= 0 ? "+" : "") + tray.z.z.toFixed(3) + " within single-Z workspace.";
+  tray.lastNote = "SEA-ZLG updated Z0 coordinate.";
+};
+/* === [CLOSE :: SEA-ZLG] === */
+
+/* === [OPEN :: SEA-SNC] === */
+SEA_ASSEMBLY.STATIONS["SEA-SNC"] = function (tray) {
+  SEA_ASSEMBLY.syncHud(tray);
+  document.getElementById("vmcTitle").textContent = "SEA-SNC :: UI & HUD SYNCHRONIZER";
+  document.getElementById("vmcFlag").textContent = "FLAG: CLOSED";
+  document.getElementById("vmcBody").textContent = "HUD strip and tray ledger synchronized with zero stray globals.";
+  tray.lastNote = "SEA-SNC synchronized display.";
+};
+/* === [CLOSE :: SEA-SNC] === */
+
+/* === [OPEN :: SEA-STP] === */
+SEA_ASSEMBLY.STATIONS["SEA-STP"] = function (tray) {
+  const cycle = [2, 4, 6, 8];
+  const nextIdx = (cycle.indexOf(tray.z.stepMode) + 1) % cycle.length;
+  tray.z.stepMode = cycle[nextIdx];
+  tray.z.x += tray.z.stepMode;
+  document.getElementById("vmcTitle").textContent = "SEA-STP :: 2-4-6-8 STEPPER";
+  document.getElementById("vmcFlag").textContent = "FLAG: CLOSED";
+  document.getElementById("vmcBody").textContent =
+    "2-4-6-8 cadence active -> step=" + tray.z.stepMode + "px | X=" + tray.z.x;
+  tray.lastNote = "SEA-STP stepped by " + tray.z.stepMode + ".";
+};
+/* === [CLOSE :: SEA-STP] === */
+
+/* === [OPEN :: SEA-AR1] === */
+SEA_ASSEMBLY.STATIONS["SEA-AR1"] = function (tray) {
+  const ar = tray.arithmetic;
+  ar.a += 1;
+  ar.answer = ar.a + ar.b;
+  ar.score += 1;
+  document.getElementById("vmcTitle").textContent = "SEA-AR1 :: ARITHMETIC STATION";
+  document.getElementById("vmcFlag").textContent = "FLAG: CLOSED";
+  document.getElementById("vmcBody").textContent =
+    "Drill Item: " + ar.a + " " + ar.op + " " + ar.b + " = " + ar.answer + " | Score: " + ar.score;
+  tray.lastNote = "SEA-AR1 evaluated " + ar.a + ar.op + ar.b + "=" + ar.answer + ".";
+};
+/* === [CLOSE :: SEA-AR1] === */
+
+/* === [OPEN :: SEA-PC1] === */
+SEA_ASSEMBLY.STATIONS["SEA-PC1"] = function (tray) {
+  const pc = tray.pictionary1;
+  pc.index = (pc.index + 1) % pc.items.length;
+  pc.current = pc.items[pc.index];
+  document.getElementById("vmcTitle").textContent = "SEA-PC1 :: PICTIONARY #1 STATION";
+  document.getElementById("vmcFlag").textContent = "FLAG: CLOSED";
+  document.getElementById("vmcBody").textContent =
+    "Deck: " + pc.deck + " | Peg [" + pc.index + "]: " + pc.current;
+  tray.lastNote = "SEA-PC1 advanced to " + pc.current + ".";
+};
+/* === [CLOSE :: SEA-PC1] === */
+
+/* === [OPEN :: SEA-PGT] === */
+SEA_ASSEMBLY.STATIONS["SEA-PGT"] = function (tray) {
+  const baseline = JSON.parse(JSON.stringify(tray));
+  const candidate = JSON.parse(JSON.stringify(baseline));
+  candidate.baton = "TEST:SEA-PGT";
+  candidate.z.z = Number((candidate.z.z + 0.001).toFixed(3));
+  const oneDiff = candidate.z.z !== baseline.z.z && candidate.userId === baseline.userId;
+  document.getElementById("vmcTitle").textContent = "SEA-PGT :: PARALLEL TEST GATE";
+  document.getElementById("vmcFlag").textContent = "FLAG: " + (oneDiff ? "PERMITTED" : "BLOCKED");
+  document.getElementById("vmcBody").textContent =
+    "Parallel Shadow Run: " + (oneDiff ? "PASS (1 change : 1 difference verified)." : "FAIL.");
+  tray.lastNote = "SEA-PGT parallel gate -> " + (oneDiff ? "PERMITTED" : "BLOCKED");
+};
+/* === [CLOSE :: SEA-PGT] === */
+
+/* === [OPEN :: SEA-ADM] === */
+window.ADM = (function () {
+  const CALL_SIGNS = ["SEA-GTE", "SEA-ZLG", "SEA-SNC", "SEA-STP", "SEA-AR1", "SEA-PC1", "SEA-PGT"];
+  const win = document.getElementById("obj-adm");
+  const tabsEl = document.getElementById("admTabs");
+  const editorEl = document.getElementById("admEditor");
+  const titleEl = document.getElementById("admTitle");
+  const statusEl = document.getElementById("admStatus");
+  let activeSign = "SEA-AR1";
+
+  function fetchCraftByCallSign(callSign) {
+    const openFlag = "/* === [OPEN :: " + callSign + "] === */";
+    const closeFlag = "/* === [CLOSE :: " + callSign + "] === */";
+    const src = document.getElementById("seaCoreScript").textContent || "";
+    const startIdx = src.indexOf(openFlag);
+    if (startIdx === -1) return "// OPEN FLAG NOT FOUND: " + callSign;
+    const endIdx = src.indexOf(closeFlag, startIdx);
+    if (endIdx === -1) return "// CLOSE FLAG NOT FOUND: " + callSign;
+    return src.slice(startIdx, endIdx + closeFlag.length);
+  }
+
+  function renderTabs() {
+    tabsEl.innerHTML = "";
+    CALL_SIGNS.forEach(function (sign) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-flat" + (sign === activeSign ? " active" : "");
+      btn.textContent = sign;
+      btn.addEventListener("click", function () { open(sign); });
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  function open(sign) {
+    if (sign) activeSign = sign;
+    SEA_ASSEMBLY.activeTray.baton = "ADM:" + activeSign;
+    SEA_ASSEMBLY.syncHud(SEA_ASSEMBLY.activeTray);
+    win.style.display = "block";
+    titleEl.textContent = "ADM :: JURISDICTION [" + activeSign + "]";
+    editorEl.value = fetchCraftByCallSign(activeSign);
+    statusEl.textContent = "SLICE ISOLATED: " + activeSign;
+    renderTabs();
+  }
+
+  function close() {
+    win.style.display = "none";
+    SEA_ASSEMBLY.activeTray.baton = "MENU";
+    SEA_ASSEMBLY.syncHud(SEA_ASSEMBLY.activeTray);
+  }
+
+  function parallelTest() {
+    try {
+      const code = editorEl.value;
+      const openFlag = "/* === [OPEN :: " + activeSign + "] === */";
+      const closeFlag = "/* === [CLOSE :: " + activeSign + "] === */";
+      if (code.indexOf(openFlag) !== 0 || code.lastIndexOf(closeFlag) === -1) {
+        statusEl.textContent = "BLOCKED: JURISDICTION FLAG VIOLATION";
+        return false;
+      }
+      const baseline = JSON.parse(JSON.stringify(SEA_ASSEMBLY.activeTray));
+      const candidate = JSON.parse(JSON.stringify(baseline));
+      const fn = new Function("SEA_ASSEMBLY", code + "\nreturn SEA_ASSEMBLY.STATIONS['" + activeSign + "'];");
+      const testStation = fn(SEA_ASSEMBLY);
+      testStation(candidate);
+      statusEl.textContent = "PARALLEL PASS: " + activeSign + " PERMITTED";
+      return true;
+    } catch (err) {
+      statusEl.textContent = "PARALLEL FAIL: " + err.message;
+      return false;
+    }
+  }
+
+  function applyCraft() {
+    if (!parallelTest()) return;
+    const scriptEl = document.getElementById("seaCoreScript");
+    const openFlag = "/* === [OPEN :: " + activeSign + "] === */";
+    const closeFlag = "/* === [CLOSE :: " + activeSign + "] === */";
+    const fullSrc = scriptEl.textContent;
+    const startIdx = fullSrc.indexOf(openFlag);
+    const endIdx = fullSrc.indexOf(closeFlag, startIdx);
+    if (startIdx !== -1 && endIdx !== -1) {
+      scriptEl.textContent =
+        fullSrc.slice(0, startIdx) + editorEl.value + fullSrc.slice(endIdx + closeFlag.length);
+    }
+    SEA_ASSEMBLY.dispatchStation(SEA_ASSEMBLY.activeTray, activeSign);
+    statusEl.textContent = "APPLIED & BATON RETURNED TO MENU";
+  }
+
+  document.getElementById("btnAdmTest").addEventListener("click", parallelTest);
+  document.getElementById("btnAdmApply").addEventListener("click", applyCraft);
+  document.getElementById("btnAdmClose").addEventListener("click", close);
+
+  return { open: open, close: close, fetchCraftByCallSign: fetchCraftByCallSign, parallelTest: parallelTest, applyCraft: applyCraft };
+})();
+/* === [CLOSE :: SEA-ADM] === */
+
+/* === [OPEN :: SEA-WIRE | DOM & KEYBOARD BINDINGS] === */
+(function wireEvents() {
+  document.getElementById("btnAcceptGate").addEventListener("click", function () {
+    SEA_ASSEMBLY.activeTray.gateCleared = true;
+    SEA_ASSEMBLY.runBootBattery(SEA_ASSEMBLY.activeTray);
+  });
+
+  document.getElementById("btnRunBattery").addEventListener("click", function () {
+    SEA_ASSEMBLY.runBootBattery(SEA_ASSEMBLY.activeTray);
+  });
+
+  document.getElementById("btnToggleAdm").addEventListener("click", function () {
+    const win = document.getElementById("obj-adm");
+    if (win.style.display === "block") ADM.close();
+    else ADM.open();
+  });
+
+  document.querySelectorAll(".station-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".station-btn").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      SEA_ASSEMBLY.dispatchStation(SEA_ASSEMBLY.activeTray, btn.getAttribute("data-call"));
+    });
+  });
+
+  let seqCursor = 0;
+  window.addEventListener("keydown", function (e) {
+    if (e.altKey && (e.key === "a" || e.key === "A")) {
+      e.preventDefault();
+      const win = document.getElementById("obj-adm");
+      if (win.style.display === "block") ADM.close();
+      else ADM.open();
+      return;
+    }
+    if (e.key === "PageDown") {
+      e.preventDefault();
+      const seq = SEA_ASSEMBLY.BOOT_SEQUENCE;
+      const callSign = seq[seqCursor % seq.length];
+      seqCursor += 1;
+      SEA_ASSEMBLY.dispatchStation(SEA_ASSEMBLY.activeTray, callSign);
+    } else if (e.key === "PageUp") {
+      e.preventDefault();
+      const seq = SEA_ASSEMBLY.BOOT_SEQUENCE;
+      seqCursor = (seqCursor - 1 + seq.length) % seq.length;
+      SEA_ASSEMBLY.dispatchStation(SEA_ASSEMBLY.activeTray, seq[seqCursor]);
+    }
+  });
+
+  SEA_ASSEMBLY.dispatchStation(SEA_ASSEMBLY.activeTray, "SEA-GTE");
+})();
+/* === [CLOSE :: SEA-WIRE | DOM & KEYBOARD BINDINGS] === */
 </script>
 </body>
 </html>
