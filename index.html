@@ -246,6 +246,29 @@ function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveF
   }
 </script>
 <!-- -------------------- close MODU_CALL_ORDER ----------------- -->  
+
+<!-- -->
+<!-- ==================== SIGNAGE: 0551-0600 ==================== -->
+<!-- -------------------- open module MODU_SWEEP_MINES ------------------ -->
+<script>
+  (function() {
+    var f = document.getElementById("DESK_FILE"); if (f) f.remove();
+    showDeskBox = function(e) {
+      if (e) e.preventDefault();
+      var d = document.getElementById("MODU_DESK"), b = document.getElementById("DESK_POS_BOX");
+      b.style.left = d.offsetLeft + "px"; b.style.top = Math.max(28, d.offsetTop - 56) + "px";
+      b.innerHTML = "MODU_DESK [X:" + d.offsetLeft + " Y:" + d.offsetTop + " | DST:" + (window.DST_IMG ? DST_IMG.length : 0) + "]<br>" +
+        "<button class='pos-btn' onclick='nudgeDesk(-10,0)'>&lt;</button><button class='pos-btn' onclick='nudgeDesk(10,0)'>&gt;</button>" +
+        "<button class='pos-btn' onclick='nudgeDesk(0,-10)'>^</button><button class='pos-btn' onclick='nudgeDesk(0,10)'>v</button>" +
+        "<button class='pos-btn' onclick='moveFloorZ1(document.getElementById(\"MODU_DESK\"),190,380);showDeskBox()'>CENTER</button>" +
+        "<button class='pos-btn' onclick='if(window.callNextPeck)callNextPeck();showDeskBox()'>PECK</button>" +
+        "<button class='pos-btn' onclick='if(window.loadAlles)loadAlles();showDeskBox()'>ALLES</button>" +
+        "<button class='pos-btn' onclick='document.getElementById(\"DESK_POS_BOX\").style.display=\"none\"'>X</button>";
+      b.style.display = "block"; return false;
+    };
+  })();
+</script>
+<!-- -------------------- close MODU_SWEEP_MINES ----------------- -->  
 <!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
   
 <!-- ==================== INSERT NEXT MODULE ABOVE THIS LINE ==================== -->
