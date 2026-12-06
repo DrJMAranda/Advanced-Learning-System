@@ -216,6 +216,36 @@ function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveF
   };
 </script>
 <!-- -------------------- close MODU_HOROPTER_LOCK ----------------- -->  
+
+<!-- -->
+<!-- ==================== SIGNAGE: 0501-0550 ==================== -->
+<!-- -------------------- open module MODU_CALL_ORDER ------------------ -->
+<script>
+  // Main menu pecking order: caller resolves name only; DST_IMG resolves storage location
+  var PECK_ORDER = ["DESK", "KAYT", "TABLE", "NAMEPLATE", "CARDEX", "OLIVETTI", "PENSUM", "IDLE"];
+  var CALL_MAP = {
+    DESK:      function() { var i = document.getElementById("DESK_IMG"); if (i) i.style.display = "block"; },
+    KAYT:      function() { document.getElementById("KAYT_SCREEN").textContent = "[KAY-T: ACTIVE | 25 FPS]"; },
+    TABLE:     function() { return typeof openTable === "function" ? openTable() : null; },
+    NAMEPLATE: function() { return typeof openNameplate === "function" ? openNameplate() : null; },
+    CARDEX:    function() { return typeof openCardex === "function" ? openCardex() : null; },
+    OLIVETTI:  function() { return typeof openOlivetti === "function" ? openOlivetti() : null; },
+    PENSUM:    function() { return typeof openPensum === "function" ? openPensum() : null; },
+    IDLE:      function() { document.getElementById("MODU_CONTROL").textContent = "[MODU_CONTROL: IDLE]"; }
+  };
+  var baseGoto = gotobyname;
+  gotobyname = function() {
+    var key = (target || "IDLE").toUpperCase();
+    document.getElementById("MODU_CONTROL").textContent = "[MODU_CONTROL: " + key + "]";
+    if (CALL_MAP[key]) { CALL_MAP[key](); } else { target = "IDLE"; baseGoto(); }
+  };
+  function callNextPeck() {
+    var idx = PECK_ORDER.indexOf((target || "IDLE").toUpperCase());
+    target = PECK_ORDER[(idx + 1) % PECK_ORDER.length];
+    gotobyname();
+  }
+</script>
+<!-- -------------------- close MODU_CALL_ORDER ----------------- -->  
 <!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
   
 <!-- ==================== INSERT NEXT MODULE ABOVE THIS LINE ==================== -->
