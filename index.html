@@ -68,6 +68,43 @@ function showDeskBox(e) {
 }
 </script>
 <!-- -------------------- close MODU_DESK -------------------- -->
+
+ <!-- -->
+<!-- ==================== SIGNAGE: 0101-0150 ==================== -->
+<!-- -------------------- open module MODU_KAYT -------------------- -->
+<style>
+  #MODU_KAYT { position:absolute; left:245px; top:110px; width:230px; height:140px; z-index:2; background:#FAF6EE; color:#000000; border:1px solid #000000; box-sizing:border-box; font:12px "IBM Plex Mono","Courier New",monospace; }
+  #KAYT_GRAB { width:100%; height:16px; background:#000000; color:#FAF6EE; cursor:move; text-align:center; line-height:16px; user-select:none; }
+  #KAYT_SCREEN { padding:6px; text-align:center; }
+  #KAYT_POS_BOX { display:none; position:absolute; z-index:99; background:#FAF6EE; color:#000000; border:1px solid #000000; padding:6px; font:13px "IBM Plex Mono","Courier New",monospace; }
+</style>
+<div id="MODU_KAYT" oncontextmenu="return showKaytBox(event);">
+  <div id="KAYT_GRAB" onmousedown="dragKayt(event);">=== KAY-T 23&quot; (Z2) ===</div>
+  <div id="KAYT_SCREEN">[KAY-T: STANDBY | 25 FPS]</div>
+</div>
+<div id="KAYT_POS_BOX"></div>
+<script>
+document.getElementById("MODU_DESK").appendChild(document.getElementById("MODU_KAYT"));
+document.getElementById("MODU_OFFICE").appendChild(document.getElementById("KAYT_POS_BOX"));
+function dragKayt(e) {
+  if (e.button !== 0) return;
+  var k = document.getElementById("MODU_KAYT"), ox = e.clientX - k.offsetLeft, oy = e.clientY - k.offsetTop;
+  document.onmousemove = function(m) { k.style.left = (m.clientX - ox) + "px"; k.style.top = (m.clientY - oy) + "px"; };
+  document.onmouseup = function() { document.onmousemove = null; document.onmouseup = null; };
+}
+function showKaytBox(e) {
+  e.preventDefault(); e.stopPropagation();
+  var k = document.getElementById("MODU_KAYT"), b = document.getElementById("KAYT_POS_BOX");
+  b.style.left = (k.parentElement.offsetLeft + k.offsetLeft) + "px"; b.style.top = (k.parentElement.offsetTop + k.offsetTop - 32) + "px";
+  b.textContent = "MODU_KAYT [X:" + k.offsetLeft + " Y:" + k.offsetTop + " | 23in Z2]";
+  b.style.display = (b.style.display === "block") ? "none" : "block";
+  return false;
+}
+</script>
+<!-- -------------------- close MODU_KAYT -------------------- --> 
+
+<!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
+  
 <!-- ==================== INSERT NEXT MODULE ABOVE THIS LINE ==================== -->
 <!-- ==================== open module MODU_END ==================== -->
 </body>
