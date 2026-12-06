@@ -148,6 +148,35 @@ showDeskBox = function(e) {
 function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveFloorZ1(d, d.offsetLeft + dx, d.offsetTop + dy); showDeskBox(); }
 </script>
 <!-- -------------------- close MODU_RUNWAY -------------------- -->  
+
+  
+<!-- -->
+<!-- ==================== SIGNAGE: 0251-0300 ==================== -->
+<!-- -------------------- open module MODU_KAYT_ALIGN ------------------ -->
+<style>
+  /* Shift the 23" cutout to align with the forward 5" ergonomic offset (approx. 24px from bottom @ scale) */
+  #CUTOUT_SLOT {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 24px; /* Move slot forward to 5" equivalent from the sitter's edge */
+    width: 260px; /* Scaled width of the 23" transparent plate */
+    height: 120px; /* Scaled height */
+    border: 1px solid #000000;
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.4);
+    z-index: 1;
+  }
+  /* Ensure the display layer matches the exact same forward POV boundary */
+  #MODU_KAYT {
+    width: 260px;
+    height: 120px;
+  }
+</style>
+<script>
+  // Ensure visual asset is bound to our precise forward coordinate
+  setDeskImg("image_4.png");
+</script>
+<!-- -------------------- close MODU_KAYT_ALIGN ----------------- -->  
 <!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
   
 <!-- ==================== INSERT NEXT MODULE ABOVE THIS LINE ==================== -->
