@@ -336,6 +336,50 @@ function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveF
   setDeskImg(c.toDataURL("image/png"));
 </script>
 <!-- -------------------- close MODU_FIT_100 ----------------- -->  
+
+!-- -->
+<!-- ==================== SIGNAGE: 0701-0750 ==================== -->
+<!-- -------------------- open module MODU_V4_CELL ------------------ -->
+<style>
+  #KAYT_SCREEN { padding:2px; font:11px "IBM Plex Mono","Courier New",monospace; line-height:1.15; }
+  .v4-bar { display:flex; justify-content:space-between; border-bottom:1px solid #000; padding-bottom:1px; margin-bottom:2px; font-weight:700; }
+  .v4-grid { display:grid; grid-template-columns:56px 1fr; gap:3px; align-items:center; text-align:left; }
+  .v4-img { width:54px; height:42px; border:1px solid #000; object-fit:contain; background:#FFF; }
+  .v4-lbl { font-weight:700; white-space:nowrap; overflow:hidden; }
+  .v4-on { background:#000; color:#FAF6EE; padding:0 2px; }
+  .v4-btns { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:2px; margin-top:3px; }
+  .v4-btns button { background:#FAF6EE; color:#000; border:1px solid #000; font:10px "IBM Plex Mono",monospace; font-weight:700; cursor:pointer; padding:1px 0; }
+</style>
+<script>
+  var V4_DST = [
+    { id:"0001", img:"https://storage.googleapis.com/noembalde/salte.jpg", nat:"salté", xen:"jumped", nson:"salte_es.mp3", xson:"jumped_en.mp3" },
+    { id:"0002", img:"https://storage.googleapis.com/noembalde/abro.jpg",  nat:"abro",  xen:"open",   nson:"abro_es.mp3",  xson:"open_en.mp3"   },
+    { id:"0003", img:"https://storage.googleapis.com/noembalde/agua.jpg",  nat:"agua",  xen:"water",  nson:"agua_es.mp3",  xson:"water_en.mp3"  }
+  ];
+  var v4Idx = 0, v4Audio = new Audio(), v4Tmr = null;
+  function v4Play(ch, cb) {
+    var r = V4_DST[v4Idx], isN = (ch === "NAT");
+    document.getElementById("V4_NB").className = isN ? "v4-on" : "";
+    document.getElementById("V4_XB").className = !isN ? "v4-on" : "";
+    v4Audio.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel();
+    function done() { setTimeout(function() { document.getElementById("V4_NB").className = ""; document.getElementById("V4_XB").className = ""; if (cb) cb(); }, 40); }
+    v4Audio.onended = done; v4Audio.src = "https://storage.googleapis.com/noembalde/" + (isN ? r.nson : r.xson);
+    v4Audio.play().catch(function() {
+      if ("speechSynthesis" in window) { var u = new SpeechSynthesisUtterance(isN ? r.nat : r.xen); u.lang = isN ? "es-US" : "en-US"; u.onend = done; u.onerror = done; speechSynthesis.speak(u); } else done();
+    });
+  }
+  function renderV4(fire) {
+    var r = V4_DST[v4Idx]; if (v4Tmr) clearTimeout(v4Tmr);
+    document.getElementById("KAYT_SCREEN").innerHTML =
+      "<div class='v4-bar'><span>V4:" + r.id + "</span><span id='V4_NB'>NATSON</span><span id='V4_XB'>XENOSON</span></div>" +
+      "<div class='v4-grid'><img class='v4-img' src='" + r.img + "' alt='Z1'><div><div class='v4-lbl'>N:" + r.nat.toUpperCase() + "</div><div class='v4-lbl'>X:" + r.xen.toUpperCase() + "</div></div></div>" +
+      "<div class='v4-btns'><button onclick='v4Idx=(v4Idx+V4_DST.length-1)%V4_DST.length;renderV4(1)'>&lt;</button><button onclick='v4Play(\"NAT\")'>NAT</button><button onclick='v4Play(\"XEN\")'>XEN</button><button onclick='v4Idx=(v4Idx+1)%V4_DST.length;renderV4(1)'>&gt;</button></div>";
+    if (fire) v4Tmr = setTimeout(function() { v4Play("NAT", function() { v4Tmr = setTimeout(function() { v4Play("XEN"); }, 200); }); }, 120);
+  }
+  CALL_MAP.KAYT = function() { renderV4(1); };
+  renderV4(0);
+</script>
+<!-- -------------------- close MODU_V4_CELL ----------------- -->
   <!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
   
 <!-- ==================== INSERT NEXT MODULE ABOVE THIS LINE ==================== -->
