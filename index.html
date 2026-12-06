@@ -269,9 +269,46 @@ function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveF
   })();
 </script>
 <!-- -------------------- close MODU_SWEEP_MINES ----------------- -->  
+
+<!-- -->
+<!-- ==================== SIGNAGE: 0601-0650 ==================== -->
+<!-- -------------------- open module MODU_DST_LOCAL ------------------ -->
+<style>
+  #CUTOUT_SLOT { top: auto !important; bottom: 24px !important; height: 120px !important; line-height: 120px !important; }
+  #DESK_IMG { top: 18px !important; height: 342px !important; }
+</style>
+<script>
+  var DST_IMG = [
+    "00000001DESK_IMG      desk_walnut.jpg",
+    "00000002TABLE_IMG     table_walnut.jpg",
+    "00000003NAMEPLATE_IMG nameplate_brass.jpg",
+    "00000004CARDEX_IMG    cardex_wood.jpg",
+    "00000005OLIVETTI_IMG  olivetti_p22.jpg",
+    "00000006PENSUM_IMG    pensum_pad.jpg"
+  ];
+  function loadAlles() {
+    for (var i = 0; i < DST_IMG.length; i++) {
+      var slot = DST_IMG[i].slice(8, 22).trim(), src = DST_IMG[i].slice(22).trim(), el = document.getElementById(slot);
+      if (!el) continue;
+      if (slot === "DESK_IMG") el.onerror = function() {
+        this.onerror = null;
+        var c = document.createElement("canvas"); c.width = 720; c.height = 342;
+        var g = c.getContext("2d"); g.fillStyle = "#4A2C18"; g.fillRect(0, 0, 720, 342);
+        for (var y = 0; y < 342; y += 2) { g.fillStyle = (y % 4 === 0) ? "#3B2212" : "#56341E"; g.fillRect(0, y, 720, 1); }
+        g.fillStyle = "rgba(250,246,238,0.22)"; g.fillRect(230, 198, 260, 120);
+        g.strokeStyle = "#1E1108"; g.lineWidth = 2; g.strokeRect(230, 198, 260, 120);
+        setDeskImg(c.toDataURL("image/png"));
+      };
+      setDeskImg(src);
+    }
+  }
+  loadAlles();
+</script>
+<!-- -------------------- close MODU_DST_LOCAL ----------------- --> 
 <!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
   
 <!-- ==================== INSERT NEXT MODULE ABOVE THIS LINE ==================== -->
+
 <!-- ==================== open module MODU_END ==================== -->
 </body>
 </html>
