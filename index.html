@@ -196,7 +196,27 @@ function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveF
   })();
 </script>
 <!-- -------------------- close MODU_DESK_SKIN ----------------- -->  
-  <!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
+
+<!-- -->
+<!-- ==================== SIGNAGE: 0401-0450 ==================== -->
+<!-- -------------------- open module MODU_HOROPTER_LOCK ------------------ -->
+<style>
+  #MODU_KAYT { top: auto !important; left: 50% !important; bottom: 24px !important; transform: translateX(-50%); width: 260px; height: 120px; box-sizing: border-box; }
+  #CUTOUT_SLOT { box-sizing: border-box; }
+</style>
+<input type="file" id="DESK_FILE" accept="image/*" style="display:none" onchange="if(this.files[0])setDeskImg(URL.createObjectURL(this.files[0]))">
+<script>
+  document.getElementById("DESK_IMG").onerror = function() { this.style.display = "none"; };
+  var origBox = showDeskBox;
+  showDeskBox = function(e) {
+    origBox(e);
+    var b = document.getElementById("DESK_POS_BOX");
+    if (!b.querySelector(".img-pick")) b.innerHTML += "<button class='pos-btn img-pick' onclick='document.getElementById(\"DESK_FILE\").click()'>IMG</button>";
+    return false;
+  };
+</script>
+<!-- -------------------- close MODU_HOROPTER_LOCK ----------------- -->  
+<!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
   
 <!-- ==================== INSERT NEXT MODULE ABOVE THIS LINE ==================== -->
 <!-- ==================== open module MODU_END ==================== -->
