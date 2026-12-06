@@ -177,7 +177,26 @@ function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveF
   setDeskImg("image_4.png");
 </script>
 <!-- -------------------- close MODU_KAYT_ALIGN ----------------- -->  
-<!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
+
+<!-- -->
+<!-- ==================== SIGNAGE: 0351-0400 ==================== -->
+<!-- -------------------- open module MODU_DESK_SKIN ------------------ -->
+<style>
+  #DESK_IMG { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: 0; pointer-events: none; }
+  #MODU_DESK.skinned { border-color: transparent; background: transparent; }
+  #MODU_DESK.skinned #CUTOUT_SLOT { border-color: transparent; box-shadow: none; }
+  #MODU_KAYT { background: rgba(250, 246, 238, 0.88); }
+</style>
+<script>
+  (function() {
+    var img = document.getElementById("DESK_IMG");
+    var desk = document.getElementById("MODU_DESK");
+    img.onload = function() { img.style.display = "block"; desk.classList.add("skinned"); };
+    setDeskImg("desk_walnut.jpg");
+  })();
+</script>
+<!-- -------------------- close MODU_DESK_SKIN ----------------- -->  
+  <!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
   
 <!-- ==================== INSERT NEXT MODULE ABOVE THIS LINE ==================== -->
 <!-- ==================== open module MODU_END ==================== -->
