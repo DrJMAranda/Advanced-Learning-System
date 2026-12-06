@@ -305,7 +305,38 @@ function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveF
   loadAlles();
 </script>
 <!-- -------------------- close MODU_DST_LOCAL ----------------- --> 
-<!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
+
+<!-- -->
+<!-- ==================== SIGNAGE: 0651-0700 ==================== -->
+<!-- -------------------- open module MODU_FIT_100 ------------------ -->
+<style>
+  #MODU_OFFICE { width: 825px !important; height: 638px !important; }
+  #MODU_DESK { left: 142px; top: 285px; width: 540px !important; height: 270px !important; }
+  #DESK_IMG { top: 18px !important; height: 252px !important; }
+  #CUTOUT_SLOT, #MODU_KAYT { width: 195px !important; height: 90px !important; bottom: 18px !important; line-height: 90px !important; }
+</style>
+<script>
+  moveFloorZ1 = function(el, nx, ny) {
+    nx = Math.max(0, Math.min(825 - el.offsetWidth, nx)); ny = Math.max(28, Math.min(638 - el.offsetHeight, ny));
+    var w = el.offsetWidth, h = el.offsetHeight, cx = nx, cy = ny;
+    for (var i = 0; i < FLOOR_Z1.length; i++) {
+      var o = FLOOR_Z1[i]; if (o === el) continue;
+      var ox = o.offsetLeft, oy = o.offsetTop, ow = o.offsetWidth, oh = o.offsetHeight;
+      if (cx < ox + ow + 1 && cx + w + 1 > ox && el.offsetTop < oy + oh + 1 && el.offsetTop + h + 1 > oy) cx = el.offsetLeft;
+      if (cx < ox + ow + 1 && cx + w + 1 > ox && cy < oy + oh + 1 && cy + h + 1 > oy) cy = el.offsetTop;
+    }
+    el.style.left = cx + "px"; el.style.top = cy + "px";
+  };
+  var desk = document.getElementById("MODU_DESK"); desk.style.left = "142px"; desk.style.top = "285px";
+  var c = document.createElement("canvas"); c.width = 540; c.height = 252;
+  var g = c.getContext("2d"); g.fillStyle = "#4A2C18"; g.fillRect(0, 0, 540, 252);
+  for (var y = 0; y < 252; y += 2) { g.fillStyle = (y % 4 === 0) ? "#3B2212" : "#56341E"; g.fillRect(0, y, 540, 1); }
+  g.fillStyle = "rgba(250,246,238,0.22)"; g.fillRect(172, 144, 195, 90);
+  g.strokeStyle = "#1E1108"; g.lineWidth = 2; g.strokeRect(172, 144, 195, 90);
+  setDeskImg(c.toDataURL("image/png"));
+</script>
+<!-- -------------------- close MODU_FIT_100 ----------------- -->  
+  <!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
   
 <!-- ==================== INSERT NEXT MODULE ABOVE THIS LINE ==================== -->
 
