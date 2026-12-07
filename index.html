@@ -134,16 +134,16 @@ loadAlles();
 </script>
 <!-- CM003 V4 ModuDstLocal -->
 
-<!-- OM004 V4 ModuKayt -->
+<!-- OM004 ModuKayt, V5 261207 00 44 MFB -->
 <style>
-  #MODU_KAYT { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); width:195px; height:90px; z-index:2; background:rgba(250,246,238,0.92); color:#000000; border:1px solid #000000; box-sizing:border-box; font:12px "IBM Plex Mono","Courier New",monospace; }
+  #MODU_KAYT { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); width:195px; height:90px; z-index:2; background:#FAF6EE; color:#000000; border:1px solid #000000; box-sizing:border-box; font:11px "IBM Plex Mono","Courier New",monospace; }
   #MODU_KAYT.zoomed { width:390px !important; height:180px !important; bottom:18px !important; z-index:20 !important; box-shadow:0 0 0 2px #000000; }
-  #KAYT_GRAB { width:100%; height:16px; background:#000000; color:#FAF6EE; cursor:pointer; text-align:center; line-height:16px; user-select:none; }
+  #KAYT_GRAB { width:100%; height:15px; background:#000000; color:#FAF6EE; cursor:pointer; text-align:center; line-height:15px; user-select:none; white-space:nowrap; overflow:hidden; }
   #KAYT_SCREEN { padding:2px; font:11px "IBM Plex Mono","Courier New",monospace; line-height:1.15; text-align:center; }
   #KAYT_POS_BOX { display:none; position:absolute; z-index:99; background:#FAF6EE; color:#000000; border:1px solid #000000; padding:6px; font:13px "IBM Plex Mono","Courier New",monospace; }
 </style>
 <div id="MODU_KAYT" oncontextmenu="return showKaytBox(event);">
-  <div id="KAYT_GRAB" ondblclick="document.getElementById('MODU_KAYT').classList.toggle('zoomed');">=== KAY-T 23&quot; (Z2 | DBL-ZOOM) ===</div>
+  <div id="KAYT_GRAB" ondblclick="document.getElementById('MODU_KAYT').classList.toggle('zoomed');">KAY-T 23&quot; (Z2 | DBL)</div>
   <div id="KAYT_SCREEN">[KAY-T: STANDBY | 25 FPS]</div>
 </div>
 <div id="KAYT_POS_BOX"></div>
@@ -160,7 +160,7 @@ function showKaytBox(e) {
   return false;
 }
 </script>
-<!-- CM004 V4 ModuKayt -->
+<!-- CM004 ModuKayt, V5 261207 00 44 MFB -->
 
 <!-- OM005 V4 ModuV4Cell -->
 <style>
