@@ -1,422 +1,206 @@
-<!-- OM000 V4 CallMenu -->
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>SEA~ALS — Office Station</title>
-<style>
-  body { margin:0; background:#000000; }
-  #MODU_OFFICE { position:relative; width:825px; height:638px; z-index:0; background:#FAF6EE; color:#000000; font:14px "IBM Plex Mono","Courier New",monospace; }
-  #MODU_CONTROL { position:absolute; top:8px; left:10px; z-index:5; font-weight:700; }
-</style>
-</head>
-<body>
-<div id="MODU_OFFICE">
-  <div id="MODU_CONTROL">[CALL_MENU: IDLE]</div>
-</div>
-<script>
-var target = "IDLE";
-var PECK_ORDER = ["DESK", "KAYT", "TABLE", "NAMEPLATE", "CARDEX", "OLIVETTI", "PENSUM", "IDLE"];
-var CALL_MAP = {
-  DESK:      function() { var i = document.getElementById("DESK_IMG"); if (i) i.style.display = "block"; },
-  KAYT:      function() { if (typeof renderV4 === "function") renderV4(1); },
-  TABLE:     function() { if (typeof openTable === "function") openTable(); },
-  NAMEPLATE: function() { if (typeof openNameplate === "function") openNameplate(); },
-  CARDEX:    function() { if (typeof openCardex === "function") openCardex(); },
-  OLIVETTI:  function() { if (typeof openOlivetti === "function") openOlivetti(); },
-  PENSUM:    function() { if (typeof openPensum === "function") openPensum(); },
-  IDLE:      function() { document.getElementById("MODU_CONTROL").textContent = "[CALL_MENU: IDLE]"; }
+// OM000 Handshake, V5 261207 02 04 MFB
+#include <windows.h>
+#include <map>
+#include <string>
+typedef void (*ModFn)(HDC);
+std::map<std::string, ModFn> CALL_MAP;
+const char* HANDSHAKE_ID = "000 | Hello Net — I am ^&*(";
+void mod_000_frame(HDC g) {
+  HPEN pewter = CreatePen(PS_SOLID, 2, RGB(138, 141, 143));
+  SelectObject(g, pewter);
+  Rectangle(g, 1, 1, 824, 637);
+  DeleteObject(pewter);
+  SetBkMode(g, TRANSPARENT);
+  SetTextColor(g, RGB(0, 0, 0));
+  TextOutA(g, 12, 8, HANDSHAKE_ID, lstrlenA(HANDSHAKE_ID));
+}
+static bool reg_000 = (CALL_MAP["000_HANDSHAKE"] = mod_000_frame, true);
+LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
+  if (m == WM_PAINT) {
+    PAINTSTRUCT ps; HDC g = BeginPaint(h, &ps);
+    RECT rc; GetClientRect(h, &rc);
+    HBRUSH bond20 = CreateSolidBrush(RGB(250, 246, 238));
+    FillRect(g, &rc, bond20); DeleteObject(bond20);
+    for (auto& kv : CALL_MAP) kv.second(g);
+    EndPaint(h, &ps); return 0;
+  }
+  if (m == WM_KEYDOWN && w == VK_ESCAPE) { DestroyWindow(h); return 0; }
+  if (m == WM_DESTROY) { PostQuitMessage(0); return 0; }
+  return DefWindowProc(h, m, w, l);
+}
+// CM000 Handshake, V5 261207 02 04 MFB
+// =====
+// OM001 ModuControl, V5 261207 02 44 MFB
+#include <vector>
+std::string TARGET = "IDLE";
+std::vector<std::string> PECK_ORDER = {
+  "001_CONTROL", "002_DESK", "003_KAYT", "004_TABLE",
+  "005_NAMEPLATE", "006_CARDEX", "007_OLIVETTI", "008_PENSUM"
 };
-function gotobyname() {
-  var key = (target || "IDLE").toUpperCase();
-  document.getElementById("MODU_CONTROL").textContent = "[CALL_MENU: " + key + "]";
-  if (CALL_MAP[key]) { CALL_MAP[key](); } else { target = "IDLE"; gotobyname(); }
+size_t PECK_IDX = 0;
+void gotobyname(const std::string& name) {
+  TARGET = CALL_MAP.count(name) ? name : "001_CONTROL";
 }
-function callNextPeck() {
-  var idx = PECK_ORDER.indexOf((target || "IDLE").toUpperCase());
-  target = PECK_ORDER[(idx + 1) % PECK_ORDER.length];
-  gotobyname();
+void callNextPeck() {
+  PECK_IDX = (PECK_IDX + 1) % PECK_ORDER.size();
+  gotobyname(PECK_ORDER[PECK_IDX]);
 }
-window.onload = function() { target = "IDLE"; gotobyname(); };
-</script>
-<!-- CM000 V4 CallMenu -->
-
-<!-- OM001 V4 ModuDesk -->
-<style>
-  #MODU_DESK { position:absolute; left:142px; top:285px; width:540px; height:270px; z-index:1; background:#3E1F14; border:1px solid #000000; box-sizing:border-box; }
-  #MODU_DESK.skinned { border-color:transparent; background:transparent; }
-  #DESK_GRAB { width:100%; height:18px; background:#FAF6EE; color:#000000; border-bottom:1px solid #000000; cursor:move; text-align:center; font:12px "IBM Plex Mono","Courier New",monospace; line-height:18px; user-select:none; }
-  #DESK_IMG { position:absolute; left:0; top:18px; width:100%; height:252px; object-fit:fill; z-index:0; pointer-events:none; display:none; }
-  #CUTOUT_SLOT { position:absolute; left:50%; transform:translateX(-50%); bottom:18px; width:195px; height:90px; background:#FAF6EE; border:1px solid #000000; box-sizing:border-box; text-align:center; line-height:90px; z-index:1; }
-  #MODU_DESK.skinned #CUTOUT_SLOT { border-color:transparent; }
-  #DESK_POS_BOX { display:none; position:absolute; z-index:99; background:#FAF6EE; color:#000000; border:1px solid #000000; padding:6px; font:13px "IBM Plex Mono","Courier New",monospace; }
-  .pos-btn { background:#FAF6EE; color:#000000; border:1px solid #000000; padding:1px 5px; margin:2px 2px 0 0; cursor:pointer; font:12px "IBM Plex Mono","Courier New",monospace; }
-</style>
-<div id="MODU_DESK" oncontextmenu="return showDeskBox(event);">
-  <div id="DESK_GRAB" onmousedown="dragDesk(event);">=== GRAB LINE: MODU_DESK (72x36 Z1) ===</div>
-  <img id="DESK_IMG" alt="Desk Anchor">
-  <div id="CUTOUT_SLOT">[23&quot; CUTOUT SLOT]</div>
-</div>
-<div id="DESK_POS_BOX"></div>
-<script>
-document.getElementById("MODU_OFFICE").appendChild(document.getElementById("MODU_DESK"));
-document.getElementById("MODU_OFFICE").appendChild(document.getElementById("DESK_POS_BOX"));
-function setDeskImg(src) { var i = document.getElementById("DESK_IMG"); if (src) { i.src = src; i.style.display = "block"; } }
-function getCutoutSlot() { var s = document.getElementById("CUTOUT_SLOT").getBoundingClientRect(); return { x: s.left, y: s.top, w: s.width, h: s.height }; }
-</script>
-<!-- CM001 V4 ModuDesk -->
-
-<!-- OM002 V4 ModuRunway -->
-<script>
-var FLOOR_Z1 = [document.getElementById("MODU_DESK")];
-function regFloorZ1(el) { if (FLOOR_Z1.indexOf(el) === -1) FLOOR_Z1.push(el); }
-function moveFloorZ1(el, nx, ny) {
-  nx = Math.max(0, Math.min(825 - el.offsetWidth, nx));
-  ny = Math.max(28, Math.min(638 - el.offsetHeight, ny));
-  var w = el.offsetWidth, h = el.offsetHeight, cx = nx, cy = ny;
-  for (var i = 0; i < FLOOR_Z1.length; i++) {
-    var o = FLOOR_Z1[i]; if (o === el) continue;
-    var ox = o.offsetLeft, oy = o.offsetTop, ow = o.offsetWidth, oh = o.offsetHeight;
-    if (cx < ox + ow + 1 && cx + w + 1 > ox && el.offsetTop < oy + oh + 1 && el.offsetTop + h + 1 > oy) cx = el.offsetLeft;
-    if (cx < ox + ow + 1 && cx + w + 1 > ox && cy < oy + oh + 1 && cy + h + 1 > oy) cy = el.offsetTop;
+void mod_001_control(HDC g) {
+  std::string banner = "[CALL_MENU: " + TARGET + "]";
+  SetBkMode(g, TRANSPARENT);
+  SetTextColor(g, RGB(0, 0, 0));
+  TextOutA(g, 12, 26, banner.c_str(), (int)banner.size());
+}
+static bool reg_001 = (CALL_MAP["001_CONTROL"] = mod_001_control, true);
+// CM001 ModuControl, V5 261207 02 44 MFB
+// +++++
+// OM002 ModuDesk, V5 261207 02 56 MFB
+RECT DESK_RC = {142, 285, 682, 555}; // 540x270 Z1
+bool DESK_SKINNED = false;
+RECT getCutoutSlot() {
+  int cx = DESK_RC.left + (540 - 195) / 2; // 314
+  int cy = DESK_RC.bottom - 18 - 90;       // 447
+  return {cx, cy, cx + 195, cy + 90};
+}
+void mod_002_desk(HDC g) {
+  HBRUSH mahog = CreateSolidBrush(RGB(62, 31, 20)); // #3E1F14
+  HBRUSH bond  = CreateSolidBrush(RGB(250, 246, 238));
+  HPEN blk     = CreatePen(PS_SOLID, 1, RGB(0, 0, 0));
+  SelectObject(g, blk);
+  if (!DESK_SKINNED) {
+    SelectObject(g, mahog);
+    Rectangle(g, DESK_RC.left, DESK_RC.top, DESK_RC.right, DESK_RC.bottom);
   }
-  el.style.left = cx + "px"; el.style.top = cy + "px";
+  SelectObject(g, bond);
+  Rectangle(g, DESK_RC.left, DESK_RC.top, DESK_RC.right, DESK_RC.top + 18);
+  SetBkMode(g, TRANSPARENT); SetTextColor(g, RGB(0, 0, 0));
+  const char* grab = "=== GRAB LINE: MODU_DESK (72x36 Z1) ===";
+  TextOutA(g, DESK_RC.left + 135, DESK_RC.top + 2, grab, lstrlenA(grab));
+  RECT slot = getCutoutSlot();
+  if (!DESK_SKINNED) Rectangle(g, slot.left, slot.top, slot.right, slot.bottom);
+  TextOutA(g, slot.left + 32, slot.top + 38, "[23\" CUTOUT SLOT]", 17);
+  DeleteObject(mahog); DeleteObject(bond); DeleteObject(blk);
 }
-function dragDesk(e) {
-  if (e.button !== 0) return;
-  var d = document.getElementById("MODU_DESK"), ox = e.clientX - d.offsetLeft, oy = e.clientY - d.offsetTop;
-  document.onmousemove = function(m) { moveFloorZ1(d, m.clientX - ox, m.clientY - oy); };
-  document.onmouseup = function() { document.onmousemove = null; document.onmouseup = null; };
-}
-function showDeskBox(e) {
-  if (e) e.preventDefault();
-  var d = document.getElementById("MODU_DESK"), b = document.getElementById("DESK_POS_BOX");
-  b.style.left = d.offsetLeft + "px"; b.style.top = Math.max(28, d.offsetTop - 56) + "px";
-  b.innerHTML = "MODU_DESK [X:" + d.offsetLeft + " Y:" + d.offsetTop + " | DST:" + (window.DST_IMG ? DST_IMG.length : 0) + "]<br>" +
-    "<button class='pos-btn' onclick='nudgeDesk(-10,0)'>&lt;</button><button class='pos-btn' onclick='nudgeDesk(10,0)'>&gt;</button>" +
-    "<button class='pos-btn' onclick='nudgeDesk(0,-10)'>^</button><button class='pos-btn' onclick='nudgeDesk(0,10)'>v</button>" +
-    "<button class='pos-btn' onclick='moveFloorZ1(document.getElementById(\"MODU_DESK\"),142,285);showDeskBox()'>CENTER</button>" +
-    "<button class='pos-btn' onclick='if(window.callNextPeck)callNextPeck();showDeskBox()'>PECK</button>" +
-    "<button class='pos-btn' onclick='if(window.loadAlles)loadAlles();showDeskBox()'>ALLES</button>" +
-    "<button class='pos-btn' onclick='document.getElementById(\"DESK_POS_BOX\").style.display=\"none\"'>X</button>";
-  b.style.display = "block"; return false;
-}
-function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveFloorZ1(d, d.offsetLeft + dx, d.offsetTop + dy); showDeskBox(); }
-</script>
-<!-- CM002 V4 ModuRunway -->
-
-<!-- OM003 V4 ModuDstLocal -->
-<script>
-var DST_IMG = [
-  "00000001DESK_IMG      desk_walnut.jpg",
-  "00000002TABLE_IMG     table_walnut.jpg",
-  "00000003NAMEPLATE_IMG nameplate_brass.jpg",
-  "00000004CARDEX_IMG    cardex_wood.jpg",
-  "00000005OLIVETTI_IMG  olivetti_p22.jpg",
-  "00000006PENSUM_IMG    pensum_pad.jpg"
-];
-function paintWalnutFallback() {
-  var c = document.createElement("canvas"); c.width = 540; c.height = 252;
-  var g = c.getContext("2d"); g.fillStyle = "#4A2C18"; g.fillRect(0, 0, 540, 252);
-  for (var y = 0; y < 252; y += 2) { g.fillStyle = (y % 4 === 0) ? "#3B2212" : "#56341E"; g.fillRect(0, y, 540, 1); }
-  g.fillStyle = "rgba(250,246,238,0.22)"; g.fillRect(172, 144, 195, 90);
-  g.strokeStyle = "#1E1108"; g.lineWidth = 2; g.strokeRect(172, 144, 195, 90);
-  setDeskImg(c.toDataURL("image/png"));
-  document.getElementById("MODU_DESK").classList.add("skinned");
-}
-function loadAlles() {
-  var img = document.getElementById("DESK_IMG");
-  img.onload = function() { img.style.display = "block"; document.getElementById("MODU_DESK").classList.add("skinned"); };
-  img.onerror = function() { this.onerror = null; paintWalnutFallback(); };
-  setDeskImg(DST_IMG[0].slice(22).trim());
-}
-loadAlles();
-</script>
-<!-- CM003 V4 ModuDstLocal -->
-
-<!-- OM004 ModuKayt, V5 261207 00 44 MFB -->
-<style>
-  #MODU_KAYT { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); width:195px; height:90px; z-index:2; background:#FAF6EE; color:#000000; border:1px solid #000000; box-sizing:border-box; font:11px "IBM Plex Mono","Courier New",monospace; }
-  #MODU_KAYT.zoomed { width:390px !important; height:180px !important; bottom:18px !important; z-index:20 !important; box-shadow:0 0 0 2px #000000; }
-  #KAYT_GRAB { width:100%; height:15px; background:#000000; color:#FAF6EE; cursor:pointer; text-align:center; line-height:15px; user-select:none; white-space:nowrap; overflow:hidden; }
-  #KAYT_SCREEN { padding:2px; font:11px "IBM Plex Mono","Courier New",monospace; line-height:1.15; text-align:center; }
-  #KAYT_POS_BOX { display:none; position:absolute; z-index:99; background:#FAF6EE; color:#000000; border:1px solid #000000; padding:6px; font:13px "IBM Plex Mono","Courier New",monospace; }
-</style>
-<div id="MODU_KAYT" oncontextmenu="return showKaytBox(event);">
-  <div id="KAYT_GRAB" ondblclick="document.getElementById('MODU_KAYT').classList.toggle('zoomed');">KAY-T 23&quot; (Z2 | DBL)</div>
-  <div id="KAYT_SCREEN">[KAY-T: STANDBY | 25 FPS]</div>
-</div>
-<div id="KAYT_POS_BOX"></div>
-<script>
-document.getElementById("MODU_DESK").appendChild(document.getElementById("MODU_KAYT"));
-document.getElementById("MODU_OFFICE").appendChild(document.getElementById("KAYT_POS_BOX"));
-function showKaytBox(e) {
-  e.preventDefault(); e.stopPropagation();
-  var k = document.getElementById("MODU_KAYT"), b = document.getElementById("KAYT_POS_BOX");
-  b.style.left = (k.parentElement.offsetLeft + k.offsetLeft - 97) + "px";
-  b.style.top = (k.parentElement.offsetTop + k.offsetTop - 32) + "px";
-  b.textContent = "MODU_KAYT [HOROPTER LOCKED | 23in Z2]";
-  b.style.display = (b.style.display === "block") ? "none" : "block";
-  return false;
-}
-</script>
-<!-- CM004 ModuKayt, V5 261207 00 44 MFB -->
-
-<!-- OM005 V4 ModuV4Cell -->
-<style>
-  .v4-bar { display:flex; justify-content:space-between; border-bottom:1px solid #000; padding-bottom:1px; margin-bottom:2px; font-weight:700; }
-  .v4-stage { padding:4px 2px; text-align:left; border:1px solid #000; background:#FAF6EE; }
-  .v4-lbl { font-weight:700; white-space:nowrap; overflow:hidden; line-height:1.25; }
-  .v4-on { background:#000; color:#FAF6EE; padding:0 2px; }
-  .v4-btns { display:grid; grid-template-columns:repeat(5, 1fr); gap:2px; margin-top:3px; }
-  .v4-btns button { background:#FAF6EE; color:#000; border:1px solid #000; font:10px "IBM Plex Mono",monospace; font-weight:700; cursor:pointer; padding:1px 0; }
-  .v4-btns button.auto-on { background:#000000; color:#FAF6EE; }
-  #MODU_KAYT.zoomed .v4-bar { font-size:13px; padding:2px 4px; }
-  #MODU_KAYT.zoomed .v4-stage { padding:12px 8px; margin:4px 0; }
-  #MODU_KAYT.zoomed .v4-lbl { font-size:18px; line-height:1.5; }
-  #MODU_KAYT.zoomed .v4-btns button { height:24px; font-size:12px; }
-</style>
-<script>
-var V4_DST = [
-  { id:"0001", nat:"salté", xen:"jumped", nson:"salte_es.mp3", xson:"jumped_en.mp3" },
-  { id:"0002", nat:"abro",  xen:"open",   nson:"abro_es.mp3",  xson:"open_en.mp3"   },
-  { id:"0003", nat:"agua",  xen:"water",  nson:"agua_es.mp3",  xson:"water_en.mp3"  }
-];
-var v4Idx = 0, v4Audio = new Audio(), v4Tmr = null, v4Auto = false, v4LoopTmr = null;
-function v4Play(ch, cb) {
-  var r = V4_DST[v4Idx], isN = (ch === "NAT");
-  document.getElementById("V4_NB").className = isN ? "v4-on" : "";
-  document.getElementById("V4_XB").className = !isN ? "v4-on" : "";
-  v4Audio.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel();
-  function done() {
-    setTimeout(function() {
-      document.getElementById("V4_NB").className = ""; document.getElementById("V4_XB").className = "";
-      if (cb) cb();
-      if (v4Auto && !isN) { v4LoopTmr = setTimeout(function() { if (v4Auto) { v4Idx = (v4Idx + 1) % V4_DST.length; renderV4(1); } }, 600); }
-    }, 40);
+static bool reg_002 = (CALL_MAP["002_DESK"] = mod_002_desk, true);
+// CM002 ModuDesk, V5 261207 02 56 MFB
+// - - - - -
+// OM003 ModuRunway, V5 261207 03 00 MFB
+std::vector<RECT*> FLOOR_Z1 = { &DESK_RC };
+bool SHOW_DESK_BOX = false;
+void moveFloorZ1(RECT* r, int nx, int ny) {
+  int w = r->right - r->left, h = r->bottom - r->top;
+  nx = (nx < 0) ? 0 : (nx > 825 - w ? 825 - w : nx);
+  ny = (ny < 28) ? 28 : (ny > 638 - h ? 638 - h : ny);
+  int cx = nx, cy = ny;
+  for (RECT* o : FLOOR_Z1) {
+    if (o == r) continue;
+    if (cx < o->right + 1 && cx + w + 1 > o->left && r->top < o->bottom + 1 && r->bottom + 1 > o->top) cx = r->left;
+    if (cx < o->right + 1 && cx + w + 1 > o->left && cy < o->bottom + 1 && cy + h + 1 > o->top) cy = r->top;
   }
-  v4Audio.onended = done;
-  v4Audio.src = "https://storage.googleapis.com/noembalde/" + (isN ? r.nson : r.xson);
-  v4Audio.play().catch(function() {
-    if ("speechSynthesis" in window) {
-      var u = new SpeechSynthesisUtterance(isN ? r.nat : r.xen);
-      u.lang = isN ? "es-US" : "en-US";
-      var mv = (typeof pickMaleVoice === "function") ? pickMaleVoice(isN ? "es" : "en") : null;
-      if (mv) u.voice = mv;
-      u.pitch = 0.92;
-      u.onend = done; u.onerror = done;
-      speechSynthesis.speak(u);
-    } else { done(); }
-  });
+  *r = { cx, cy, cx + w, cy + h };
 }
-function renderV4(fire) {
-  var r = V4_DST[v4Idx]; if (v4Tmr) clearTimeout(v4Tmr);
-  document.getElementById("KAYT_SCREEN").innerHTML =
-    "<div class='v4-bar'><span>V4:" + r.id + " [SONDEME]</span><span id='V4_NB'>NATSON</span><span id='V4_XB'>XENOSON</span></div>" +
-    "<div class='v4-stage'><div class='v4-lbl'>N: " + r.nat.toUpperCase() + "</div><div class='v4-lbl'>X: " + r.xen.toUpperCase() + "</div></div>" +
-    "<div class='v4-btns'><button onclick='v4Idx=(v4Idx+V4_DST.length-1)%V4_DST.length;renderV4(1)'>&lt;</button><button onclick='v4Play(\"NAT\")'>NAT</button><button onclick='v4Play(\"XEN\")'>XEN</button><button onclick='v4Idx=(v4Idx+1)%V4_DST.length;renderV4(1)'>&gt;</button><button class='" + (v4Auto ? "auto-on" : "") + "' onclick='v4Auto=!v4Auto;if(v4LoopTmr)clearTimeout(v4LoopTmr);renderV4(v4Auto?1:0)'>" + (v4Auto ? "STOP" : "AUTO") + "</button></div>";
-  if (fire) v4Tmr = setTimeout(function() { v4Play("NAT", function() { v4Tmr = setTimeout(function() { v4Play("XEN"); }, 200); }); }, 120);
-}
-renderV4(0);
-</script>
-<!-- CM005 V4 ModuV4Cell -->
 
-<!-- OM006 V4 ModuInstruments -->
-<style>
-  .inst-panel { display:none; position:absolute; background:#FAF6EE; color:#000000; border:1px solid #000000; padding:6px 8px; font:12px "IBM Plex Mono",monospace; z-index:10; box-sizing:border-box; }
-  #MODU_NAMEPLATE { left:312px; top:242px; width:200px; text-align:center; font-weight:700; }
-  #MODU_CARDEX    { left:20px;  top:300px; width:110px; height:95px; cursor:pointer; }
-  #MODU_OLIVETTI  { left:20px;  top:410px; width:110px; height:120px; }
-  #MODU_PENSUM    { left:695px; top:300px; width:110px; height:230px; }
-</style>
-<div id="MODU_NAMEPLATE" class="inst-panel">José M. Aranda-Figueroa, PhD</div>
-<div id="MODU_CARDEX"    class="inst-panel"><b>CARDEX</b><br>Simasia: 0001–0003<br>V4 Ready</div>
-<div id="MODU_OLIVETTI"  class="inst-panel"><b>OLIVETTI P22</b><br>[20x20 Em Grid]<br>Locked</div>
-<div id="MODU_PENSUM"    class="inst-panel"><b>PENSUM</b><br>1. Z1 Imageme<br>2. Natreme<br>3. Xeneme<br>4. Natson/Xenoson</div>
-<script>
-["MODU_NAMEPLATE","MODU_CARDEX","MODU_OLIVETTI","MODU_PENSUM"].forEach(function(id) {
-  document.getElementById("MODU_OFFICE").appendChild(document.getElementById(id));
-});
-function toggleInst(id) { var e = document.getElementById(id); e.style.display = (e.style.display === "block") ? "none" : "block"; }
-function openNameplate() { toggleInst("MODU_NAMEPLATE"); }
-function openCardex()    { toggleInst("MODU_CARDEX"); }
-function openOlivetti()  { toggleInst("MODU_OLIVETTI"); }
-function openPensum()    { toggleInst("MODU_PENSUM"); }
-function openTable()     { ["MODU_NAMEPLATE","MODU_CARDEX","MODU_OLIVETTI","MODU_PENSUM"].forEach(function(id) { document.getElementById(id).style.display = "block"; }); }
-</script>
-<!-- CM006 V4 ModuInstruments -->
-
-<!-- OM007 V4 ModuCsvLoader -->
-<style>
-  #CSV_BOX { display:none; position:absolute; left:142px; top:32px; width:540px; background:#FAF6EE; color:#000000; border:2px solid #000000; padding:6px; z-index:50; font:12px "IBM Plex Mono",monospace; box-sizing:border-box; }
-  #CSV_IN { width:100%; height:72px; background:#FFFFFF; color:#000000; border:1px solid #000000; font:11px "IBM Plex Mono",monospace; box-sizing:border-box; }
-  #CSV_BOX button { background:#FAF6EE; color:#000000; border:1px solid #000000; font:11px "IBM Plex Mono",monospace; font-weight:700; padding:2px 6px; margin-top:4px; cursor:pointer; }
-</style>
-<div id="CSV_BOX">
-  <b>DST SONDEME CSV (id,nat,xen,nson,xson)</b>
-  <textarea id="CSV_IN">0001,salté,jumped,salte_es.mp3,jumped_en.mp3
-0002,abro,open,abro_es.mp3,open_en.mp3
-0003,agua,water,agua_es.mp3,water_en.mp3</textarea>
-  <div>
-    <button onclick="loadV4Csv()">LOAD DST</button>
-    <button onclick="document.getElementById('CSV_BOX').style.display='none'">CLOSE</button>
-  </div>
-</div>
-<script>
-document.getElementById("MODU_OFFICE").appendChild(document.getElementById("CSV_BOX"));
-document.getElementById("MODU_CARDEX").onclick = function() { document.getElementById("CSV_BOX").style.display = "block"; };
-function loadV4Csv() {
-  var lines = document.getElementById("CSV_IN").value.trim().split(/\r?\n/), out = [];
-  for (var i = 0; i < lines.length; i++) {
-    var c = lines[i].split(","); if (c.length < 5) continue;
-    out.push({ id:c[0].trim(), nat:c[1].trim(), xen:c[2].trim(), nson:c[3].trim(), xson:c[4].trim() });
-  }
-  if (out.length) { V4_DST = out; v4Idx = 0; renderV4(1); document.getElementById("MODU_CARDEX").innerHTML = "<b>CARDEX</b><br>DST: " + out.length + " rows<br>Click to edit"; }
-  document.getElementById("CSV_BOX").style.display = "none";
+void nudgeDesk(HWND h, int dx, int dy) {
+  moveFloorZ1(&DESK_RC, DESK_RC.left + dx, DESK_RC.top + dy);
+  InvalidateRect(h, 0, FALSE);
 }
-</script>
-<!-- CM007 V4 ModuCsvLoader -->
-
-<!-- OM008 V4 ModuMaleVoice -->
-<script>
-var maleVoiceCache = {};
-function pickMaleVoice(langPrefix) {
-  if (maleVoiceCache[langPrefix]) return maleVoiceCache[langPrefix];
-  var voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-  var pool = voices.filter(function(v) { return v.lang && v.lang.toLowerCase().indexOf(langPrefix) === 0; });
-  var male = pool.find(function(v) { return /\b(male|david|mark|george|diego|jorge|pablo|carlos|raul|juan|miguel|enrique)\b/i.test(v.name); });
-  maleVoiceCache[langPrefix] = male || pool[0] || null;
-  return maleVoiceCache[langPrefix];
+void mod_003_runway(HDC g) {
+  if (!SHOW_DESK_BOX) return;
+  int bx = DESK_RC.left, by = (DESK_RC.top - 42 < 28) ? 28 : DESK_RC.top - 42;
+  HBRUSH bond = CreateSolidBrush(RGB(250, 246, 238));
+  HPEN blk = CreatePen(PS_SOLID, 1, RGB(0, 0, 0));
+  SelectObject(g, bond); SelectObject(g, blk);
+  Rectangle(g, bx, by, bx + 330, by + 38);
+  char buf[96];
+  wsprintfA(buf, "MODU_DESK [X:%d Y:%d] [Arrows|C:Center|P:Peck|RClick]", DESK_RC.left, DESK_RC.top);
+  SetBkMode(g, TRANSPARENT); SetTextColor(g, RGB(0, 0, 0));
+  TextOutA(g, bx + 6, by + 11, buf, lstrlenA(buf));
+  DeleteObject(bond); DeleteObject(blk);
 }
-if ("speechSynthesis" in window) {
-  speechSynthesis.onvoiceschanged = function() { maleVoiceCache = {}; };
+static bool reg_003 = (CALL_MAP["003_RUNWAY"] = mod_003_runway, true);
+// CM003 ModuRunway, V5 261207 03 00 MFB
+// =====
+// OM004 ModuGrid, V5 261207 03 32 MFB
+const int GRID_COLS = 20;
+const int GRID_ROWS = 20;
+bool SHOW_EM_GRID = true;
+RECT getEmCell(int col, int row) {
+  int x0 = 12, y0 = 84, w = 801, h = 542; // Below 18px stage header
+  int cw = w / GRID_COLS, ch = h / GRID_ROWS;
+  return { x0 + col * cw, y0 + row * ch, x0 + (col + 1) * cw, y0 + (row + 1) * ch };
 }
-</script>
-<!-- CM008 V4 ModuMaleVoice -->
-  
-<!-- OM009 V4 ModuOlivetti -->
-<style>
-  #MODU_OLIVETTI { width:190px; height:auto; padding:6px; }
-  #OLI_DISP { width:100%; background:#FFFFFF; color:#000000; border:1px solid #000000; padding:3px 4px; margin:4px 0; text-align:right; font:12px "IBM Plex Mono",monospace; font-weight:700; box-sizing:border-box; }
-  .oli-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:2px; }
-  .oli-grid button { background:#FAF6EE; color:#000000; border:1px solid #000000; font:11px "IBM Plex Mono",monospace; font-weight:700; cursor:pointer; padding:3px 0; }
-  .oli-grid button:active { background:#000000; color:#FAF6EE; }
-</style>
-<script>
-(function() {
-  var buf = "";
-  window.oliKey = function(k) {
-    var d = document.getElementById("OLI_DISP");
-    if (k === "C") { buf = ""; d.textContent = "0"; return; }
-    if (k === "=") {
-      try { buf = String(Function("return (" + buf + ")")()); } catch (e) { buf = "ERR"; }
-      d.textContent = buf || "0"; return;
+void mod_004_grid(HDC g) {
+  if (!SHOW_EM_GRID) return;
+  HPEN gridPen = CreatePen(PS_DOT, 1, RGB(180, 180, 180));
+  HPEN oldPen = (HPEN)SelectObject(g, gridPen);
+  for (int r = 0; r < GRID_ROWS; ++r) {
+    for (int c = 0; c < GRID_COLS; ++c) {
+      RECT cell = getEmCell(c, r);
+      MoveToEx(g, cell.left, cell.top, 0);
+      LineTo(g, cell.right, cell.top);
+      MoveToEx(g, cell.left, cell.top, 0);
+      LineTo(g, cell.left, cell.bottom);
     }
-    buf = (buf === "ERR" ? "" : buf) + k;
-    d.textContent = buf;
-  };
-  var p = document.getElementById("MODU_OLIVETTI");
-  if (p) p.innerHTML = "<b>OLIVETTI P22</b><div id='OLI_DISP'>0</div><div class='oli-grid'>" +
-    ["7","8","9","/","4","5","6","*","1","2","3","-","C","0","=","+"].map(function(k) {
-      return "<button onclick='oliKey(\"" + k + "\")'>" + k + "</button>";
-    }).join("") + "</div>";
-})();
-</script>
-<!-- CM009 V4 ModuOlivetti -->
+  }
+  SelectObject(g, oldPen);
+  DeleteObject(gridPen);
+}
+static bool reg_004 = (CALL_MAP["004_GRID"] = mod_004_grid, true);
+// CM004 ModuGrid, V5 261207 03 32 MFB
+// =====
+    // +++++
+// OM005 ModuV4Cell, V5 261207 03 45 MFB
+struct V4Rec { const char *id, *nat, *xen, *nson, *xson; };
+V4Rec V4_DST[] = {
+  {"0001", "SALTE", "JUMPED", "salte_es.mp3", "jumped_en.mp3"},
+  {"0002", "ABRO",  "OPEN",   "abro_es.mp3",  "open_en.mp3"},
+  {"0003", "AGUA",  "WATER",  "agua_es.mp3",  "water_en.mp3"}
+};
+int V4_IDX = 0, V4_CHAN = 0; // 0=IDLE, 1=NATSON, 2=XENOSON
+bool V4_AUTO = false;
 
-<!-- OM010 V5 ModuImagemeRow1 -->
-<style>
-  #ROW1_IMAGEMES { position:absolute; top:24px; left:50%; transform:translateX(-50%); display:flex; gap:8px; justify-content:center; align-items:center; z-index:3; background:#FAF6EE; border:1px solid #000000; padding:4px 8px; box-sizing:border-box; }
-  .imgm-card { width:88px; text-align:center; border:1px solid #000000; background:#FFFFFF; padding:2px; cursor:pointer; box-sizing:border-box; }
-  .imgm-card.active { outline:2px solid #000000; background:#FAF6EE; }
-  .imgm-pic { width:80px; height:58px; object-fit:contain; display:block; margin:0 auto 2px; background:#FFFFFF; }
-  .imgm-cap { font:10px "IBM Plex Mono",monospace; font-weight:700; white-space:nowrap; overflow:hidden; }
-</style>
-<div id="ROW1_IMAGEMES"></div>
-<script>
-(function() {
-  var IMG_MAP = { "0001":"salte.jpg", "0002":"abro.jpg", "0003":"agua.jpg" };
-  var row = document.getElementById("ROW1_IMAGEMES");
-  document.getElementById("MODU_DESK").appendChild(row);
-  function fallbackCard(img, word) {
-    img.onerror = null;
-    var c = document.createElement("canvas"); c.width = 80; c.height = 58;
-    var g = c.getContext("2d"); g.fillStyle = "#FAF6EE"; g.fillRect(0, 0, 80, 58);
-    g.strokeStyle = "#000000"; g.strokeRect(1, 1, 78, 56);
-    g.fillStyle = "#000000"; g.font = "bold 11px monospace"; g.textAlign = "center";
-    g.fillText("Z1:" + word.toUpperCase(), 40, 33);
-    img.src = c.toDataURL("image/png");
-  }
-  window.renderRow1Imagemes = function() {
-    row.innerHTML = V4_DST.map(function(r, i) {
-      var file = r.img || IMG_MAP[r.id] || (r.nat.normalize("NFD").replace(/[\u0300-\u036f]/g, "") + ".jpg");
-      var src = /^https?:|^data:/.test(file) ? file : "https://storage.googleapis.com/noembalde/" + file;
-      return "<div class='imgm-card" + (i === v4Idx ? " active" : "") + "' onclick='v4Idx=" + i + ";renderV4(1);renderRow1Imagemes();'>" +
-        "<img class='imgm-pic' src='" + src + "' alt='" + r.nat + "' data-w='" + r.nat + "'>" +
-        "<div class='imgm-cap'>" + r.id + " " + r.nat.toUpperCase() + "</div></div>";
-    }).join("");
-    Array.prototype.forEach.call(row.querySelectorAll(".imgm-pic"), function(im) {
-      im.onerror = function() { fallbackCard(im, im.dataset.w || "Z1"); };
-    });
-  };
-  var baseRenderV4 = renderV4;
-  renderV4 = function(fire) { baseRenderV4(fire); renderRow1Imagemes(); };
-  renderRow1Imagemes();
-})();
-</script>
-<!-- CM010 V5 ModuImagemeRow1 -->
+void drawV4Box(HDC g, RECT r, const char* txt, bool inv) {
+  HBRUSH bg = CreateSolidBrush(inv ? RGB(0, 0, 0) : RGB(250, 246, 238));
+  HPEN pen = CreatePen(PS_SOLID, 1, RGB(0, 0, 0));
+  SelectObject(g, bg); SelectObject(g, pen);
+  Rectangle(g, r.left, r.top, r.right, r.bottom);
+  SetBkMode(g, TRANSPARENT);
+  SetTextColor(g, inv ? RGB(250, 246, 238) : RGB(0, 0, 0));
+  TextOutA(g, r.left + 8, r.top + 6, txt, lstrlenA(txt));
+  DeleteObject(bg); DeleteObject(pen);
+}
 
-<!-- OM011 V5 ModuPensum -->
-<style>
-  #MODU_PENSUM { width:136px; height:auto; padding:6px; }
-  .pen-step, .pen-row button { border:1px solid #000000; background:#FAF6EE; color:#000000; font:10px "IBM Plex Mono",monospace; font-weight:700; cursor:pointer; }
-  .pen-step { padding:3px 4px; margin-top:4px; }
-  .pen-step.on, .pen-row button.on { background:#000000; color:#FAF6EE; }
-  .pen-row { display:grid; grid-template-columns:repeat(3, 1fr); gap:2px; margin-top:5px; }
-  .pen-blind { width:100%; margin-top:4px; padding:3px 0; }
-</style>
-<script>
-(function() {
-  var blind = false, activeP = 3;
-  var STEPS = [
-    { n:1, lbl:"1. Z1 IMAGEME", fn:function() { blind = false; syncRow1Vis(); renderV4(0); } },
-    { n:2, lbl:"2. NATREME",    fn:function() { renderV4(0); } },
-    { n:3, lbl:"3. XENEME",     fn:function() { renderV4(0); } },
-    { n:4, lbl:"4. SONDEME",    fn:function() { renderV4(1); } }
-  ];
-  function syncRow1Vis() {
-    var r = document.getElementById("ROW1_IMAGEMES");
-    if (r) r.style.display = blind ? "none" : "grid";
-    var b = document.getElementById("PEN_BLIND_BTN");
-    if (b) { b.textContent = blind ? "MODE: BLIND" : "MODE: SIGHT"; b.classList.toggle("on", blind); }
+void mod_005_v4cell(HDC g) {
+  V4Rec& r = V4_DST[V4_IDX];
+  char hdr[48], natL[48], xenL[48];
+  wsprintfA(hdr, "V4:%s [SONDEME]", r.id);
+  wsprintfA(natL, "N: %s (%s)", r.nat, r.nson);
+  wsprintfA(xenL, "X: %s (%s)", r.xen, r.xson);
+  drawV4Box(g, {12, 86, 480, 114}, hdr, false);
+  drawV4Box(g, {484, 86, 646, 114}, "NATSON", V4_CHAN == 1);
+  drawV4Box(g, {650, 86, 813, 114}, "XENOSON", V4_CHAN == 2);
+  drawV4Box(g, {12, 122, 813, 210}, natL, false);
+  drawV4Box(g, {12, 218, 813, 306}, xenL, false);
+  const char* btns[5] = {"< PREV", "NAT", "XEN", "NEXT >", V4_AUTO ? "STOP" : "AUTO"};
+  for (int i = 0; i < 5; ++i) {
+    int x = 12 + i * 161;
+    drawV4Box(g, {x, 586, x + 157, 622}, btns[i], (i == 4 && V4_AUTO));
   }
-  window.setPensumPane = function(n) {
-    activeP = n;
-    if (typeof setRow1Panes === "function") setRow1Panes(n);
-    Array.prototype.forEach.call(document.querySelectorAll(".pen-pbtn"), function(el) {
-      el.classList.toggle("on", Number(el.dataset.p) === n);
-    });
-  };
-  window.setPensumStep = function(n) {
-    Array.prototype.forEach.call(document.querySelectorAll(".pen-step"), function(el) {
-      el.classList.toggle("on", Number(el.dataset.n) === n);
-    });
-    var s = STEPS[n - 1]; if (s) s.fn();
-  };
-  window.togglePensumBlind = function() { blind = !blind; syncRow1Vis(); };
-  var p = document.getElementById("MODU_PENSUM");
-  if (p) {
-    p.innerHTML = "<b>PENSUM V5</b>" +
-      STEPS.map(function(s) { return "<div class='pen-step' data-n='" + s.n + "' onclick='setPensumStep(" + s.n + ")'>" + s.lbl + "</div>"; }).join("") +
-      "<div class='pen-row'>" + [1,2,3].map(function(n) { return "<button class='pen-pbtn" + (n===3?" on":"") + "' data-p='" + n + "' onclick='setPensumPane(" + n + ")'>" + n + "P</button>"; }).join("") + "</div>" +
-      "<button id='PEN_BLIND_BTN' class='pen-step pen-blind' onclick='togglePensumBlind()'>MODE: SIGHT</button>";
-    setPensumStep(1);
-  }
-})();
-</script>
-<!-- CM011 V5 ModuPensum -->
+}
+static bool reg_005 = (CALL_MAP["005_V4CELL"] = mod_005_v4cell, true);
+// CM005 ModuV4Cell, V5 261207 03 45 MFB
+// - - - - -
+
+    
+// +++++  
+// OM∞ V5 ModuEnd, 261207 02 04 MFB
+int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR, int) {
+  WNDCLASSA wc = {0, WndProc, 0, 0, inst, 0, LoadCursor(0, IDC_ARROW), 0, 0, "SEA_V5"};
+  RegisterClassA(&wc);
+  HWND h = CreateWindowA("SEA_V5", "SEA~ALS V5", WS_OVERLAPPEDWINDOW|WS_VISIBLE, 20, 20, 841, 676, 0, 0, inst, 0);
+  MSG msg; while (GetMessage(&msg, 0, 0, 0)) { TranslateMessage(&msg); DispatchMessage(&msg); }
+  return 0;
+}
+// CM∞ V5 ModuEnd, 261207 02 04 MFB
+// +++++
   
-<!-- OM∞ V5 ModuEnd -->
-</body>
-</html>
-<!-- CM∞ V5 ModuEnd -->
