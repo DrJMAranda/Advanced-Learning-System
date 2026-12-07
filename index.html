@@ -1,5 +1,4 @@
-<!-- -->
-<!-- ==================== SIGNAGE: 0001-0050 ==================== -->
+<!-- OM000 CallMenu -->
 <!DOCTYPE html>
 <html>
 <head>
@@ -7,119 +6,74 @@
 <title>SEA~ALS — Office Station</title>
 <style>
   body { margin:0; background:#000000; }
-  #MODU_OFFICE { position:relative; width:1100px; height:850px; z-index:0; background:#FAF6EE; color:#000000; font:14px "IBM Plex Mono","Courier New",monospace; }
-  #MODU_CONTROL { position:absolute; top:8px; left:10px; }
+  #MODU_OFFICE { position:relative; width:825px; height:638px; z-index:0; background:#FAF6EE; color:#000000; font:14px "IBM Plex Mono","Courier New",monospace; }
+  #MODU_CONTROL { position:absolute; top:8px; left:10px; z-index:5; font-weight:700; }
 </style>
 </head>
 <body>
 <div id="MODU_OFFICE">
-  <div id="MODU_CONTROL">[MODU_CONTROL: IDLE]</div>
+  <div id="MODU_CONTROL">[CALL_MENU: IDLE]</div>
 </div>
 <script>
-// -------------------- open module MODU_CONTROL --------------------
 var target = "IDLE";
+var PECK_ORDER = ["DESK", "KAYT", "TABLE", "NAMEPLATE", "CARDEX", "OLIVETTI", "PENSUM", "IDLE"];
+var CALL_MAP = {
+  DESK:      function() { var i = document.getElementById("DESK_IMG"); if (i) i.style.display = "block"; },
+  KAYT:      function() { if (typeof renderV4 === "function") renderV4(1); },
+  TABLE:     function() { if (typeof openTable === "function") openTable(); },
+  NAMEPLATE: function() { if (typeof openNameplate === "function") openNameplate(); },
+  CARDEX:    function() { if (typeof openCardex === "function") openCardex(); },
+  OLIVETTI:  function() { if (typeof openOlivetti === "function") openOlivetti(); },
+  PENSUM:    function() { if (typeof openPensum === "function") openPensum(); },
+  IDLE:      function() { document.getElementById("MODU_CONTROL").textContent = "[CALL_MENU: IDLE]"; }
+};
 function gotobyname() {
-  switch (target) {
-    case "IDLE":
-      document.getElementById("MODU_CONTROL").textContent = "[MODU_CONTROL: IDLE]";
-      break;
-    default:
-      target = "IDLE";
-      gotobyname();
-  }
+  var key = (target || "IDLE").toUpperCase();
+  document.getElementById("MODU_CONTROL").textContent = "[CALL_MENU: " + key + "]";
+  if (CALL_MAP[key]) { CALL_MAP[key](); } else { target = "IDLE"; gotobyname(); }
 }
-// -------------------- close MODU_CONTROL --------------------
-// ---
-// ==================== open module MODU_OFFICE ====================
+function callNextPeck() {
+  var idx = PECK_ORDER.indexOf((target || "IDLE").toUpperCase());
+  target = PECK_ORDER[(idx + 1) % PECK_ORDER.length];
+  gotobyname();
+}
 window.onload = function() { target = "IDLE"; gotobyname(); };
-// ==================== close MODU_OFFICE ====================
 </script>
-<!-- -->
-<!-- ==================== SIGNAGE: 0051-0100 ==================== -->
-<!-- -------------------- open module MODU_DESK -------------------- -->
+<!-- CM000 CallMenu -->
+
+<!-- OM001 ModuDesk -->
 <style>
-  #MODU_DESK { position:absolute; left:190px; top:380px; width:720px; height:360px; z-index:1; background:#3E1F14; border:1px solid #000000; box-sizing:border-box; }
+  #MODU_DESK { position:absolute; left:142px; top:285px; width:540px; height:270px; z-index:1; background:#3E1F14; border:1px solid #000000; box-sizing:border-box; }
+  #MODU_DESK.skinned { border-color:transparent; background:transparent; }
   #DESK_GRAB { width:100%; height:18px; background:#FAF6EE; color:#000000; border-bottom:1px solid #000000; cursor:move; text-align:center; font:12px "IBM Plex Mono","Courier New",monospace; line-height:18px; user-select:none; }
-  #CUTOUT_SLOT { position:absolute; left:245px; top:110px; width:230px; height:140px; background:#FAF6EE; border:1px solid #000000; text-align:center; line-height:140px; }
+  #DESK_IMG { position:absolute; left:0; top:18px; width:100%; height:252px; object-fit:fill; z-index:0; pointer-events:none; display:none; }
+  #CUTOUT_SLOT { position:absolute; left:50%; transform:translateX(-50%); bottom:18px; width:195px; height:90px; background:#FAF6EE; border:1px solid #000000; box-sizing:border-box; text-align:center; line-height:90px; z-index:1; }
+  #MODU_DESK.skinned #CUTOUT_SLOT { border-color:transparent; }
   #DESK_POS_BOX { display:none; position:absolute; z-index:99; background:#FAF6EE; color:#000000; border:1px solid #000000; padding:6px; font:13px "IBM Plex Mono","Courier New",monospace; }
+  .pos-btn { background:#FAF6EE; color:#000000; border:1px solid #000000; padding:1px 5px; margin:2px 2px 0 0; cursor:pointer; font:12px "IBM Plex Mono","Courier New",monospace; }
 </style>
 <div id="MODU_DESK" oncontextmenu="return showDeskBox(event);">
   <div id="DESK_GRAB" onmousedown="dragDesk(event);">=== GRAB LINE: MODU_DESK (72x36 Z1) ===</div>
+  <img id="DESK_IMG" alt="Desk Anchor">
   <div id="CUTOUT_SLOT">[23&quot; CUTOUT SLOT]</div>
 </div>
 <div id="DESK_POS_BOX"></div>
 <script>
 document.getElementById("MODU_OFFICE").appendChild(document.getElementById("MODU_DESK"));
 document.getElementById("MODU_OFFICE").appendChild(document.getElementById("DESK_POS_BOX"));
-function getCutoutSlot() { var s = document.getElementById("CUTOUT_SLOT").getBoundingClientRect(); return { x: s.left, y: s.top, w: s.width, h: s.height }; }
-function dragDesk(e) {
-  if (e.button !== 0) return;
-  var d = document.getElementById("MODU_DESK"), ox = e.clientX - d.offsetLeft, oy = e.clientY - d.offsetTop;
-  document.onmousemove = function(m) { d.style.left = (m.clientX - ox) + "px"; d.style.top = (m.clientY - oy) + "px"; };
-  document.onmouseup = function() { document.onmousemove = null; document.onmouseup = null; };
-}
-function showDeskBox(e) {
-  e.preventDefault();
-  var d = document.getElementById("MODU_DESK"), b = document.getElementById("DESK_POS_BOX");
-  b.style.left = d.offsetLeft + "px"; b.style.top = (d.offsetTop - 34) + "px";
-  b.textContent = "MODU_DESK [X:" + d.offsetLeft + " Y:" + d.offsetTop + " | 72x36 Z1]";
-  b.style.display = (b.style.display === "block") ? "none" : "block";
-  return false;
-}
-</script>
-<!-- -------------------- close MODU_DESK -------------------- -->
-
- <!-- -->
-<!-- ==================== SIGNAGE: 0101-0150 ==================== -->
-<!-- -------------------- open module MODU_KAYT -------------------- -->
-<style>
-  #MODU_KAYT { position:absolute; left:245px; top:110px; width:230px; height:140px; z-index:2; background:#FAF6EE; color:#000000; border:1px solid #000000; box-sizing:border-box; font:12px "IBM Plex Mono","Courier New",monospace; }
-  #KAYT_GRAB { width:100%; height:16px; background:#000000; color:#FAF6EE; cursor:move; text-align:center; line-height:16px; user-select:none; }
-  #KAYT_SCREEN { padding:6px; text-align:center; }
-  #KAYT_POS_BOX { display:none; position:absolute; z-index:99; background:#FAF6EE; color:#000000; border:1px solid #000000; padding:6px; font:13px "IBM Plex Mono","Courier New",monospace; }
-</style>
-<div id="MODU_KAYT" oncontextmenu="return showKaytBox(event);">
-  <div id="KAYT_GRAB" onmousedown="dragKayt(event);">=== KAY-T 23&quot; (Z2) ===</div>
-  <div id="KAYT_SCREEN">[KAY-T: STANDBY | 25 FPS]</div>
-</div>
-<div id="KAYT_POS_BOX"></div>
-<script>
-document.getElementById("MODU_DESK").appendChild(document.getElementById("MODU_KAYT"));
-document.getElementById("MODU_OFFICE").appendChild(document.getElementById("KAYT_POS_BOX"));
-function dragKayt(e) {
-  if (e.button !== 0) return;
-  var k = document.getElementById("MODU_KAYT"), ox = e.clientX - k.offsetLeft, oy = e.clientY - k.offsetTop;
-  document.onmousemove = function(m) { k.style.left = (m.clientX - ox) + "px"; k.style.top = (m.clientY - oy) + "px"; };
-  document.onmouseup = function() { document.onmousemove = null; document.onmouseup = null; };
-}
-function showKaytBox(e) {
-  e.preventDefault(); e.stopPropagation();
-  var k = document.getElementById("MODU_KAYT"), b = document.getElementById("KAYT_POS_BOX");
-  b.style.left = (k.parentElement.offsetLeft + k.offsetLeft) + "px"; b.style.top = (k.parentElement.offsetTop + k.offsetTop - 32) + "px";
-  b.textContent = "MODU_KAYT [X:" + k.offsetLeft + " Y:" + k.offsetTop + " | 23in Z2]";
-  b.style.display = (b.style.display === "block") ? "none" : "block";
-  return false;
-}
-</script>
-<!-- -------------------- close MODU_KAYT -------------------- --> 
-
-<!-- -->
-<!-- ==================== SIGNAGE: 0201-0250 ==================== -->
-<!-- -------------------- open module MODU_RUNWAY -------------------- -->
-<style>
-  #DESK_IMG { position:absolute; left:0; top:18px; width:100%; height:342px; object-fit:fill; z-index:0; pointer-events:none; display:none; }
-  #CUTOUT_SLOT { z-index:1; }
-  .pos-btn { background:#FAF6EE; color:#000000; border:1px solid #000000; padding:1px 5px; margin:2px 2px 0 0; cursor:pointer; font:12px "IBM Plex Mono","Courier New",monospace; }
-</style>
-<img id="DESK_IMG" alt="Desk Anchor">
-<script>
-document.getElementById("MODU_DESK").insertBefore(document.getElementById("DESK_IMG"), document.getElementById("CUTOUT_SLOT"));
 function setDeskImg(src) { var i = document.getElementById("DESK_IMG"); if (src) { i.src = src; i.style.display = "block"; } }
+function getCutoutSlot() { var s = document.getElementById("CUTOUT_SLOT").getBoundingClientRect(); return { x: s.left, y: s.top, w: s.width, h: s.height }; }
+</script>
+<!-- CM001 ModuDesk -->
+
+<!-- OM002 ModuRunway -->
+<script>
 var FLOOR_Z1 = [document.getElementById("MODU_DESK")];
 function regFloorZ1(el) { if (FLOOR_Z1.indexOf(el) === -1) FLOOR_Z1.push(el); }
 function moveFloorZ1(el, nx, ny) {
-  nx = Math.max(0, Math.min(1100 - el.offsetWidth, nx)); ny = Math.max(28, Math.min(850 - el.offsetHeight, ny));
-  var w = el.offsetWidth, h = el.offsetHeight, cx = nx, cy = el.offsetHeight ? ny : ny;
+  nx = Math.max(0, Math.min(825 - el.offsetWidth, nx));
+  ny = Math.max(28, Math.min(638 - el.offsetHeight, ny));
+  var w = el.offsetWidth, h = el.offsetHeight, cx = nx, cy = ny;
   for (var i = 0; i < FLOOR_Z1.length; i++) {
     var o = FLOOR_Z1[i]; if (o === el) continue;
     var ox = o.offsetLeft, oy = o.offsetTop, ow = o.offsetWidth, oh = o.offsetHeight;
@@ -128,267 +82,96 @@ function moveFloorZ1(el, nx, ny) {
   }
   el.style.left = cx + "px"; el.style.top = cy + "px";
 }
-dragDesk = function(e) {
+function dragDesk(e) {
   if (e.button !== 0) return;
   var d = document.getElementById("MODU_DESK"), ox = e.clientX - d.offsetLeft, oy = e.clientY - d.offsetTop;
   document.onmousemove = function(m) { moveFloorZ1(d, m.clientX - ox, m.clientY - oy); };
   document.onmouseup = function() { document.onmousemove = null; document.onmouseup = null; };
-};
-showDeskBox = function(e) {
+}
+function showDeskBox(e) {
   if (e) e.preventDefault();
   var d = document.getElementById("MODU_DESK"), b = document.getElementById("DESK_POS_BOX");
   b.style.left = d.offsetLeft + "px"; b.style.top = Math.max(28, d.offsetTop - 56) + "px";
-  b.innerHTML = "MODU_DESK [X:" + d.offsetLeft + " Y:" + d.offsetTop + "]<br>" +
+  b.innerHTML = "MODU_DESK [X:" + d.offsetLeft + " Y:" + d.offsetTop + " | DST:" + (window.DST_IMG ? DST_IMG.length : 0) + "]<br>" +
     "<button class='pos-btn' onclick='nudgeDesk(-10,0)'>&lt;</button><button class='pos-btn' onclick='nudgeDesk(10,0)'>&gt;</button>" +
     "<button class='pos-btn' onclick='nudgeDesk(0,-10)'>^</button><button class='pos-btn' onclick='nudgeDesk(0,10)'>v</button>" +
-    "<button class='pos-btn' onclick='moveFloorZ1(document.getElementById(\"MODU_DESK\"),190,380);showDeskBox()'>CENTER</button>" +
+    "<button class='pos-btn' onclick='moveFloorZ1(document.getElementById(\"MODU_DESK\"),142,285);showDeskBox()'>CENTER</button>" +
+    "<button class='pos-btn' onclick='if(window.callNextPeck)callNextPeck();showDeskBox()'>PECK</button>" +
+    "<button class='pos-btn' onclick='if(window.loadAlles)loadAlles();showDeskBox()'>ALLES</button>" +
     "<button class='pos-btn' onclick='document.getElementById(\"DESK_POS_BOX\").style.display=\"none\"'>X</button>";
   b.style.display = "block"; return false;
-};
+}
 function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveFloorZ1(d, d.offsetLeft + dx, d.offsetTop + dy); showDeskBox(); }
 </script>
-<!-- -------------------- close MODU_RUNWAY -------------------- -->  
+<!-- CM002 ModuRunway -->
 
-  
-<!-- -->
-<!-- ==================== SIGNAGE: 0251-0300 ==================== -->
-<!-- -------------------- open module MODU_KAYT_ALIGN ------------------ -->
-<style>
-  /* Shift the 23" cutout to align with the forward 5" ergonomic offset (approx. 24px from bottom @ scale) */
-  #CUTOUT_SLOT {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: 24px; /* Move slot forward to 5" equivalent from the sitter's edge */
-    width: 260px; /* Scaled width of the 23" transparent plate */
-    height: 120px; /* Scaled height */
-    border: 1px solid #000000;
-    box-shadow: inset 0 0 4px rgba(0,0,0,0.4);
-    z-index: 1;
-  }
-  /* Ensure the display layer matches the exact same forward POV boundary */
-  #MODU_KAYT {
-    width: 260px;
-    height: 120px;
-  }
-</style>
+<!-- OM003 ModuDstLocal -->
 <script>
-  // Ensure visual asset is bound to our precise forward coordinate
-  setDeskImg("image_4.png");
-</script>
-<!-- -------------------- close MODU_KAYT_ALIGN ----------------- -->  
-
-<!-- -->
-<!-- ==================== SIGNAGE: 0351-0400 ==================== -->
-<!-- -------------------- open module MODU_DESK_SKIN ------------------ -->
-<style>
-  #DESK_IMG { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: 0; pointer-events: none; }
-  #MODU_DESK.skinned { border-color: transparent; background: transparent; }
-  #MODU_DESK.skinned #CUTOUT_SLOT { border-color: transparent; box-shadow: none; }
-  #MODU_KAYT { background: rgba(250, 246, 238, 0.88); }
-</style>
-<script>
-  (function() {
-    var img = document.getElementById("DESK_IMG");
-    var desk = document.getElementById("MODU_DESK");
-    img.onload = function() { img.style.display = "block"; desk.classList.add("skinned"); };
-    setDeskImg("desk_walnut.jpg");
-  })();
-</script>
-<!-- -------------------- close MODU_DESK_SKIN ----------------- -->  
-
-<!-- -->
-<!-- ==================== SIGNAGE: 0401-0450 ==================== -->
-<!-- -------------------- open module MODU_HOROPTER_LOCK ------------------ -->
-<style>
-  #MODU_KAYT { top: auto !important; left: 50% !important; bottom: 24px !important; transform: translateX(-50%); width: 260px; height: 120px; box-sizing: border-box; }
-  #CUTOUT_SLOT { box-sizing: border-box; }
-</style>
-<input type="file" id="DESK_FILE" accept="image/*" style="display:none" onchange="if(this.files[0])setDeskImg(URL.createObjectURL(this.files[0]))">
-<script>
-  document.getElementById("DESK_IMG").onerror = function() { this.style.display = "none"; };
-  var origBox = showDeskBox;
-  showDeskBox = function(e) {
-    origBox(e);
-    var b = document.getElementById("DESK_POS_BOX");
-    if (!b.querySelector(".img-pick")) b.innerHTML += "<button class='pos-btn img-pick' onclick='document.getElementById(\"DESK_FILE\").click()'>IMG</button>";
-    return false;
-  };
-</script>
-<!-- -------------------- close MODU_HOROPTER_LOCK ----------------- -->  
-
-<!-- -->
-<!-- ==================== SIGNAGE: 0501-0550 ==================== -->
-<!-- -------------------- open module MODU_CALL_ORDER ------------------ -->
-<script>
-  // Main menu pecking order: caller resolves name only; DST_IMG resolves storage location
-  var PECK_ORDER = ["DESK", "KAYT", "TABLE", "NAMEPLATE", "CARDEX", "OLIVETTI", "PENSUM", "IDLE"];
-  var CALL_MAP = {
-    DESK:      function() { var i = document.getElementById("DESK_IMG"); if (i) i.style.display = "block"; },
-    KAYT:      function() { document.getElementById("KAYT_SCREEN").textContent = "[KAY-T: ACTIVE | 25 FPS]"; },
-    TABLE:     function() { return typeof openTable === "function" ? openTable() : null; },
-    NAMEPLATE: function() { return typeof openNameplate === "function" ? openNameplate() : null; },
-    CARDEX:    function() { return typeof openCardex === "function" ? openCardex() : null; },
-    OLIVETTI:  function() { return typeof openOlivetti === "function" ? openOlivetti() : null; },
-    PENSUM:    function() { return typeof openPensum === "function" ? openPensum() : null; },
-    IDLE:      function() { document.getElementById("MODU_CONTROL").textContent = "[MODU_CONTROL: IDLE]"; }
-  };
-  var baseGoto = gotobyname;
-  gotobyname = function() {
-    var key = (target || "IDLE").toUpperCase();
-    document.getElementById("MODU_CONTROL").textContent = "[MODU_CONTROL: " + key + "]";
-    if (CALL_MAP[key]) { CALL_MAP[key](); } else { target = "IDLE"; baseGoto(); }
-  };
-  function callNextPeck() {
-    var idx = PECK_ORDER.indexOf((target || "IDLE").toUpperCase());
-    target = PECK_ORDER[(idx + 1) % PECK_ORDER.length];
-    gotobyname();
-  }
-</script>
-<!-- -------------------- close MODU_CALL_ORDER ----------------- -->  
-
-<!-- -->
-<!-- ==================== SIGNAGE: 0551-0600 ==================== -->
-<!-- -------------------- open module MODU_SWEEP_MINES ------------------ -->
-<script>
-  (function() {
-    var f = document.getElementById("DESK_FILE"); if (f) f.remove();
-    showDeskBox = function(e) {
-      if (e) e.preventDefault();
-      var d = document.getElementById("MODU_DESK"), b = document.getElementById("DESK_POS_BOX");
-      b.style.left = d.offsetLeft + "px"; b.style.top = Math.max(28, d.offsetTop - 56) + "px";
-      b.innerHTML = "MODU_DESK [X:" + d.offsetLeft + " Y:" + d.offsetTop + " | DST:" + (window.DST_IMG ? DST_IMG.length : 0) + "]<br>" +
-        "<button class='pos-btn' onclick='nudgeDesk(-10,0)'>&lt;</button><button class='pos-btn' onclick='nudgeDesk(10,0)'>&gt;</button>" +
-        "<button class='pos-btn' onclick='nudgeDesk(0,-10)'>^</button><button class='pos-btn' onclick='nudgeDesk(0,10)'>v</button>" +
-        "<button class='pos-btn' onclick='moveFloorZ1(document.getElementById(\"MODU_DESK\"),190,380);showDeskBox()'>CENTER</button>" +
-        "<button class='pos-btn' onclick='if(window.callNextPeck)callNextPeck();showDeskBox()'>PECK</button>" +
-        "<button class='pos-btn' onclick='if(window.loadAlles)loadAlles();showDeskBox()'>ALLES</button>" +
-        "<button class='pos-btn' onclick='document.getElementById(\"DESK_POS_BOX\").style.display=\"none\"'>X</button>";
-      b.style.display = "block"; return false;
-    };
-  })();
-</script>
-<!-- -------------------- close MODU_SWEEP_MINES ----------------- -->  
-
-<!-- -->
-<!-- ==================== SIGNAGE: 0601-0650 ==================== -->
-<!-- -------------------- open module MODU_DST_LOCAL ------------------ -->
-<style>
-  #CUTOUT_SLOT { top: auto !important; bottom: 24px !important; height: 120px !important; line-height: 120px !important; }
-  #DESK_IMG { top: 18px !important; height: 342px !important; }
-</style>
-<script>
-  var DST_IMG = [
-    "00000001DESK_IMG      desk_walnut.jpg",
-    "00000002TABLE_IMG     table_walnut.jpg",
-    "00000003NAMEPLATE_IMG nameplate_brass.jpg",
-    "00000004CARDEX_IMG    cardex_wood.jpg",
-    "00000005OLIVETTI_IMG  olivetti_p22.jpg",
-    "00000006PENSUM_IMG    pensum_pad.jpg"
-  ];
-  function loadAlles() {
-    for (var i = 0; i < DST_IMG.length; i++) {
-      var slot = DST_IMG[i].slice(8, 22).trim(), src = DST_IMG[i].slice(22).trim(), el = document.getElementById(slot);
-      if (!el) continue;
-      if (slot === "DESK_IMG") el.onerror = function() {
-        this.onerror = null;
-        var c = document.createElement("canvas"); c.width = 720; c.height = 342;
-        var g = c.getContext("2d"); g.fillStyle = "#4A2C18"; g.fillRect(0, 0, 720, 342);
-        for (var y = 0; y < 342; y += 2) { g.fillStyle = (y % 4 === 0) ? "#3B2212" : "#56341E"; g.fillRect(0, y, 720, 1); }
-        g.fillStyle = "rgba(250,246,238,0.22)"; g.fillRect(230, 198, 260, 120);
-        g.strokeStyle = "#1E1108"; g.lineWidth = 2; g.strokeRect(230, 198, 260, 120);
-        setDeskImg(c.toDataURL("image/png"));
-      };
-      setDeskImg(src);
-    }
-  }
-  loadAlles();
-</script>
-<!-- -------------------- close MODU_DST_LOCAL ----------------- --> 
-
-<!-- -->
-<!-- ==================== SIGNAGE: 0651-0700 ==================== -->
-<!-- -------------------- open module MODU_FIT_100 ------------------ -->
-<style>
-  #MODU_OFFICE { width: 825px !important; height: 638px !important; }
-  #MODU_DESK { left: 142px; top: 285px; width: 540px !important; height: 270px !important; }
-  #DESK_IMG { top: 18px !important; height: 252px !important; }
-  #CUTOUT_SLOT, #MODU_KAYT { width: 195px !important; height: 90px !important; bottom: 18px !important; line-height: 90px !important; }
-</style>
-<script>
-  moveFloorZ1 = function(el, nx, ny) {
-    nx = Math.max(0, Math.min(825 - el.offsetWidth, nx)); ny = Math.max(28, Math.min(638 - el.offsetHeight, ny));
-    var w = el.offsetWidth, h = el.offsetHeight, cx = nx, cy = ny;
-    for (var i = 0; i < FLOOR_Z1.length; i++) {
-      var o = FLOOR_Z1[i]; if (o === el) continue;
-      var ox = o.offsetLeft, oy = o.offsetTop, ow = o.offsetWidth, oh = o.offsetHeight;
-      if (cx < ox + ow + 1 && cx + w + 1 > ox && el.offsetTop < oy + oh + 1 && el.offsetTop + h + 1 > oy) cx = el.offsetLeft;
-      if (cx < ox + ow + 1 && cx + w + 1 > ox && cy < oy + oh + 1 && cy + h + 1 > oy) cy = el.offsetTop;
-    }
-    el.style.left = cx + "px"; el.style.top = cy + "px";
-  };
-  var desk = document.getElementById("MODU_DESK"); desk.style.left = "142px"; desk.style.top = "285px";
+var DST_IMG = [
+  "00000001DESK_IMG      desk_walnut.jpg",
+  "00000002TABLE_IMG     table_walnut.jpg",
+  "00000003NAMEPLATE_IMG nameplate_brass.jpg",
+  "00000004CARDEX_IMG    cardex_wood.jpg",
+  "00000005OLIVETTI_IMG  olivetti_p22.jpg",
+  "00000006PENSUM_IMG    pensum_pad.jpg"
+];
+function paintWalnutFallback() {
   var c = document.createElement("canvas"); c.width = 540; c.height = 252;
   var g = c.getContext("2d"); g.fillStyle = "#4A2C18"; g.fillRect(0, 0, 540, 252);
   for (var y = 0; y < 252; y += 2) { g.fillStyle = (y % 4 === 0) ? "#3B2212" : "#56341E"; g.fillRect(0, y, 540, 1); }
   g.fillStyle = "rgba(250,246,238,0.22)"; g.fillRect(172, 144, 195, 90);
   g.strokeStyle = "#1E1108"; g.lineWidth = 2; g.strokeRect(172, 144, 195, 90);
   setDeskImg(c.toDataURL("image/png"));
+  document.getElementById("MODU_DESK").classList.add("skinned");
+}
+function loadAlles() {
+  var img = document.getElementById("DESK_IMG");
+  img.onload = function() { img.style.display = "block"; document.getElementById("MODU_DESK").classList.add("skinned"); };
+  img.onerror = function() { this.onerror = null; paintWalnutFallback(); };
+  setDeskImg(DST_IMG[0].slice(22).trim());
+}
+loadAlles();
 </script>
-<!-- -------------------- close MODU_FIT_100 ----------------- -->  
+<!-- CM003 ModuDstLocal -->
 
-!-- -->
-<!-- ==================== SIGNAGE: 0701-0750 ==================== -->
-<!-- -------------------- open module MODU_V4_CELL ------------------ -->
+<!-- OM004 ModuKayt -->
 <style>
-  #KAYT_SCREEN { padding:2px; font:11px "IBM Plex Mono","Courier New",monospace; line-height:1.15; }
+  #MODU_KAYT { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); width:195px; height:90px; z-index:2; background:rgba(250,246,238,0.92); color:#000000; border:1px solid #000000; box-sizing:border-box; font:12px "IBM Plex Mono","Courier New",monospace; }
+  #MODU_KAYT.zoomed { width:390px !important; height:180px !important; bottom:18px !important; z-index:20 !important; box-shadow:0 0 0 2px #000000; }
+  #KAYT_GRAB { width:100%; height:16px; background:#000000; color:#FAF6EE; cursor:pointer; text-align:center; line-height:16px; user-select:none; }
+  #KAYT_SCREEN { padding:2px; font:11px "IBM Plex Mono","Courier New",monospace; line-height:1.15; text-align:center; }
+  #KAYT_POS_BOX { display:none; position:absolute; z-index:99; background:#FAF6EE; color:#000000; border:1px solid #000000; padding:6px; font:13px "IBM Plex Mono","Courier New",monospace; }
+</style>
+<div id="MODU_KAYT" oncontextmenu="return showKaytBox(event);">
+  <div id="KAYT_GRAB" ondblclick="document.getElementById('MODU_KAYT').classList.toggle('zoomed');">=== KAY-T 23&quot; (Z2 | DBL-ZOOM) ===</div>
+  <div id="KAYT_SCREEN">[KAY-T: STANDBY | 25 FPS]</div>
+</div>
+<div id="KAYT_POS_BOX"></div>
+<script>
+document.getElementById("MODU_DESK").appendChild(document.getElementById("MODU_KAYT"));
+document.getElementById("MODU_OFFICE").appendChild(document.getElementById("KAYT_POS_BOX"));
+function showKaytBox(e) {
+  e.preventDefault(); e.stopPropagation();
+  var k = document.getElementById("MODU_KAYT"), b = document.getElementById("KAYT_POS_BOX");
+  b.style.left = (k.parentElement.offsetLeft + k.offsetLeft - 97) + "px";
+  b.style.top = (k.parentElement.offsetTop + k.offsetTop - 32) + "px";
+  b.textContent = "MODU_KAYT [HOROPTER LOCKED | 23in Z2]";
+  b.style.display = (b.style.display === "block") ? "none" : "block";
+  return false;
+}
+</script>
+<!-- CM004 ModuKayt -->
+
+<!-- OM005 ModuV4Cell -->
+<style>
   .v4-bar { display:flex; justify-content:space-between; border-bottom:1px solid #000; padding-bottom:1px; margin-bottom:2px; font-weight:700; }
   .v4-grid { display:grid; grid-template-columns:56px 1fr; gap:3px; align-items:center; text-align:left; }
   .v4-img { width:54px; height:42px; border:1px solid #000; object-fit:contain; background:#FFF; }
   .v4-lbl { font-weight:700; white-space:nowrap; overflow:hidden; }
   .v4-on { background:#000; color:#FAF6EE; padding:0 2px; }
-  .v4-btns { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:2px; margin-top:3px; }
+  .v4-btns { display:grid; grid-template-columns:repeat(5, 1fr); gap:2px; margin-top:3px; }
   .v4-btns button { background:#FAF6EE; color:#000; border:1px solid #000; font:10px "IBM Plex Mono",monospace; font-weight:700; cursor:pointer; padding:1px 0; }
-</style>
-<script>
-  var V4_DST = [
-    { id:"0001", img:"https://storage.googleapis.com/noembalde/salte.jpg", nat:"salté", xen:"jumped", nson:"salte_es.mp3", xson:"jumped_en.mp3" },
-    { id:"0002", img:"https://storage.googleapis.com/noembalde/abro.jpg",  nat:"abro",  xen:"open",   nson:"abro_es.mp3",  xson:"open_en.mp3"   },
-    { id:"0003", img:"https://storage.googleapis.com/noembalde/agua.jpg",  nat:"agua",  xen:"water",  nson:"agua_es.mp3",  xson:"water_en.mp3"  }
-  ];
-  var v4Idx = 0, v4Audio = new Audio(), v4Tmr = null;
-  function v4Play(ch, cb) {
-    var r = V4_DST[v4Idx], isN = (ch === "NAT");
-    document.getElementById("V4_NB").className = isN ? "v4-on" : "";
-    document.getElementById("V4_XB").className = !isN ? "v4-on" : "";
-    v4Audio.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel();
-    function done() { setTimeout(function() { document.getElementById("V4_NB").className = ""; document.getElementById("V4_XB").className = ""; if (cb) cb(); }, 40); }
-    v4Audio.onended = done; v4Audio.src = "https://storage.googleapis.com/noembalde/" + (isN ? r.nson : r.xson);
-    v4Audio.play().catch(function() {
-      if ("speechSynthesis" in window) { var u = new SpeechSynthesisUtterance(isN ? r.nat : r.xen); u.lang = isN ? "es-US" : "en-US"; u.onend = done; u.onerror = done; speechSynthesis.speak(u); } else done();
-    });
-  }
-  function renderV4(fire) {
-    var r = V4_DST[v4Idx]; if (v4Tmr) clearTimeout(v4Tmr);
-    document.getElementById("KAYT_SCREEN").innerHTML =
-      "<div class='v4-bar'><span>V4:" + r.id + "</span><span id='V4_NB'>NATSON</span><span id='V4_XB'>XENOSON</span></div>" +
-      "<div class='v4-grid'><img class='v4-img' src='" + r.img + "' alt='Z1'><div><div class='v4-lbl'>N:" + r.nat.toUpperCase() + "</div><div class='v4-lbl'>X:" + r.xen.toUpperCase() + "</div></div></div>" +
-      "<div class='v4-btns'><button onclick='v4Idx=(v4Idx+V4_DST.length-1)%V4_DST.length;renderV4(1)'>&lt;</button><button onclick='v4Play(\"NAT\")'>NAT</button><button onclick='v4Play(\"XEN\")'>XEN</button><button onclick='v4Idx=(v4Idx+1)%V4_DST.length;renderV4(1)'>&gt;</button></div>";
-    if (fire) v4Tmr = setTimeout(function() { v4Play("NAT", function() { v4Tmr = setTimeout(function() { v4Play("XEN"); }, 200); }); }, 120);
-  }
-  CALL_MAP.KAYT = function() { renderV4(1); };
-  renderV4(0);
-</script>
-<!-- -------------------- close MODU_V4_CELL ----------------- -->
-
-<!-- -->
-<!-- ==================== SIGNAGE: 0801-0850 ==================== -->
-<!-- -------------------- open module MODU_KAYT_ZOOM ------------------ -->
-<style>
-  #MODU_KAYT.zoomed {
-    width:390px !important; height:180px !important; bottom:18px !important; z-index:20 !important;
-    box-shadow:0 0 0 2px #000000;
-  }
+  .v4-btns button.auto-on { background:#000000; color:#FAF6EE; }
   #MODU_KAYT.zoomed .v4-bar { font-size:13px; padding:2px 4px; }
   #MODU_KAYT.zoomed .v4-grid { grid-template-columns:110px 1fr; gap:8px; padding:6px 4px; }
   #MODU_KAYT.zoomed .v4-img { width:106px; height:86px; }
@@ -396,19 +179,46 @@ function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveF
   #MODU_KAYT.zoomed .v4-btns button { height:24px; font-size:12px; }
 </style>
 <script>
-  document.getElementById("KAYT_GRAB").ondblclick = function() {
-    document.getElementById("MODU_KAYT").classList.toggle("zoomed");
-  };
+var V4_DST = [
+  { id:"0001", img:"https://storage.googleapis.com/noembalde/salte.jpg", nat:"salté", xen:"jumped", nson:"salte_es.mp3", xson:"jumped_en.mp3" },
+  { id:"0002", img:"https://storage.googleapis.com/noembalde/abro.jpg",  nat:"abro",  xen:"open",   nson:"abro_es.mp3",  xson:"open_en.mp3"   },
+  { id:"0003", img:"https://storage.googleapis.com/noembalde/agua.jpg",  nat:"agua",  xen:"water",  nson:"agua_es.mp3",  xson:"water_en.mp3"  }
+];
+var v4Idx = 0, v4Audio = new Audio(), v4Tmr = null, v4Auto = false, v4LoopTmr = null;
+function v4Play(ch, cb) {
+  var r = V4_DST[v4Idx], isN = (ch === "NAT");
+  document.getElementById("V4_NB").className = isN ? "v4-on" : "";
+  document.getElementById("V4_XB").className = !isN ? "v4-on" : "";
+  v4Audio.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel();
+  function done() {
+    setTimeout(function() {
+      document.getElementById("V4_NB").className = ""; document.getElementById("V4_XB").className = "";
+      if (cb) cb();
+      if (v4Auto && !isN) { v4LoopTmr = setTimeout(function() { if (v4Auto) { v4Idx = (v4Idx + 1) % V4_DST.length; renderV4(1); } }, 600); }
+    }, 40);
+  }
+  v4Audio.onended = done; v4Audio.src = "https://storage.googleapis.com/noembalde/" + (isN ? r.nson : r.xson);
+  v4Audio.play().catch(function() {
+    if ("speechSynthesis" in window) { var u = new SpeechSynthesisUtterance(isN ? r.nat : r.xen); u.lang = isN ? "es-US" : "en-US"; u.onend = done; u.onerror = done; speechSynthesis.speak(u); } else done();
+  });
+}
+function renderV4(fire) {
+  var r = V4_DST[v4Idx]; if (v4Tmr) clearTimeout(v4Tmr);
+  document.getElementById("KAYT_SCREEN").innerHTML =
+    "<div class='v4-bar'><span>V4:" + r.id + "</span><span id='V4_NB'>NATSON</span><span id='V4_XB'>XENOSON</span></div>" +
+    "<div class='v4-grid'><img class='v4-img' src='" + r.img + "' alt='Z1'><div><div class='v4-lbl'>N:" + r.nat.toUpperCase() + "</div><div class='v4-lbl'>X:" + r.xen.toUpperCase() + "</div></div></div>" +
+    "<div class='v4-btns'><button onclick='v4Idx=(v4Idx+V4_DST.length-1)%V4_DST.length;renderV4(1)'>&lt;</button><button onclick='v4Play(\"NAT\")'>NAT</button><button onclick='v4Play(\"XEN\")'>XEN</button><button onclick='v4Idx=(v4Idx+1)%V4_DST.length;renderV4(1)'>&gt;</button><button class='" + (v4Auto ? "auto-on" : "") + "' onclick='v4Auto=!v4Auto;if(v4LoopTmr)clearTimeout(v4LoopTmr);renderV4(v4Auto?1:0)'>" + (v4Auto ? "STOP" : "AUTO") + "</button></div>";
+  if (fire) v4Tmr = setTimeout(function() { v4Play("NAT", function() { v4Tmr = setTimeout(function() { v4Play("XEN"); }, 200); }); }, 120);
+}
+renderV4(0);
 </script>
-<!-- -------------------- close MODU_KAYT_ZOOM ----------------- -->
+<!-- CM005 ModuV4Cell -->
 
-<!-- -->
-<!-- ==================== SIGNAGE: 0901-0950 ==================== -->
-<!-- -------------------- open module MODU_INSTRUMENTS ------------------ -->
+<!-- OM006 ModuInstruments -->
 <style>
   .inst-panel { display:none; position:absolute; background:#FAF6EE; color:#000000; border:1px solid #000000; padding:6px 8px; font:12px "IBM Plex Mono",monospace; z-index:10; box-sizing:border-box; }
   #MODU_NAMEPLATE { left:312px; top:242px; width:200px; text-align:center; font-weight:700; }
-  #MODU_CARDEX    { left:20px;  top:300px; width:110px; height:95px; }
+  #MODU_CARDEX    { left:20px;  top:300px; width:110px; height:95px; cursor:pointer; }
   #MODU_OLIVETTI  { left:20px;  top:410px; width:110px; height:120px; }
   #MODU_PENSUM    { left:695px; top:300px; width:110px; height:230px; }
 </style>
@@ -417,21 +227,19 @@ function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveF
 <div id="MODU_OLIVETTI"  class="inst-panel"><b>OLIVETTI P22</b><br>[20x20 Em Grid]<br>Locked</div>
 <div id="MODU_PENSUM"    class="inst-panel"><b>PENSUM</b><br>1. Z1 Imageme<br>2. Natreme<br>3. Xeneme<br>4. Natson/Xenoson</div>
 <script>
-  ["MODU_NAMEPLATE","MODU_CARDEX","MODU_OLIVETTI","MODU_PENSUM"].forEach(function(id) {
-    document.getElementById("MODU_OFFICE").appendChild(document.getElementById(id));
-  });
-  function toggleInst(id) { var e = document.getElementById(id); e.style.display = (e.style.display === "block") ? "none" : "block"; }
-  function openNameplate() { toggleInst("MODU_NAMEPLATE"); }
-  function openCardex()    { toggleInst("MODU_CARDEX"); }
-  function openOlivetti()  { toggleInst("MODU_OLIVETTI"); }
-  function openPensum()    { toggleInst("MODU_PENSUM"); }
-  function openTable()     { ["MODU_NAMEPLATE","MODU_CARDEX","MODU_OLIVETTI","MODU_PENSUM"].forEach(function(id) { document.getElementById(id).style.display = "block"; }); }
+["MODU_NAMEPLATE","MODU_CARDEX","MODU_OLIVETTI","MODU_PENSUM"].forEach(function(id) {
+  document.getElementById("MODU_OFFICE").appendChild(document.getElementById(id));
+});
+function toggleInst(id) { var e = document.getElementById(id); e.style.display = (e.style.display === "block") ? "none" : "block"; }
+function openNameplate() { toggleInst("MODU_NAMEPLATE"); }
+function openCardex()    { toggleInst("MODU_CARDEX"); }
+function openOlivetti()  { toggleInst("MODU_OLIVETTI"); }
+function openPensum()    { toggleInst("MODU_PENSUM"); }
+function openTable()     { ["MODU_NAMEPLATE","MODU_CARDEX","MODU_OLIVETTI","MODU_PENSUM"].forEach(function(id) { document.getElementById(id).style.display = "block"; }); }
 </script>
-<!-- -------------------- close MODU_INSTRUMENTS ----------------- -->
+<!-- CM006 ModuInstruments -->
 
-<!-- -->
-<!-- ==================== SIGNAGE: 0951-1000 ==================== -->
-<!-- -------------------- open module MODU_CSV_LOADER ------------------ -->
+<!-- OM007 ModuCsvLoader -->
 <style>
   #CSV_BOX { display:none; position:absolute; left:142px; top:32px; width:540px; background:#FAF6EE; color:#000000; border:2px solid #000000; padding:6px; z-index:50; font:12px "IBM Plex Mono",monospace; box-sizing:border-box; }
   #CSV_IN { width:100%; height:72px; background:#FFFFFF; color:#000000; border:1px solid #000000; font:11px "IBM Plex Mono",monospace; box-sizing:border-box; }
@@ -448,66 +256,21 @@ function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveF
   </div>
 </div>
 <script>
-  document.getElementById("MODU_OFFICE").appendChild(document.getElementById("CSV_BOX"));
-  document.getElementById("MODU_CARDEX").onclick = function() { document.getElementById("CSV_BOX").style.display = "block"; };
-  function loadV4Csv() {
-    var lines = document.getElementById("CSV_IN").value.trim().split(/\r?\n/), out = [];
-    for (var i = 0; i < lines.length; i++) {
-      var c = lines[i].split(","); if (c.length < 6) continue;
-      out.push({ id:c[0].trim(), img:"https://storage.googleapis.com/noembalde/" + c[1].trim(), nat:c[2].trim(), xen:c[3].trim(), nson:c[4].trim(), xson:c[5].trim() });
-    }
-    if (out.length) { V4_DST = out; v4Idx = 0; renderV4(1); document.getElementById("MODU_CARDEX").innerHTML = "<b>CARDEX</b><br>DST: " + out.length + " rows<br>Click to edit"; }
-    document.getElementById("CSV_BOX").style.display = "none";
+document.getElementById("MODU_OFFICE").appendChild(document.getElementById("CSV_BOX"));
+document.getElementById("MODU_CARDEX").onclick = function() { document.getElementById("CSV_BOX").style.display = "block"; };
+function loadV4Csv() {
+  var lines = document.getElementById("CSV_IN").value.trim().split(/\r?\n/), out = [];
+  for (var i = 0; i < lines.length; i++) {
+    var c = lines[i].split(","); if (c.length < 6) continue;
+    out.push({ id:c[0].trim(), img:"https://storage.googleapis.com/noembalde/" + c[1].trim(), nat:c[2].trim(), xen:c[3].trim(), nson:c[4].trim(), xson:c[5].trim() });
   }
+  if (out.length) { V4_DST = out; v4Idx = 0; renderV4(1); document.getElementById("MODU_CARDEX").innerHTML = "<b>CARDEX</b><br>DST: " + out.length + " rows<br>Click to edit"; }
+  document.getElementById("CSV_BOX").style.display = "none";
+}
 </script>
-<!-- -------------------- close MODU_CSV_LOADER ----------------- -->
-<!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
-<!-- -->
+<!-- CM007 ModuCsvLoader -->
 
-<!-- -------------------- open module MODU_AUTO_SWEEP ------------------ -->
-<style>
-  #MODU_KAYT.zoomed .v4-btns, .v4-btns { grid-template-columns:1fr 1fr 1fr 1fr 1fr; }
-  .v4-btns button.auto-on { background:#000000; color:#FAF6EE; }
-</style>
-<script>
-  var v4Auto = false, v4LoopTmr = null;
-  var prevV4Play = v4Play;
-  v4Play = function(ch, cb) {
-    prevV4Play(ch, function() {
-      if (cb) cb();
-      if (v4Auto && ch === "XEN") {
-        v4LoopTmr = setTimeout(function() {
-          if (!v4Auto) return;
-          v4Idx = (v4Idx + 1) % V4_DST.length;
-          renderV4(1);
-        }, 600);
-      }
-    });
-  };
-  var prevRenderAuto = renderV4;
-  renderV4 = function(fire) {
-    prevRenderAuto(fire);
-    var bar = document.querySelector("#KAYT_SCREEN .v4-btns");
-    if (bar && !bar.querySelector(".v4-auto-btn")) {
-      var b = document.createElement("button");
-      b.className = "v4-auto-btn" + (v4Auto ? " auto-on" : "");
-      b.textContent = v4Auto ? "STOP" : "AUTO";
-      b.onclick = function() {
-        v4Auto = !v4Auto;
-        if (v4LoopTmr) clearTimeout(v4LoopTmr);
-        renderV4(v4Auto ? 1 : 0);
-      };
-      bar.appendChild(b);
-    }
-  };
-  renderV4(0);
-</script>
-<!-- -------------------- close MODU_AUTO_SWEEP ----------------- -->
-<!-- ==================== SIGNAGE: 1001-1050 ==================== -->
-  
-<!-- ==================== INSERT NEXT MODULE ABOVE THIS LINE ==================== -->
-
-<!-- ==================== open module MODU_END ==================== -->
+<!-- OM008 ModuEnd -->
 </body>
 </html>
-<!-- ==================== close MODU_END ==================== -->
+<!-- CM008 ModuEnd -->
