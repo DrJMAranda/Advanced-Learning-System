@@ -293,7 +293,35 @@ if ("speechSynthesis" in window) {
 }
 </script>
 <!-- CM008 V4 ModuMaleVoice -->
-
+<!-- OM009 V4 ModuOlivetti -->
+<style>
+  #MODU_OLIVETTI { width:190px; height:auto; padding:6px; }
+  #OLI_DISP { width:100%; background:#FFFFFF; color:#000000; border:1px solid #000000; padding:3px 4px; margin:4px 0; text-align:right; font:12px "IBM Plex Mono",monospace; font-weight:700; box-sizing:border-box; }
+  .oli-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:2px; }
+  .oli-grid button { background:#FAF6EE; color:#000000; border:1px solid #000000; font:11px "IBM Plex Mono",monospace; font-weight:700; cursor:pointer; padding:3px 0; }
+  .oli-grid button:active { background:#000000; color:#FAF6EE; }
+</style>
+<script>
+(function() {
+  var buf = "";
+  window.oliKey = function(k) {
+    var d = document.getElementById("OLI_DISP");
+    if (k === "C") { buf = ""; d.textContent = "0"; return; }
+    if (k === "=") {
+      try { buf = String(Function("return (" + buf + ")")()); } catch (e) { buf = "ERR"; }
+      d.textContent = buf || "0"; return;
+    }
+    buf = (buf === "ERR" ? "" : buf) + k;
+    d.textContent = buf;
+  };
+  var p = document.getElementById("MODU_OLIVETTI");
+  if (p) p.innerHTML = "<b>OLIVETTI P22</b><div id='OLI_DISP'>0</div><div class='oli-grid'>" +
+    ["7","8","9","/","4","5","6","*","1","2","3","-","C","0","=","+"].map(function(k) {
+      return "<button onclick='oliKey(\"" + k + "\")'>" + k + "</button>";
+    }).join("") + "</div>";
+})();
+</script>
+<!-- CM009 V4 ModuOlivetti -->
 <!-- OM∞ V4 ModuEnd -->
 </body>
 </html>
