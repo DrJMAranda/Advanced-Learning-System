@@ -1,4 +1,4 @@
-<!-- OM000 CallMenu -->
+<!-- OM000 V4 CallMenu -->
 <!DOCTYPE html>
 <html>
 <head>
@@ -39,9 +39,9 @@ function callNextPeck() {
 }
 window.onload = function() { target = "IDLE"; gotobyname(); };
 </script>
-<!-- CM000 CallMenu -->
+<!-- CM000 V4 CallMenu -->
 
-<!-- OM001 ModuDesk -->
+<!-- OM001 V4 ModuDesk -->
 <style>
   #MODU_DESK { position:absolute; left:142px; top:285px; width:540px; height:270px; z-index:1; background:#3E1F14; border:1px solid #000000; box-sizing:border-box; }
   #MODU_DESK.skinned { border-color:transparent; background:transparent; }
@@ -64,9 +64,9 @@ document.getElementById("MODU_OFFICE").appendChild(document.getElementById("DESK
 function setDeskImg(src) { var i = document.getElementById("DESK_IMG"); if (src) { i.src = src; i.style.display = "block"; } }
 function getCutoutSlot() { var s = document.getElementById("CUTOUT_SLOT").getBoundingClientRect(); return { x: s.left, y: s.top, w: s.width, h: s.height }; }
 </script>
-<!-- CM001 ModuDesk -->
+<!-- CM001 V4 ModuDesk -->
 
-<!-- OM002 ModuRunway -->
+<!-- OM002 V4 ModuRunway -->
 <script>
 var FLOOR_Z1 = [document.getElementById("MODU_DESK")];
 function regFloorZ1(el) { if (FLOOR_Z1.indexOf(el) === -1) FLOOR_Z1.push(el); }
@@ -103,9 +103,9 @@ function showDeskBox(e) {
 }
 function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveFloorZ1(d, d.offsetLeft + dx, d.offsetTop + dy); showDeskBox(); }
 </script>
-<!-- CM002 ModuRunway -->
+<!-- CM002 V4 ModuRunway -->
 
-<!-- OM003 ModuDstLocal -->
+<!-- OM003 V4 ModuDstLocal -->
 <script>
 var DST_IMG = [
   "00000001DESK_IMG      desk_walnut.jpg",
@@ -132,9 +132,9 @@ function loadAlles() {
 }
 loadAlles();
 </script>
-<!-- CM003 ModuDstLocal -->
+<!-- CM003 V4 ModuDstLocal -->
 
-<!-- OM004 ModuKayt -->
+<!-- OM004 V4 ModuKayt -->
 <style>
   #MODU_KAYT { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); width:195px; height:90px; z-index:2; background:rgba(250,246,238,0.92); color:#000000; border:1px solid #000000; box-sizing:border-box; font:12px "IBM Plex Mono","Courier New",monospace; }
   #MODU_KAYT.zoomed { width:390px !important; height:180px !important; bottom:18px !important; z-index:20 !important; box-shadow:0 0 0 2px #000000; }
@@ -160,29 +160,27 @@ function showKaytBox(e) {
   return false;
 }
 </script>
-<!-- CM004 ModuKayt -->
+<!-- CM004 V4 ModuKayt -->
 
-<!-- OM005 ModuV4Cell -->
+<!-- OM005 V4 ModuV4Cell -->
 <style>
   .v4-bar { display:flex; justify-content:space-between; border-bottom:1px solid #000; padding-bottom:1px; margin-bottom:2px; font-weight:700; }
-  .v4-grid { display:grid; grid-template-columns:56px 1fr; gap:3px; align-items:center; text-align:left; }
-  .v4-img { width:54px; height:42px; border:1px solid #000; object-fit:contain; background:#FFF; }
-  .v4-lbl { font-weight:700; white-space:nowrap; overflow:hidden; }
+  .v4-stage { padding:4px 2px; text-align:left; border:1px solid #000; background:#FAF6EE; }
+  .v4-lbl { font-weight:700; white-space:nowrap; overflow:hidden; line-height:1.25; }
   .v4-on { background:#000; color:#FAF6EE; padding:0 2px; }
   .v4-btns { display:grid; grid-template-columns:repeat(5, 1fr); gap:2px; margin-top:3px; }
   .v4-btns button { background:#FAF6EE; color:#000; border:1px solid #000; font:10px "IBM Plex Mono",monospace; font-weight:700; cursor:pointer; padding:1px 0; }
   .v4-btns button.auto-on { background:#000000; color:#FAF6EE; }
   #MODU_KAYT.zoomed .v4-bar { font-size:13px; padding:2px 4px; }
-  #MODU_KAYT.zoomed .v4-grid { grid-template-columns:110px 1fr; gap:8px; padding:6px 4px; }
-  #MODU_KAYT.zoomed .v4-img { width:106px; height:86px; }
-  #MODU_KAYT.zoomed .v4-lbl { font-size:16px; line-height:1.4; }
+  #MODU_KAYT.zoomed .v4-stage { padding:12px 8px; margin:4px 0; }
+  #MODU_KAYT.zoomed .v4-lbl { font-size:18px; line-height:1.5; }
   #MODU_KAYT.zoomed .v4-btns button { height:24px; font-size:12px; }
 </style>
 <script>
 var V4_DST = [
-  { id:"0001", img:"https://storage.googleapis.com/noembalde/salte.jpg", nat:"salté", xen:"jumped", nson:"salte_es.mp3", xson:"jumped_en.mp3" },
-  { id:"0002", img:"https://storage.googleapis.com/noembalde/abro.jpg",  nat:"abro",  xen:"open",   nson:"abro_es.mp3",  xson:"open_en.mp3"   },
-  { id:"0003", img:"https://storage.googleapis.com/noembalde/agua.jpg",  nat:"agua",  xen:"water",  nson:"agua_es.mp3",  xson:"water_en.mp3"  }
+  { id:"0001", nat:"salté", xen:"jumped", nson:"salte_es.mp3", xson:"jumped_en.mp3" },
+  { id:"0002", nat:"abro",  xen:"open",   nson:"abro_es.mp3",  xson:"open_en.mp3"   },
+  { id:"0003", nat:"agua",  xen:"water",  nson:"agua_es.mp3",  xson:"water_en.mp3"  }
 ];
 var v4Idx = 0, v4Audio = new Audio(), v4Tmr = null, v4Auto = false, v4LoopTmr = null;
 function v4Play(ch, cb) {
@@ -197,24 +195,33 @@ function v4Play(ch, cb) {
       if (v4Auto && !isN) { v4LoopTmr = setTimeout(function() { if (v4Auto) { v4Idx = (v4Idx + 1) % V4_DST.length; renderV4(1); } }, 600); }
     }, 40);
   }
-  v4Audio.onended = done; v4Audio.src = "https://storage.googleapis.com/noembalde/" + (isN ? r.nson : r.xson);
+  v4Audio.onended = done;
+  v4Audio.src = "https://storage.googleapis.com/noembalde/" + (isN ? r.nson : r.xson);
   v4Audio.play().catch(function() {
-    if ("speechSynthesis" in window) { var u = new SpeechSynthesisUtterance(isN ? r.nat : r.xen); u.lang = isN ? "es-US" : "en-US"; u.onend = done; u.onerror = done; speechSynthesis.speak(u); } else done();
+    if ("speechSynthesis" in window) {
+      var u = new SpeechSynthesisUtterance(isN ? r.nat : r.xen);
+      u.lang = isN ? "es-US" : "en-US";
+      var mv = (typeof pickMaleVoice === "function") ? pickMaleVoice(isN ? "es" : "en") : null;
+      if (mv) u.voice = mv;
+      u.pitch = 0.92;
+      u.onend = done; u.onerror = done;
+      speechSynthesis.speak(u);
+    } else { done(); }
   });
 }
 function renderV4(fire) {
   var r = V4_DST[v4Idx]; if (v4Tmr) clearTimeout(v4Tmr);
   document.getElementById("KAYT_SCREEN").innerHTML =
-    "<div class='v4-bar'><span>V4:" + r.id + "</span><span id='V4_NB'>NATSON</span><span id='V4_XB'>XENOSON</span></div>" +
-    "<div class='v4-grid'><img class='v4-img' src='" + r.img + "' alt='Z1'><div><div class='v4-lbl'>N:" + r.nat.toUpperCase() + "</div><div class='v4-lbl'>X:" + r.xen.toUpperCase() + "</div></div></div>" +
+    "<div class='v4-bar'><span>V4:" + r.id + " [SONDEME]</span><span id='V4_NB'>NATSON</span><span id='V4_XB'>XENOSON</span></div>" +
+    "<div class='v4-stage'><div class='v4-lbl'>N: " + r.nat.toUpperCase() + "</div><div class='v4-lbl'>X: " + r.xen.toUpperCase() + "</div></div>" +
     "<div class='v4-btns'><button onclick='v4Idx=(v4Idx+V4_DST.length-1)%V4_DST.length;renderV4(1)'>&lt;</button><button onclick='v4Play(\"NAT\")'>NAT</button><button onclick='v4Play(\"XEN\")'>XEN</button><button onclick='v4Idx=(v4Idx+1)%V4_DST.length;renderV4(1)'>&gt;</button><button class='" + (v4Auto ? "auto-on" : "") + "' onclick='v4Auto=!v4Auto;if(v4LoopTmr)clearTimeout(v4LoopTmr);renderV4(v4Auto?1:0)'>" + (v4Auto ? "STOP" : "AUTO") + "</button></div>";
   if (fire) v4Tmr = setTimeout(function() { v4Play("NAT", function() { v4Tmr = setTimeout(function() { v4Play("XEN"); }, 200); }); }, 120);
 }
 renderV4(0);
 </script>
-<!-- CM005 ModuV4Cell -->
+<!-- CM005 V4 ModuV4Cell -->
 
-<!-- OM006 ModuInstruments -->
+<!-- OM006 V4 ModuInstruments -->
 <style>
   .inst-panel { display:none; position:absolute; background:#FAF6EE; color:#000000; border:1px solid #000000; padding:6px 8px; font:12px "IBM Plex Mono",monospace; z-index:10; box-sizing:border-box; }
   #MODU_NAMEPLATE { left:312px; top:242px; width:200px; text-align:center; font-weight:700; }
@@ -237,19 +244,19 @@ function openOlivetti()  { toggleInst("MODU_OLIVETTI"); }
 function openPensum()    { toggleInst("MODU_PENSUM"); }
 function openTable()     { ["MODU_NAMEPLATE","MODU_CARDEX","MODU_OLIVETTI","MODU_PENSUM"].forEach(function(id) { document.getElementById(id).style.display = "block"; }); }
 </script>
-<!-- CM006 ModuInstruments -->
+<!-- CM006 V4 ModuInstruments -->
 
-<!-- OM007 ModuCsvLoader -->
+<!-- OM007 V4 ModuCsvLoader -->
 <style>
   #CSV_BOX { display:none; position:absolute; left:142px; top:32px; width:540px; background:#FAF6EE; color:#000000; border:2px solid #000000; padding:6px; z-index:50; font:12px "IBM Plex Mono",monospace; box-sizing:border-box; }
   #CSV_IN { width:100%; height:72px; background:#FFFFFF; color:#000000; border:1px solid #000000; font:11px "IBM Plex Mono",monospace; box-sizing:border-box; }
   #CSV_BOX button { background:#FAF6EE; color:#000000; border:1px solid #000000; font:11px "IBM Plex Mono",monospace; font-weight:700; padding:2px 6px; margin-top:4px; cursor:pointer; }
 </style>
 <div id="CSV_BOX">
-  <b>DST CSV MANIFEST (id,img,nat,xen,nson,xson)</b>
-  <textarea id="CSV_IN">0001,salte.jpg,salté,jumped,salte_es.mp3,jumped_en.mp3
-0002,abro.jpg,abro,open,abro_es.mp3,open_en.mp3
-0003,agua.jpg,agua,water,agua_es.mp3,water_en.mp3</textarea>
+  <b>DST SONDEME CSV (id,nat,xen,nson,xson)</b>
+  <textarea id="CSV_IN">0001,salté,jumped,salte_es.mp3,jumped_en.mp3
+0002,abro,open,abro_es.mp3,open_en.mp3
+0003,agua,water,agua_es.mp3,water_en.mp3</textarea>
   <div>
     <button onclick="loadV4Csv()">LOAD DST</button>
     <button onclick="document.getElementById('CSV_BOX').style.display='none'">CLOSE</button>
@@ -261,16 +268,33 @@ document.getElementById("MODU_CARDEX").onclick = function() { document.getElemen
 function loadV4Csv() {
   var lines = document.getElementById("CSV_IN").value.trim().split(/\r?\n/), out = [];
   for (var i = 0; i < lines.length; i++) {
-    var c = lines[i].split(","); if (c.length < 6) continue;
-    out.push({ id:c[0].trim(), img:"https://storage.googleapis.com/noembalde/" + c[1].trim(), nat:c[2].trim(), xen:c[3].trim(), nson:c[4].trim(), xson:c[5].trim() });
+    var c = lines[i].split(","); if (c.length < 5) continue;
+    out.push({ id:c[0].trim(), nat:c[1].trim(), xen:c[2].trim(), nson:c[3].trim(), xson:c[4].trim() });
   }
   if (out.length) { V4_DST = out; v4Idx = 0; renderV4(1); document.getElementById("MODU_CARDEX").innerHTML = "<b>CARDEX</b><br>DST: " + out.length + " rows<br>Click to edit"; }
   document.getElementById("CSV_BOX").style.display = "none";
 }
 </script>
-<!-- CM007 ModuCsvLoader -->
+<!-- CM007 V4 ModuCsvLoader -->
 
-<!-- OM∞ ModuEnd -->
+<!-- OM008 V4 ModuMaleVoice -->
+<script>
+var maleVoiceCache = {};
+function pickMaleVoice(langPrefix) {
+  if (maleVoiceCache[langPrefix]) return maleVoiceCache[langPrefix];
+  var voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  var pool = voices.filter(function(v) { return v.lang && v.lang.toLowerCase().indexOf(langPrefix) === 0; });
+  var male = pool.find(function(v) { return /\b(male|david|mark|george|diego|jorge|pablo|carlos|raul|juan|miguel|enrique)\b/i.test(v.name); });
+  maleVoiceCache[langPrefix] = male || pool[0] || null;
+  return maleVoiceCache[langPrefix];
+}
+if ("speechSynthesis" in window) {
+  speechSynthesis.onvoiceschanged = function() { maleVoiceCache = {}; };
+}
+</script>
+<!-- CM008 V4 ModuMaleVoice -->
+
+<!-- OM∞ V4 ModuEnd -->
 </body>
 </html>
-<!-- CM∞ ModuEnd -->
+<!-- CM∞ V4 ModuEnd -->
