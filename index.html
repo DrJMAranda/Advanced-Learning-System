@@ -401,7 +401,34 @@ function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveF
   };
 </script>
 <!-- -------------------- close MODU_KAYT_ZOOM ----------------- -->
-    <!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
+
+<!-- -->
+<!-- ==================== SIGNAGE: 0901-0950 ==================== -->
+<!-- -------------------- open module MODU_INSTRUMENTS ------------------ -->
+<style>
+  .inst-panel { display:none; position:absolute; background:#FAF6EE; color:#000000; border:1px solid #000000; padding:6px 8px; font:12px "IBM Plex Mono",monospace; z-index:10; box-sizing:border-box; }
+  #MODU_NAMEPLATE { left:312px; top:242px; width:200px; text-align:center; font-weight:700; }
+  #MODU_CARDEX    { left:20px;  top:300px; width:110px; height:95px; }
+  #MODU_OLIVETTI  { left:20px;  top:410px; width:110px; height:120px; }
+  #MODU_PENSUM    { left:695px; top:300px; width:110px; height:230px; }
+</style>
+<div id="MODU_NAMEPLATE" class="inst-panel">José M. Aranda-Figueroa, PhD</div>
+<div id="MODU_CARDEX"    class="inst-panel"><b>CARDEX</b><br>Simasia: 0001–0003<br>V4 Ready</div>
+<div id="MODU_OLIVETTI"  class="inst-panel"><b>OLIVETTI P22</b><br>[20x20 Em Grid]<br>Locked</div>
+<div id="MODU_PENSUM"    class="inst-panel"><b>PENSUM</b><br>1. Z1 Imageme<br>2. Natreme<br>3. Xeneme<br>4. Natson/Xenoson</div>
+<script>
+  ["MODU_NAMEPLATE","MODU_CARDEX","MODU_OLIVETTI","MODU_PENSUM"].forEach(function(id) {
+    document.getElementById("MODU_OFFICE").appendChild(document.getElementById(id));
+  });
+  function toggleInst(id) { var e = document.getElementById(id); e.style.display = (e.style.display === "block") ? "none" : "block"; }
+  function openNameplate() { toggleInst("MODU_NAMEPLATE"); }
+  function openCardex()    { toggleInst("MODU_CARDEX"); }
+  function openOlivetti()  { toggleInst("MODU_OLIVETTI"); }
+  function openPensum()    { toggleInst("MODU_PENSUM"); }
+  function openTable()     { ["MODU_NAMEPLATE","MODU_CARDEX","MODU_OLIVETTI","MODU_PENSUM"].forEach(function(id) { document.getElementById(id).style.display = "block"; }); }
+</script>
+<!-- -------------------- close MODU_INSTRUMENTS ----------------- -->
+<!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
   
 <!-- ==================== INSERT NEXT MODULE ABOVE THIS LINE ==================== -->
 
