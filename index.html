@@ -380,7 +380,28 @@ function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveF
   renderV4(0);
 </script>
 <!-- -------------------- close MODU_V4_CELL ----------------- -->
-  <!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
+
+<!-- -->
+<!-- ==================== SIGNAGE: 0801-0850 ==================== -->
+<!-- -------------------- open module MODU_KAYT_ZOOM ------------------ -->
+<style>
+  #MODU_KAYT.zoomed {
+    width:390px !important; height:180px !important; bottom:18px !important; z-index:20 !important;
+    box-shadow:0 0 0 2px #000000;
+  }
+  #MODU_KAYT.zoomed .v4-bar { font-size:13px; padding:2px 4px; }
+  #MODU_KAYT.zoomed .v4-grid { grid-template-columns:110px 1fr; gap:8px; padding:6px 4px; }
+  #MODU_KAYT.zoomed .v4-img { width:106px; height:86px; }
+  #MODU_KAYT.zoomed .v4-lbl { font-size:16px; line-height:1.4; }
+  #MODU_KAYT.zoomed .v4-btns button { height:24px; font-size:12px; }
+</style>
+<script>
+  document.getElementById("KAYT_GRAB").ondblclick = function() {
+    document.getElementById("MODU_KAYT").classList.toggle("zoomed");
+  };
+</script>
+<!-- -------------------- close MODU_KAYT_ZOOM ----------------- -->
+    <!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
   
 <!-- ==================== INSERT NEXT MODULE ABOVE THIS LINE ==================== -->
 
