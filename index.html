@@ -366,6 +366,56 @@ if ("speechSynthesis" in window) {
 </script>
 <!-- CM010 V5 ModuImagemeRow1 -->
 
+<!-- OM011 V5 ModuPensum -->
+<style>
+  #MODU_PENSUM { width:136px; height:auto; padding:6px; }
+  .pen-step, .pen-row button { border:1px solid #000000; background:#FAF6EE; color:#000000; font:10px "IBM Plex Mono",monospace; font-weight:700; cursor:pointer; }
+  .pen-step { padding:3px 4px; margin-top:4px; }
+  .pen-step.on, .pen-row button.on { background:#000000; color:#FAF6EE; }
+  .pen-row { display:grid; grid-template-columns:repeat(3, 1fr); gap:2px; margin-top:5px; }
+  .pen-blind { width:100%; margin-top:4px; padding:3px 0; }
+</style>
+<script>
+(function() {
+  var blind = false, activeP = 3;
+  var STEPS = [
+    { n:1, lbl:"1. Z1 IMAGEME", fn:function() { blind = false; syncRow1Vis(); renderV4(0); } },
+    { n:2, lbl:"2. NATREME",    fn:function() { renderV4(0); } },
+    { n:3, lbl:"3. XENEME",     fn:function() { renderV4(0); } },
+    { n:4, lbl:"4. SONDEME",    fn:function() { renderV4(1); } }
+  ];
+  function syncRow1Vis() {
+    var r = document.getElementById("ROW1_IMAGEMES");
+    if (r) r.style.display = blind ? "none" : "grid";
+    var b = document.getElementById("PEN_BLIND_BTN");
+    if (b) { b.textContent = blind ? "MODE: BLIND" : "MODE: SIGHT"; b.classList.toggle("on", blind); }
+  }
+  window.setPensumPane = function(n) {
+    activeP = n;
+    if (typeof setRow1Panes === "function") setRow1Panes(n);
+    Array.prototype.forEach.call(document.querySelectorAll(".pen-pbtn"), function(el) {
+      el.classList.toggle("on", Number(el.dataset.p) === n);
+    });
+  };
+  window.setPensumStep = function(n) {
+    Array.prototype.forEach.call(document.querySelectorAll(".pen-step"), function(el) {
+      el.classList.toggle("on", Number(el.dataset.n) === n);
+    });
+    var s = STEPS[n - 1]; if (s) s.fn();
+  };
+  window.togglePensumBlind = function() { blind = !blind; syncRow1Vis(); };
+  var p = document.getElementById("MODU_PENSUM");
+  if (p) {
+    p.innerHTML = "<b>PENSUM V5</b>" +
+      STEPS.map(function(s) { return "<div class='pen-step' data-n='" + s.n + "' onclick='setPensumStep(" + s.n + ")'>" + s.lbl + "</div>"; }).join("") +
+      "<div class='pen-row'>" + [1,2,3].map(function(n) { return "<button class='pen-pbtn" + (n===3?" on":"") + "' data-p='" + n + "' onclick='setPensumPane(" + n + ")'>" + n + "P</button>"; }).join("") + "</div>" +
+      "<button id='PEN_BLIND_BTN' class='pen-step pen-blind' onclick='togglePensumBlind()'>MODE: SIGHT</button>";
+    setPensumStep(1);
+  }
+})();
+</script>
+<!-- CM011 V5 ModuPensum -->
+  
 <!-- OM∞ V5 ModuEnd -->
 </body>
 </html>
