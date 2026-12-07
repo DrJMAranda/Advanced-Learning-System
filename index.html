@@ -293,6 +293,7 @@ if ("speechSynthesis" in window) {
 }
 </script>
 <!-- CM008 V4 ModuMaleVoice -->
+  
 <!-- OM009 V4 ModuOlivetti -->
 <style>
   #MODU_OLIVETTI { width:190px; height:auto; padding:6px; }
@@ -322,7 +323,50 @@ if ("speechSynthesis" in window) {
 })();
 </script>
 <!-- CM009 V4 ModuOlivetti -->
-<!-- OM∞ V4 ModuEnd -->
+
+<!-- OM010 V5 ModuImagemeRow1 -->
+<style>
+  #ROW1_IMAGEMES { position:absolute; top:34px; left:50%; transform:translateX(-50%); display:flex; gap:10px; justify-content:center; align-items:center; z-index:4; background:#FAF6EE; border:1px solid #000000; padding:6px 10px; box-sizing:border-box; }
+  .imgm-card { width:92px; text-align:center; border:1px solid #000000; background:#FFFFFF; padding:3px; cursor:pointer; box-sizing:border-box; }
+  .imgm-card.active { outline:2px solid #000000; background:#FAF6EE; }
+  .imgm-pic { width:84px; height:64px; object-fit:contain; display:block; margin:0 auto 2px; background:#FFFFFF; }
+  .imgm-cap { font:10px "IBM Plex Mono",monospace; font-weight:700; white-space:nowrap; overflow:hidden; }
+</style>
+<div id="ROW1_IMAGEMES"></div>
+<script>
+(function() {
+  var IMG_MAP = { "0001":"salte.jpg", "0002":"abro.jpg", "0003":"agua.jpg" };
+  var row = document.getElementById("ROW1_IMAGEMES");
+  document.getElementById("MODU_OFFICE").appendChild(row);
+  function fallbackCard(img, word) {
+    img.onerror = null;
+    var c = document.createElement("canvas"); c.width = 84; c.height = 64;
+    var g = c.getContext("2d"); g.fillStyle = "#FAF6EE"; g.fillRect(0, 0, 84, 64);
+    g.strokeStyle = "#000000"; g.strokeRect(1, 1, 82, 62);
+    g.fillStyle = "#000000"; g.font = "bold 11px monospace"; g.textAlign = "center";
+    g.fillText("Z1:" + word.toUpperCase(), 42, 36);
+    img.src = c.toDataURL("image/png");
+  }
+  window.renderRow1Imagemes = function() {
+    row.innerHTML = V4_DST.map(function(r, i) {
+      var file = r.img || IMG_MAP[r.id] || (r.nat.normalize("NFD").replace(/[\u0300-\u036f]/g, "") + ".jpg");
+      var src = /^https?:|^data:/.test(file) ? file : "https://storage.googleapis.com/noembalde/" + file;
+      return "<div class='imgm-card" + (i === v4Idx ? " active" : "") + "' onclick='v4Idx=" + i + ";renderV4(1);renderRow1Imagemes();'>" +
+        "<img class='imgm-pic' src='" + src + "' alt='" + r.nat + "' data-w='" + r.nat + "'>" +
+        "<div class='imgm-cap'>" + r.id + " " + r.nat.toUpperCase() + "</div></div>";
+    }).join("");
+    Array.prototype.forEach.call(row.querySelectorAll(".imgm-pic"), function(im) {
+      im.onerror = function() { fallbackCard(im, im.dataset.w || "Z1"); };
+    });
+  };
+  var baseRenderV4 = renderV4;
+  renderV4 = function(fire) { baseRenderV4(fire); renderRow1Imagemes(); };
+  renderRow1Imagemes();
+})();
+</script>
+<!-- CM010 V5 ModuImagemeRow1 -->
+
+<!-- OM∞ V5 ModuEnd -->
 </body>
 </html>
-<!-- CM∞ V4 ModuEnd -->
+<!-- CM∞ V5 ModuEnd -->
