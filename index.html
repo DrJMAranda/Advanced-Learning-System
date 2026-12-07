@@ -326,10 +326,10 @@ if ("speechSynthesis" in window) {
 
 <!-- OM010 V5 ModuImagemeRow1 -->
 <style>
-  #ROW1_IMAGEMES { position:absolute; top:34px; left:50%; transform:translateX(-50%); display:flex; gap:10px; justify-content:center; align-items:center; z-index:4; background:#FAF6EE; border:1px solid #000000; padding:6px 10px; box-sizing:border-box; }
-  .imgm-card { width:92px; text-align:center; border:1px solid #000000; background:#FFFFFF; padding:3px; cursor:pointer; box-sizing:border-box; }
+  #ROW1_IMAGEMES { position:absolute; top:24px; left:50%; transform:translateX(-50%); display:flex; gap:8px; justify-content:center; align-items:center; z-index:3; background:#FAF6EE; border:1px solid #000000; padding:4px 8px; box-sizing:border-box; }
+  .imgm-card { width:88px; text-align:center; border:1px solid #000000; background:#FFFFFF; padding:2px; cursor:pointer; box-sizing:border-box; }
   .imgm-card.active { outline:2px solid #000000; background:#FAF6EE; }
-  .imgm-pic { width:84px; height:64px; object-fit:contain; display:block; margin:0 auto 2px; background:#FFFFFF; }
+  .imgm-pic { width:80px; height:58px; object-fit:contain; display:block; margin:0 auto 2px; background:#FFFFFF; }
   .imgm-cap { font:10px "IBM Plex Mono",monospace; font-weight:700; white-space:nowrap; overflow:hidden; }
 </style>
 <div id="ROW1_IMAGEMES"></div>
@@ -337,14 +337,14 @@ if ("speechSynthesis" in window) {
 (function() {
   var IMG_MAP = { "0001":"salte.jpg", "0002":"abro.jpg", "0003":"agua.jpg" };
   var row = document.getElementById("ROW1_IMAGEMES");
-  document.getElementById("MODU_OFFICE").appendChild(row);
+  document.getElementById("MODU_DESK").appendChild(row);
   function fallbackCard(img, word) {
     img.onerror = null;
-    var c = document.createElement("canvas"); c.width = 84; c.height = 64;
-    var g = c.getContext("2d"); g.fillStyle = "#FAF6EE"; g.fillRect(0, 0, 84, 64);
-    g.strokeStyle = "#000000"; g.strokeRect(1, 1, 82, 62);
+    var c = document.createElement("canvas"); c.width = 80; c.height = 58;
+    var g = c.getContext("2d"); g.fillStyle = "#FAF6EE"; g.fillRect(0, 0, 80, 58);
+    g.strokeStyle = "#000000"; g.strokeRect(1, 1, 78, 56);
     g.fillStyle = "#000000"; g.font = "bold 11px monospace"; g.textAlign = "center";
-    g.fillText("Z1:" + word.toUpperCase(), 42, 36);
+    g.fillText("Z1:" + word.toUpperCase(), 40, 33);
     img.src = c.toDataURL("image/png");
   }
   window.renderRow1Imagemes = function() {
