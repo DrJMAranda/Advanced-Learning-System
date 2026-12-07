@@ -428,6 +428,39 @@ function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveF
   function openTable()     { ["MODU_NAMEPLATE","MODU_CARDEX","MODU_OLIVETTI","MODU_PENSUM"].forEach(function(id) { document.getElementById(id).style.display = "block"; }); }
 </script>
 <!-- -------------------- close MODU_INSTRUMENTS ----------------- -->
+
+<!-- -->
+<!-- ==================== SIGNAGE: 0951-1000 ==================== -->
+<!-- -------------------- open module MODU_CSV_LOADER ------------------ -->
+<style>
+  #CSV_BOX { display:none; position:absolute; left:142px; top:32px; width:540px; background:#FAF6EE; color:#000000; border:2px solid #000000; padding:6px; z-index:50; font:12px "IBM Plex Mono",monospace; box-sizing:border-box; }
+  #CSV_IN { width:100%; height:72px; background:#FFFFFF; color:#000000; border:1px solid #000000; font:11px "IBM Plex Mono",monospace; box-sizing:border-box; }
+  #CSV_BOX button { background:#FAF6EE; color:#000000; border:1px solid #000000; font:11px "IBM Plex Mono",monospace; font-weight:700; padding:2px 6px; margin-top:4px; cursor:pointer; }
+</style>
+<div id="CSV_BOX">
+  <b>DST CSV MANIFEST (id,img,nat,xen,nson,xson)</b>
+  <textarea id="CSV_IN">0001,salte.jpg,salté,jumped,salte_es.mp3,jumped_en.mp3
+0002,abro.jpg,abro,open,abro_es.mp3,open_en.mp3
+0003,agua.jpg,agua,water,agua_es.mp3,water_en.mp3</textarea>
+  <div>
+    <button onclick="loadV4Csv()">LOAD DST</button>
+    <button onclick="document.getElementById('CSV_BOX').style.display='none'">CLOSE</button>
+  </div>
+</div>
+<script>
+  document.getElementById("MODU_OFFICE").appendChild(document.getElementById("CSV_BOX"));
+  document.getElementById("MODU_CARDEX").onclick = function() { document.getElementById("CSV_BOX").style.display = "block"; };
+  function loadV4Csv() {
+    var lines = document.getElementById("CSV_IN").value.trim().split(/\r?\n/), out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var c = lines[i].split(","); if (c.length < 6) continue;
+      out.push({ id:c[0].trim(), img:"https://storage.googleapis.com/noembalde/" + c[1].trim(), nat:c[2].trim(), xen:c[3].trim(), nson:c[4].trim(), xson:c[5].trim() });
+    }
+    if (out.length) { V4_DST = out; v4Idx = 0; renderV4(1); document.getElementById("MODU_CARDEX").innerHTML = "<b>CARDEX</b><br>DST: " + out.length + " rows<br>Click to edit"; }
+    document.getElementById("CSV_BOX").style.display = "none";
+  }
+</script>
+<!-- -------------------- close MODU_CSV_LOADER ----------------- -->
 <!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
   
 <!-- ==================== INSERT NEXT MODULE ABOVE THIS LINE ==================== -->
