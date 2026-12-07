@@ -462,6 +462,48 @@ function nudgeDesk(dx, dy) { var d = document.getElementById("MODU_DESK"); moveF
 </script>
 <!-- -------------------- close MODU_CSV_LOADER ----------------- -->
 <!-- ==================== INSERT NEXT MODULE BELOW THIS LINE ==================== -->
+<!-- -->
+
+<!-- -------------------- open module MODU_AUTO_SWEEP ------------------ -->
+<style>
+  #MODU_KAYT.zoomed .v4-btns, .v4-btns { grid-template-columns:1fr 1fr 1fr 1fr 1fr; }
+  .v4-btns button.auto-on { background:#000000; color:#FAF6EE; }
+</style>
+<script>
+  var v4Auto = false, v4LoopTmr = null;
+  var prevV4Play = v4Play;
+  v4Play = function(ch, cb) {
+    prevV4Play(ch, function() {
+      if (cb) cb();
+      if (v4Auto && ch === "XEN") {
+        v4LoopTmr = setTimeout(function() {
+          if (!v4Auto) return;
+          v4Idx = (v4Idx + 1) % V4_DST.length;
+          renderV4(1);
+        }, 600);
+      }
+    });
+  };
+  var prevRenderAuto = renderV4;
+  renderV4 = function(fire) {
+    prevRenderAuto(fire);
+    var bar = document.querySelector("#KAYT_SCREEN .v4-btns");
+    if (bar && !bar.querySelector(".v4-auto-btn")) {
+      var b = document.createElement("button");
+      b.className = "v4-auto-btn" + (v4Auto ? " auto-on" : "");
+      b.textContent = v4Auto ? "STOP" : "AUTO";
+      b.onclick = function() {
+        v4Auto = !v4Auto;
+        if (v4LoopTmr) clearTimeout(v4LoopTmr);
+        renderV4(v4Auto ? 1 : 0);
+      };
+      bar.appendChild(b);
+    }
+  };
+  renderV4(0);
+</script>
+<!-- -------------------- close MODU_AUTO_SWEEP ----------------- -->
+<!-- ==================== SIGNAGE: 1001-1050 ==================== -->
   
 <!-- ==================== INSERT NEXT MODULE ABOVE THIS LINE ==================== -->
 
