@@ -200,12 +200,13 @@ function stopSondeme() {
 }
 function speakFallback(word, lang) {
   if (AUDIO_MUTED || !("speechSynthesis" in window)) { setSoundOff(); return; }
+  stopSondeme();
   const u = new SpeechSynthesisUtterance(word);
-  u.lang = lang; u.rate = (typeof TEMPO_MODES !== "undefined") ? TEMPO_MODES[TEMPO_IDX].rate : 0.95;
+  u.lang = lang; u.rate = (typeof tempoRate === "function") ? tempoRate() : 0.95;
   u.onstart = () => { SOUND_ACTIVE = true; renderAll(); };
   u.onend   = () => { setSoundOff(); };
   u.onerror = () => { setSoundOff(); };
-  window.speechSynthesis.speak(u);
+  setTimeout(() => window.speechSynthesis.speak(u), 20);
   LAST_PLAYED_FILE = `TTS:${word}`;
   SOUND_ACTIVE = true;
   renderAll();
@@ -225,8 +226,9 @@ function playSondeme(file, word, lang) {
 function triggerV4Audio() {
   const r = V4_DST[V4_IDX];
   if (!r) return;
-  if (V4_CHAN === 1) playSondeme(r.nson, r.nat, "es-MX");
-  else if (V4_CHAN === 2) playSondeme(r.xson, r.xen, "en-US");
+  const cp = (typeof getCongaPair === "function") ? getCongaPair(r) : r;
+  if (V4_CHAN === 1) { (cp.nat !== r.nat) ? speakFallback(cp.nat, "es-MX") : playSondeme(r.nson, cp.nat, "es-MX"); }
+  else if (V4_CHAN === 2) { (cp.xen !== r.xen) ? speakFallback(cp.xen, "en-US") : playSondeme(r.xson, cp.xen, "en-US"); }
   else { stopSondeme(); renderAll(); }
 }
 function toggleAuto() {
@@ -238,7 +240,7 @@ function toggleAuto() {
       if (V4_CHAN === 1) { V4_CHAN = 2; triggerV4Audio(); }
       else { (typeof stepConga === "function") ? stepConga(1) : (V4_IDX = (V4_IDX + 1) % V4_DST.length); V4_CHAN = 1; triggerV4Audio(); }
       renderAll();
-    }, (typeof TEMPO_MODES !== "undefined") ? TEMPO_MODES[TEMPO_IDX].ms : 1600);
+    }, (typeof tempoMs === "function") ? tempoMs() : 1600);
   } else {
     V4_CHAN = 0; stopSondeme();
   }
