@@ -465,44 +465,45 @@ CALL_MAP["012_PULSE"] = mod_012_pulse;
 
 
 // OM013 ModuOcseme, V5
-const TEMPO_MODES = [
-  { label: "SLOW", rate: 0.70, ms: 2200 },
-  { label: "NORM", rate: 0.95, ms: 1600 },
-  { label: "FAST", rate: 1.30, ms: 1000 }
-];
-let TEMPO_IDX = 1;
-
+let TEMPO_VAL = 0.35, TEMPO_DRAG = false;
+function tempoRate() { return +(0.50 + TEMPO_VAL * 1.30).toFixed(2); }
+function tempoMs()   { return Math.round(2400 - TEMPO_VAL * 1700); }
+function setTempoFromX(mx) {
+  TEMPO_VAL = Math.max(0, Math.min(1, (mx - 610) / 203));
+  if (V4_AUTO) { toggleAuto(); toggleAuto(); }
+}
+function cycleTempo() {
+  TEMPO_VAL = TEMPO_VAL > 0.85 ? 0.15 : +(TEMPO_VAL + 0.30).toFixed(2);
+  if (V4_AUTO) { toggleAuto(); toggleAuto(); }
+}
 function syllabify(word) {
   const parts = String(word || "").match(/[^AEIOUÁÉÍÓÚÜ]*[AEIOUÁÉÍÓÚÜ]+(?:[^AEIOUÁÉÍÓÚÜ](?![AEIOUÁÉÍÓÚÜ]))*/gi);
   return parts && parts.length ? parts : [String(word || "")];
 }
 function drawOcsemeTwin(label, word, x0, yBase, w, active) {
   const syls = syllabify(word);
-  txt(`${label}: ${syls.join("·")} [${syls.length}]`, x0, yBase - 40, active ? "#3F48CC" : "#666666");
   box(x0, yBase, x0 + w, yBase + 1, active ? "#3F48CC" : "#8A8D8F", null);
+  txt(`${label}: ${syls.join("·")} [${syls.length}]`, x0, yBase + 2, active ? "#3F48CC" : "#666666");
   if (!active) return;
   const bars = Math.max(12, Math.min(28, word.length * 3)), step = Math.floor(w / bars);
   for (let i = 0; i < bars; i++) {
     const u = (i + 0.5) / bars, ch = word[Math.min(word.length - 1, Math.floor(u * word.length))] || "";
-    const h = Math.max(4, Math.round((/[AEIOUÁÉÍÓÚÜ]/i.test(ch) ? 20 : 10) * (0.55 + 0.45 * Math.sin(u * Math.PI))));
+    const h = Math.max(4, Math.round((/[AEIOUÁÉÍÓÚÜ]/i.test(ch) ? 22 : 10) * (0.55 + 0.45 * Math.sin(u * Math.PI))));
     box(x0 + i * step, yBase - h, x0 + i * step + Math.max(2, step - 2), yBase, "#3F48CC", null);
   }
 }
-function cycleTempo() {
-  TEMPO_IDX = (TEMPO_IDX + 1) % TEMPO_MODES.length;
-  if (V4_AUTO) { toggleAuto(); toggleAuto(); }
-}
 function mod_013_ocseme() {
-  const r = V4_DST[V4_IDX], t = TEMPO_MODES[TEMPO_IDX], speaking = SOUND_ACTIVE && !AUDIO_MUTED;
-  const tr = [650, 26, 813, 46];
-  box(tr[0], tr[1], tr[2], tr[3], "#FAF6EE", "#000000", 1);
-  txt(`[T: ${t.label} ${t.rate.toFixed(2)}x]`, tr[0] + 6, tr[1] + 4);
-  HIT_BOXES.push({ r: tr, action: cycleTempo });
+  const r = V4_DST[V4_IDX], speaking = SOUND_ACTIVE && !AUDIO_MUTED, cp = (typeof getCongaPair === "function") ? getCongaPair(r) : r;
+  const fillW = Math.round(TEMPO_VAL * 203);
+  box(610, 26, 813, 46, "#FAF6EE", "#000000", 1);
+  if (fillW > 2) box(610, 26, 610 + fillW, 46, "#237A4B", "#000000", 1);
+  txt(`GAS: ${tempoRate().toFixed(2)}x`, 618, 30, fillW > 90 ? "#FAF6EE" : "#000000");
+  HIT_BOXES.push({ r: [610, 26, 813, 46], action: () => {} });
   box(282, 366, 543, 576, "#FAF6EE", "#000000", 1);
   box(282, 366, 543, 390, speaking ? "#000000" : "#FAF6EE", "#000000", 1);
   txt("R2C2 OCSYL TWIN", 290, 372, speaking ? "#FAF6EE" : "#000000");
-  drawOcsemeTwin("NAT", r.nat, 296, 466, 233, V4_CHAN === 1 || V4_CHAN === 0);
-  drawOcsemeTwin("XEN", r.xen, 296, 548, 233, V4_CHAN === 2 || V4_CHAN === 0);
+  drawOcsemeTwin("NAT", cp.nat, 296, 442, 233, V4_CHAN === 1 || V4_CHAN === 0);
+  drawOcsemeTwin("XEN", cp.xen, 296, 524, 233, V4_CHAN === 2 || V4_CHAN === 0);
 }
 CALL_MAP["013_OCSEME"] = mod_013_ocseme;
 // CM013 ModuOcseme, V5
