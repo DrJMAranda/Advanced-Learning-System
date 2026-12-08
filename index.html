@@ -301,35 +301,42 @@ const V4_VISEME = {
   "0003": { vis: "WIDE-OPEN",   visOpen: 32, visW: 72, img: "DROP" }
 };
 const LOCUS_3BAY = [
-  { name: "LABIAL", x: 562, y: 462 }, { name: "ALVEOLAR", x: 684, y: 462 },
-  { name: "VELAR",  x: 562, y: 500 }, { name: "GLOTTIS",  x: 684, y: 500 }
+  { name: "LABIAL", x: 568, y: 414 }, { name: "ALVEOLAR", x: 690, y: 414 },
+  { name: "VELAR",  x: 568, y: 464 }, { name: "GLOTTIS",  x: 690, y: 464 }
 ];
+function drawR1Pane(x1, x2, tag, rec, isPres) {
+  const st = V4_STAGE[rec.id] || { sim: `[${rec.xen}]` };
+  const vz = V4_VISEME[rec.id] || { img: rec.xen };
+  box(x1, 148, x2, 358, "#FAF6EE", "#000000", isPres ? 2 : 1);
+  box(x1, 148, x2, 172, isPres ? "#000000" : "#FAF6EE", "#000000", 1);
+  txt(`${tag}: ${vz.img || rec.xen}`, x1 + 8, 154, isPres ? "#FAF6EE" : "#000000");
+  txt(st.sim, x1 + 16, 236, isPres ? "#3F48CC" : "#666666");
+  txt(`${rec.nat} / ${rec.xen}`, x1 + 16, 270, isPres ? "#000000" : "#666666");
+}
 function mod_010_viseme() {
-  const r = V4_DST[V4_IDX], st = V4_STAGE[r.id] || { sim: "[SIMASIA]", locus: "ALVEOLAR", rgb: "#000000" };
-  const vz = V4_VISEME[r.id] || { vis: "OPEN", visOpen: 24, visW: 70, img: r.xen };
+  const n = V4_DST.length, prev = V4_DST[(V4_IDX + n - 1) % n], r = V4_DST[V4_IDX], next = V4_DST[(V4_IDX + 1) % n];
+  const st = V4_STAGE[r.id] || { sim: "[SIMASIA]", locus: "ALVEOLAR", rgb: "#000000" };
+  const vz = V4_VISEME[r.id] || { vis: "OPEN", visOpen: 24, visW: 70 };
   const on = (V4_CHAN > 0 || SOUND_ACTIVE) && !AUDIO_MUTED, speaking = SOUND_ACTIVE && !AUDIO_MUTED;
-  box(548, 118, 813, 244, "#FAF6EE", "#000000", 1);
-  box(548, 118, 813, 142, "#000000", "#000000", 1);
-  txt(`IMAGEME: ${vz.img || r.xen}`, 556, 124, "#FAF6EE");
-  txt(st.sim, 610, 184, "#3F48CC");
-  box(12, 252, 270, 574, "#FAF6EE", "#000000", 1);
-  box(12, 252, 270, 278, speaking ? "#000000" : "#FAF6EE", "#000000", 1);
-  txt(`SIMASIA (Z3): ${on ? "ON" : "READY"}`, 20, 258, speaking ? "#FAF6EE" : "#000000");
-  box(32, 326, 250, 480, "#FAF6EE", "#000000", on ? 2 : 1);
-  txt(st.sim, 76, 386);
-  txt(V4_CHAN === 1 ? `NAT: ${r.nat}` : (V4_CHAN === 2 ? `XEN: ${r.xen}` : `IDLE: ${r.nat}`), 84, 420);
-  box(554, 252, 813, 574, "#FAF6EE", "#000000", 1);
-  box(554, 252, 813, 278, speaking ? "#000000" : "#FAF6EE", "#000000", 1);
-  txt(`VISEME (Z2) & LOCUS`, 562, 258, speaking ? "#FAF6EE" : "#000000");
-  box(584, 294, 783, 418, "#FAF6EE", "#000000", 1);
-  const cx = 683, cy = 356, hw = Math.floor(vz.visW / 2), hh = Math.floor(vz.visOpen / 2);
-  if (on) { box(cx - hw, cy - hh, cx + hw, cy + hh, "#000000", "#000000", 2); txt(vz.vis, 626, 428); }
-  else { g.beginPath(); g.moveTo(cx - 40, cy); g.lineTo(cx + 40, cy); g.stroke(); txt("LIPS: NEUTRAL", 626, 428); }
+  drawR1Pane(12, 273, "PAST", prev, false);
+  drawR1Pane(282, 543, "PRESENT", r, true);
+  drawR1Pane(552, 813, "FUTURE", next, false);
+  box(12, 366, 273, 576, "#FAF6EE", "#000000", 1);
+  box(12, 366, 273, 390, speaking ? "#000000" : "#FAF6EE", "#000000", 1);
+  txt(`R2C1 VISEME: ${on ? "ON" : "NEUTRAL"}`, 20, 372, speaking ? "#FAF6EE" : "#000000");
+  box(32, 400, 253, 540, "#FAF6EE", "#000000", 1);
+  const cx = 142, cy = 470, hw = Math.floor(vz.visW / 2), hh = Math.floor(vz.visOpen / 2);
+  if (on) { box(cx - hw, cy - hh, cx + hw, cy + hh, "#000000", "#000000", 2); txt(vz.vis, 84, 550); }
+  else { g.beginPath(); g.moveTo(cx - 40, cy); g.lineTo(cx + 40, cy); g.stroke(); txt("LIPS: NEUTRAL", 84, 550); }
+  box(552, 366, 813, 576, "#FAF6EE", "#000000", 1);
+  box(552, 366, 813, 390, speaking ? "#000000" : "#FAF6EE", "#000000", 1);
+  txt(`R2C3 LATEREME: ${on ? "ON" : "READY"}`, 560, 372, speaking ? "#FAF6EE" : "#000000");
   for (const node of LOCUS_3BAY) {
     const hit = on && (node.name === st.locus);
-    box(node.x, node.y, node.x + 114, node.y + 30, hit ? st.rgb : "#FAF6EE", "#000000", hit ? 2 : 1);
-    txt(node.name, node.x + 8, node.y + 8, hit ? "#FAF6EE" : "#000000");
+    box(node.x, node.y, node.x + 106, node.y + 34, hit ? st.rgb : "#FAF6EE", "#000000", hit ? 2 : 1);
+    txt(node.name, node.x + 8, node.y + 10, hit ? "#FAF6EE" : "#000000");
   }
+  txt(on ? `LOCUS: ${st.locus}` : "LOCUS: READY", 568, 548);
 }
 CALL_MAP["010_VISEME"] = mod_010_viseme;
 // CM010 ModuViseme, V5
