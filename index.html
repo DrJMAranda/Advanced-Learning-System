@@ -480,16 +480,21 @@ function syllabify(word) {
   const parts = String(word || "").match(/[^AEIOUÁÉÍÓÚÜ]*[AEIOUÁÉÍÓÚÜ]+(?:[^AEIOUÁÉÍÓÚÜ](?![AEIOUÁÉÍÓÚÜ]))*/gi);
   return parts && parts.length ? parts : [String(word || "")];
 }
-function drawOcsemeTwin(label, word, x0, yBase, w, active) {
-  const syls = syllabify(word);
-  box(x0, yBase, x0 + w, yBase + 1, active ? "#3F48CC" : "#8A8D8F", null);
-  txt(`${label}: ${syls.join("·")} [${syls.length}]`, x0, yBase + 2, active ? "#3F48CC" : "#666666");
+function drawOcsemeTwin(label, word, x0, yTop, w, active) {
+  const syls = syllabify(word), wStr = syls.join("·"), pre = `${label}: `, sTxt = `${pre}${wStr} [${syls.length}]`;
+  const fPx = Math.min(18, Math.max(13, Math.floor(w / (sTxt.length * 0.62))));
+  const yBase = yTop + 18 + fPx;
+  g.font = `${fPx}px "IBM Plex Mono", "Courier New", monospace`;
+  const wx0 = x0 + Math.round(g.measureText(pre).width), ww = Math.max(20, Math.round(g.measureText(wStr).width));
+  box(wx0, yBase, wx0 + ww, yBase + 1, active ? "#3F48CC" : "#8A8D8F", null);
+  g.fillStyle = active ? "#3F48CC" : "#666666"; g.textBaseline = "top";
+  g.fillText(sTxt, x0, yBase + 2);
   if (!active) return;
-  const bars = Math.max(12, Math.min(28, word.length * 3)), step = Math.floor(w / bars);
+  const bars = Math.max(8, Math.min(28, word.length * 2)), step = ww / bars;
   for (let i = 0; i < bars; i++) {
     const u = (i + 0.5) / bars, ch = word[Math.min(word.length - 1, Math.floor(u * word.length))] || "";
-    const h = Math.max(4, Math.round((/[AEIOUÁÉÍÓÚÜ]/i.test(ch) ? 22 : 10) * (0.55 + 0.45 * Math.sin(u * Math.PI))));
-    box(x0 + i * step, yBase - h, x0 + i * step + Math.max(2, step - 2), yBase, "#3F48CC", null);
+    const h = Math.max(4, Math.min(fPx, Math.round((/[AEIOUÁÉÍÓÚÜ]/i.test(ch) ? fPx : fPx * 0.5) * (0.55 + 0.45 * Math.sin(u * Math.PI)))));
+    box(Math.round(wx0 + i * step), yBase - h, Math.round(wx0 + (i + 1) * step - 1), yBase, "#3F48CC", null);
   }
 }
 function mod_013_ocseme() {
@@ -501,9 +506,11 @@ function mod_013_ocseme() {
   HIT_BOXES.push({ r: [610, 26, 813, 46], action: () => {} });
   box(282, 366, 543, 576, "#FAF6EE", "#000000", 1);
   box(282, 366, 543, 390, speaking ? "#000000" : "#FAF6EE", "#000000", 1);
-  txt("R2C2 OCSYL TWIN", 290, 372, speaking ? "#FAF6EE" : "#000000");
-  drawOcsemeTwin("NAT", cp.nat, 296, 442, 233, V4_CHAN === 1 || V4_CHAN === 0);
-  drawOcsemeTwin("XEN", cp.xen, 296, 524, 233, V4_CHAN === 2 || V4_CHAN === 0);
+  txt("R2C2 OCSYL TWIN (1:1)", 290, 372, speaking ? "#FAF6EE" : "#000000");
+  box(290, 398, 535, 480, "#FAF6EE", "#B4B4B4", 1);
+  box(290, 488, 535, 570, "#FAF6EE", "#B4B4B4", 1);
+  drawOcsemeTwin("NAT", cp.nat, 298, 398, 229, V4_CHAN === 1 || V4_CHAN === 0);
+  drawOcsemeTwin("XEN", cp.xen, 298, 488, 229, V4_CHAN === 2 || V4_CHAN === 0);
 }
 CALL_MAP["013_OCSEME"] = mod_013_ocseme;
 // CM013 ModuOcseme, V5
