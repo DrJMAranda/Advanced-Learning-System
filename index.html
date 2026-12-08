@@ -296,68 +296,40 @@ CALL_MAP["009_STAGE"] = mod_009_stage;
 
 // OM010 ModuViseme, V5
 const V4_VISEME = {
-  "0001": { vis: "OPEN-SPREAD", visOpen: 26, visW: 84 },
-  "0002": { vis: "BILABIAL-OH", visOpen: 22, visW: 54 },
-  "0003": { vis: "WIDE-OPEN",   visOpen: 32, visW: 72 }
+  "0001": { vis: "OPEN-SPREAD", visOpen: 26, visW: 84, img: "LEAP" },
+  "0002": { vis: "BILABIAL-OH", visOpen: 22, visW: 54, img: "OPEN" },
+  "0003": { vis: "WIDE-OPEN",   visOpen: 32, visW: 72, img: "DROP" }
 };
-
 const LOCUS_3BAY = [
-  { name: "LABIAL",   x: 562, y: 302 },
-  { name: "ALVEOLAR", x: 684, y: 346 },
-  { name: "VELAR",    x: 562, y: 390 },
-  { name: "GLOTTIS",  x: 684, y: 434 }
+  { name: "LABIAL", x: 562, y: 462 }, { name: "ALVEOLAR", x: 684, y: 462 },
+  { name: "VELAR",  x: 562, y: 500 }, { name: "GLOTTIS",  x: 684, y: 500 }
 ];
-
 function mod_010_viseme() {
-  const r = V4_DST[V4_IDX];
-  const st = V4_STAGE[r.id] || { sim: "[SIMASIA]", locus: "ALVEOLAR", rgb: "#000000" };
-  const vz = V4_VISEME[r.id] || { vis: "OPEN", visOpen: 24, visW: 70 };
-  const on = SOUND_ACTIVE && !AUDIO_MUTED;
-
-  box(22, 250, 803, 570, "#FAF6EE", null);
-
-  // Bay 1: SIMASIA (Z3)
-  box(24, 252, 274, 568, "#FAF6EE", "#000000", 1);
-  box(24, 252, 274, 278, on ? "#000000" : "#FAF6EE", "#000000", 1);
-  txt(`SIMASIA (Z3): ${on ? "ON" : "OFF"}`, 32, 258, on ? "#FAF6EE" : "#000000");
-  if (on) {
-    box(44, 326, 254, 480, "#FAF6EE", "#000000", 2);
-    txt(st.sim, 88, 386);
-    txt(V4_CHAN === 1 ? `NAT: ${r.nat}` : `XEN: ${r.xen}`, 98, 420);
-  } else {
-    txt("[DORMANT — SILENT]", 64, 402);
-  }
-
-  // Bay 2: VISEME (Z2)
-  box(286, 252, 536, 568, "#FAF6EE", "#000000", 1);
-  box(286, 252, 536, 278, on ? "#000000" : "#FAF6EE", "#000000", 1);
-  txt(`VISEME (Z2): ${on ? "ON" : "NEUTRAL"}`, 294, 258, on ? "#FAF6EE" : "#000000");
-  box(326, 316, 496, 486, "#FAF6EE", "#000000", 1);
-  const cx = 411, cy = 404;
-  if (on) {
-    const hw = Math.floor(vz.visW / 2), hh = Math.floor(vz.visOpen / 2);
-    box(cx - hw, cy - hh, cx + hw, cy + hh, "#000000", "#000000", 2);
-    txt(vz.vis, 356, 504);
-  } else {
-    g.strokeStyle = "#000000";
-    g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(cx - 42, cy);
-    g.lineTo(cx + 42, cy);
-    g.stroke();
-    txt("LIPS: NEUTRAL STILL", 336, 504);
-  }
-
-  // Bay 3: COLOREME / LATEREME
-  box(548, 252, 801, 568, "#FAF6EE", "#000000", 1);
-  box(548, 252, 801, 278, on ? "#000000" : "#FAF6EE", "#000000", 1);
-  txt(`COLOREME/LAT: ${on ? "ON" : "OFF"}`, 556, 258, on ? "#FAF6EE" : "#000000");
+  const r = V4_DST[V4_IDX], st = V4_STAGE[r.id] || { sim: "[SIMASIA]", locus: "ALVEOLAR", rgb: "#000000" };
+  const vz = V4_VISEME[r.id] || { vis: "OPEN", visOpen: 24, visW: 70, img: r.xen };
+  const on = (V4_CHAN > 0 || SOUND_ACTIVE) && !AUDIO_MUTED, speaking = SOUND_ACTIVE && !AUDIO_MUTED;
+  box(548, 118, 813, 244, "#FAF6EE", "#000000", 1);
+  box(548, 118, 813, 142, "#000000", "#000000", 1);
+  txt(`IMAGEME: ${vz.img || r.xen}`, 556, 124, "#FAF6EE");
+  txt(st.sim, 610, 184, "#3F48CC");
+  box(12, 252, 270, 574, "#FAF6EE", "#000000", 1);
+  box(12, 252, 270, 278, speaking ? "#000000" : "#FAF6EE", "#000000", 1);
+  txt(`SIMASIA (Z3): ${on ? "ON" : "READY"}`, 20, 258, speaking ? "#FAF6EE" : "#000000");
+  box(32, 326, 250, 480, "#FAF6EE", "#000000", on ? 2 : 1);
+  txt(st.sim, 76, 386);
+  txt(V4_CHAN === 1 ? `NAT: ${r.nat}` : (V4_CHAN === 2 ? `XEN: ${r.xen}` : `IDLE: ${r.nat}`), 84, 420);
+  box(554, 252, 813, 574, "#FAF6EE", "#000000", 1);
+  box(554, 252, 813, 278, speaking ? "#000000" : "#FAF6EE", "#000000", 1);
+  txt(`VISEME (Z2) & LOCUS`, 562, 258, speaking ? "#FAF6EE" : "#000000");
+  box(584, 294, 783, 418, "#FAF6EE", "#000000", 1);
+  const cx = 683, cy = 356, hw = Math.floor(vz.visW / 2), hh = Math.floor(vz.visOpen / 2);
+  if (on) { box(cx - hw, cy - hh, cx + hw, cy + hh, "#000000", "#000000", 2); txt(vz.vis, 626, 428); }
+  else { g.beginPath(); g.moveTo(cx - 40, cy); g.lineTo(cx + 40, cy); g.stroke(); txt("LIPS: NEUTRAL", 626, 428); }
   for (const node of LOCUS_3BAY) {
     const hit = on && (node.name === st.locus);
-    box(node.x, node.y, node.x + 98, node.y + 32, hit ? st.rgb : "#FAF6EE", "#000000", hit ? 2 : 1);
-    txt(node.name, node.x + 8, node.y + 9, hit ? "#FAF6EE" : "#000000");
+    box(node.x, node.y, node.x + 114, node.y + 30, hit ? st.rgb : "#FAF6EE", "#000000", hit ? 2 : 1);
+    txt(node.name, node.x + 8, node.y + 8, hit ? "#FAF6EE" : "#000000");
   }
-  txt(on ? `LOCUS: ${st.locus}` : "LOCUS: OFF (BINARY)", 562, 534);
 }
 CALL_MAP["010_VISEME"] = mod_010_viseme;
 // CM010 ModuViseme, V5
