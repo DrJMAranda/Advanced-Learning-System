@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>SEA~ALS V5</title>
+<title>SEA~ALS V5 — KT-Cell</title>
 <style>
   html, body {
     margin: 0; padding: 12px;
@@ -41,10 +41,7 @@ CALL_MAP["000_HANDSHAKE"] = mod_000_frame;
 
 // OM001 ModuControl, V5
 let TARGET = "IDLE";
-const PECK_ORDER = [
-  "001_CONTROL", "002_DESK", "003_KAYT", "004_TABLE",
-  "005_NAMEPLATE", "006_CARDEX", "007_OLIVETTI", "008_PENSUM"
-];
+const PECK_ORDER = ["001_CONTROL", "004_GRID", "005_V4CELL", "008_AUDIO"];
 let PECK_IDX = 0;
 
 function gotobyname(name) {
@@ -55,48 +52,28 @@ function callNextPeck() {
   gotobyname(PECK_ORDER[PECK_IDX]);
 }
 function mod_001_control() {
-  txt(`[CALL_MENU: ${TARGET}]  [P:Peck | T:M006 | M:Mute | Arrows:Desk]`, 12, 26);
+  txt(`[CALL_MENU: ${TARGET}]  [KT-CELL | P:Peck | M:Mute | Click:V4]`, 12, 26);
 }
 CALL_MAP["001_CONTROL"] = mod_001_control;
 // CM001 ModuControl, V5
 
-// OM002 ModuDesk, V5
-const DESK_RC = { left: 142, top: 285, right: 682, bottom: 555 }; // 540x270 Z1
+// OM002 ModuDesk [PARKED — OFFICE HOLON ONLY], V5
+const DESK_RC = { left: 142, top: 285, right: 682, bottom: 555 };
 let DESK_SKINNED = false;
 
-function getCutoutSlot() {
-  const cx = DESK_RC.left + Math.floor((540 - 195) / 2); // 314
-  const cy = DESK_RC.bottom - 18 - 90; // 447
-  return { left: cx, top: cy, right: cx + 195, bottom: cy + 90 };
-}
 function mod_002_desk() {
-  if (!DESK_SKINNED) box(DESK_RC.left, DESK_RC.top, DESK_RC.right, DESK_RC.bottom, "#3E1F14", "#000000");
-  box(DESK_RC.left, DESK_RC.top, DESK_RC.right, DESK_RC.top + 18, "#FAF6EE", "#000000");
-  txt("=== GRAB LINE: MODU_DESK (72x36 Z1) ===", DESK_RC.left + 115, DESK_RC.top + 2);
-  const slot = getCutoutSlot();
-  if (!DESK_SKINNED) box(slot.left, slot.top, slot.right, slot.bottom, "#FAF6EE", "#000000");
-  txt('[23" CUTOUT SLOT]', slot.left + 26, slot.top + 38);
+  return; // Parked: KT-Cell mode
 }
 CALL_MAP["002_DESK"] = mod_002_desk;
-// CM002 ModuDesk, V5
+// CM002 ModuDesk [PARKED — OFFICE HOLON ONLY], V5
 
-// OM003 ModuRunway, V5
+// OM003 ModuRunway [PARKED — OFFICE HOLON ONLY], V5
 let SHOW_DESK_BOX = false;
-function moveFloorZ1(nx, ny) {
-  const w = DESK_RC.right - DESK_RC.left, h = DESK_RC.bottom - DESK_RC.top;
-  nx = Math.max(0, Math.min(825 - w, nx));
-  ny = Math.max(28, Math.min(638 - h, ny));
-  DESK_RC.left = nx; DESK_RC.top = ny;
-  DESK_RC.right = nx + w; DESK_RC.bottom = ny + h;
-}
 function mod_003_runway() {
-  if (!SHOW_DESK_BOX) return;
-  const bx = DESK_RC.left, by = Math.max(28, DESK_RC.top - 42);
-  box(bx, by, bx + 330, by + 38, "#FAF6EE", "#000000");
-  txt(`MODU_DESK [X:${DESK_RC.left} Y:${DESK_RC.top}]`, bx + 6, by + 11);
+  return; // Parked: KT-Cell mode
 }
 CALL_MAP["003_RUNWAY"] = mod_003_runway;
-// CM003 ModuRunway, V5
+// CM003 ModuRunway [PARKED — OFFICE HOLON ONLY], V5
 
 // OM004 ModuGrid, V5
 const GRID_COLS = 20, GRID_ROWS = 20;
@@ -157,8 +134,8 @@ function mod_005_v4cell() {
 CALL_MAP["005_V4CELL"] = mod_005_v4cell;
 // CM005 ModuV4Cell, V5
 
-// OM006 ModuInstruments, V5
-let SHOW_NAMEPLATE = true, SHOW_CARDEX = true, SHOW_OLIVETTI = true, SHOW_PENSUM = true;
+// OM006 ModuInstruments [PARKED — OFFICE HOLON ONLY], V5
+let SHOW_NAMEPLATE = false, SHOW_CARDEX = false, SHOW_OLIVETTI = false, SHOW_PENSUM = false;
 
 function drawInstPanel(r, title, l1, l2) {
   box(r[0], r[1], r[2], r[3], "#FAF6EE", "#000000", 1);
@@ -166,41 +143,24 @@ function drawInstPanel(r, title, l1, l2) {
   if (l1) txt(l1, r[0] + 6, r[1] + 24);
   if (l2) txt(l2, r[0] + 6, r[1] + 42);
 }
-function mod_005_nameplate() {
-  if (!SHOW_NAMEPLATE && TARGET !== "005_NAMEPLATE") return;
-  drawInstPanel([285, 242, 540, 270], "Jose M. Aranda-Figueroa, PhD", "", "");
-}
-function mod_006_cardex() {
-  if (!SHOW_CARDEX && TARGET !== "006_CARDEX") return;
-  drawInstPanel([20, 300, 130, 395], "CARDEX", "Simasia: 1-3", "V4 Ready");
-}
-function mod_007_olivetti() {
-  if (!SHOW_OLIVETTI && TARGET !== "007_OLIVETTI") return;
-  drawInstPanel([20, 410, 130, 530], "OLIVETTI P22", "[20x20 Em]", "Locked");
-}
-function mod_008_pensum() {
-  if (!SHOW_PENSUM && TARGET !== "008_PENSUM") return;
-  drawInstPanel([695, 300, 805, 530], "PENSUM", "1.Z1 2.Nat", "3.Xen 4.Son");
-}
-function openTable() { SHOW_NAMEPLATE = SHOW_CARDEX = SHOW_OLIVETTI = SHOW_PENSUM = true; }
-function toggleTable() {
-  const next = !SHOW_NAMEPLATE;
-  SHOW_NAMEPLATE = SHOW_CARDEX = SHOW_OLIVETTI = SHOW_PENSUM = next;
-}
+function mod_005_nameplate() { return; }
+function mod_006_cardex()    { return; }
+function mod_007_olivetti()  { return; }
+function mod_008_pensum()    { return; }
 CALL_MAP["005_NAMEPLATE"] = mod_005_nameplate;
 CALL_MAP["006_CARDEX"]    = mod_006_cardex;
 CALL_MAP["007_OLIVETTI"]  = mod_007_olivetti;
 CALL_MAP["008_PENSUM"]    = mod_008_pensum;
-// CM006 ModuInstruments, V5
+// CM006 ModuInstruments [PARKED — OFFICE HOLON ONLY], V5
 
 // OM007 ModuCsvLoader [EARLY-RETURN GATE — HACIENDA PATTERN], V5
 let SHOW_CSV_BOX = false;
 let CSV_STATUS = "CSV: PARKED (RETURN GATE)";
 
 function mod_007_csv_loader() {
-  return; // Headed off at the pass: remove this line when activating Desk CSV/.dstx loader
+  return; // Headed off at the pass: remove this line when activating CSV/.dstx loader
   if (!SHOW_CSV_BOX && TARGET !== "007_CSV") return;
-  drawInstPanel([142, 122, 682, 210], "DST CSV / .DSTX LOADER", CSV_STATUS, "Desk Mode Only");
+  drawInstPanel([142, 122, 682, 210], "DST CSV / .DSTX LOADER", CSV_STATUS, "KT-Cell Mode");
 }
 CALL_MAP["007_CSV"] = mod_007_csv_loader;
 // CM007 ModuCsvLoader [EARLY-RETURN GATE — HACIENDA PATTERN], V5
@@ -249,70 +209,6 @@ function mod_008_audio() {
 CALL_MAP["008_AUDIO"] = mod_008_audio;
 // CM008 ModuAudio, V5
 
-// OM009 ModuGrab, V5
-let DRAG_DESK = false;
-let DRAG_OFF_X = 0, DRAG_OFF_Y = 0;
-
-function isOnDeskGrabLine(mx, my) {
-  return mx >= DESK_RC.left && mx <= DESK_RC.right &&
-         my >= DESK_RC.top  && my <= DESK_RC.top + 18;
-}
-
-function isOnDeskBody(mx, my) {
-  return mx >= DESK_RC.left && mx <= DESK_RC.right &&
-         my >= DESK_RC.top  && my <= DESK_RC.bottom;
-}
-
-cv.addEventListener("mousedown", (e) => {
-  if (e.button !== 0) return;
-  const rect = cv.getBoundingClientRect();
-  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-  if (isOnDeskGrabLine(mx, my)) {
-    DRAG_DESK = true;
-    SHOW_DESK_BOX = true;
-    DRAG_OFF_X = mx - DESK_RC.left;
-    DRAG_OFF_Y = my - DESK_RC.top;
-    renderAll();
-  }
-});
-
-window.addEventListener("mousemove", (e) => {
-  if (!DRAG_DESK) return;
-  const rect = cv.getBoundingClientRect();
-  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-  moveFloorZ1(Math.round(mx - DRAG_OFF_X), Math.round(my - DRAG_OFF_Y));
-  renderAll();
-});
-
-window.addEventListener("mouseup", () => {
-  if (!DRAG_DESK) return;
-  DRAG_DESK = false;
-  SHOW_DESK_BOX = false;
-  renderAll();
-});
-
-cv.addEventListener("contextmenu", (e) => {
-  const rect = cv.getBoundingClientRect();
-  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-  if (isOnDeskBody(mx, my)) {
-    e.preventDefault();
-    SHOW_DESK_BOX = !SHOW_DESK_BOX;
-    renderAll();
-  }
-});
-
-function mod_009_grab() {
-  if (!DRAG_DESK) return;
-  box(DESK_RC.left, DESK_RC.top, DESK_RC.right, DESK_RC.top + 18, "#000000", "#000000");
-  txt("=== GRABBED: MOVING MODU_DESK (Z1) ===", DESK_RC.left + 115, DESK_RC.top + 2, "#FAF6EE");
-}
-CALL_MAP["009_GRAB"] = mod_009_grab;
-// CM009 ModuGrab, V5
-
-
-
-  
-  
 // OM∞ V5 ModuEnd
 function renderAll() {
   mod_000_frame();
@@ -344,13 +240,7 @@ cv.addEventListener("click", (e) => {
 window.addEventListener("keydown", (e) => {
   const k = e.key.toUpperCase();
   if (k === "P") { callNextPeck(); }
-  if (k === "T") { toggleTable(); }
   if (k === "M") { AUDIO_MUTED = !AUDIO_MUTED; if (AUDIO_MUTED) stopSondeme(); }
-  if (k === "C") { moveFloorZ1(142, 285); }
-  if (e.key === "ArrowLeft")  { moveFloorZ1(DESK_RC.left - 10, DESK_RC.top); }
-  if (e.key === "ArrowRight") { moveFloorZ1(DESK_RC.left + 10, DESK_RC.top); }
-  if (e.key === "ArrowUp")    { moveFloorZ1(DESK_RC.left, DESK_RC.top - 10); }
-  if (e.key === "ArrowDown")  { moveFloorZ1(DESK_RC.left, DESK_RC.top + 10); }
   renderAll();
 });
 
