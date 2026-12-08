@@ -29,6 +29,8 @@ function txt(str, x, y, color = "#000000") {
   g.fillText(str, x, y);
 }
 
+
+
 // OM000 Handshake, V5
 const HANDSHAKE_ID = "000 | Hello Net — I am ^&*(";
 function mod_000_frame() {
@@ -39,9 +41,11 @@ function mod_000_frame() {
 CALL_MAP["000_HANDSHAKE"] = mod_000_frame;
 // CM000 Handshake, V5
 
+
+
 // OM001 ModuControl, V5
 let TARGET = "IDLE";
-const PECK_ORDER = ["001_CONTROL", "004_GRID", "005_V4CELL", "008_AUDIO", "009_STAGE"];
+const PECK_ORDER = ["001_CONTROL", "004_GRID", "005_V4CELL", "008_AUDIO", "009_STAGE", "010_VISEME", "011_LOADER"];
 let PECK_IDX = 0;
 
 function gotobyname(name) {
@@ -52,10 +56,12 @@ function callNextPeck() {
   gotobyname(PECK_ORDER[PECK_IDX]);
 }
 function mod_001_control() {
-  txt(`[CALL_MENU: ${TARGET}]  [KT-CELL | P:Peck | M:Mute | Click:V4]`, 12, 26);
+  txt(`[CALL_MENU: ${TARGET}]  [KT-CELL | P:Peck | M:Mute | L:Load | Click:V4]`, 12, 26);
 }
 CALL_MAP["001_CONTROL"] = mod_001_control;
 // CM001 ModuControl, V5
+
+
 
 // OM002 ModuDesk [PARKED — OFFICE HOLON ONLY], V5
 const DESK_RC = { left: 142, top: 285, right: 682, bottom: 555 };
@@ -64,11 +70,15 @@ function mod_002_desk() { return; }
 CALL_MAP["002_DESK"] = mod_002_desk;
 // CM002 ModuDesk [PARKED — OFFICE HOLON ONLY], V5
 
+
+
 // OM003 ModuRunway [PARKED — OFFICE HOLON ONLY], V5
 let SHOW_DESK_BOX = false;
 function mod_003_runway() { return; }
 CALL_MAP["003_RUNWAY"] = mod_003_runway;
 // CM003 ModuRunway [PARKED — OFFICE HOLON ONLY], V5
+
+
 
 // OM004 ModuGrid, V5
 const GRID_COLS = 20, GRID_ROWS = 20;
@@ -89,6 +99,8 @@ function mod_004_grid() {
 }
 CALL_MAP["004_GRID"] = mod_004_grid;
 // CM004 ModuGrid, V5
+
+
 
 // OM005 ModuV4Cell, V5
 const V4_DST = [
@@ -129,6 +141,8 @@ function mod_005_v4cell() {
 CALL_MAP["005_V4CELL"] = mod_005_v4cell;
 // CM005 ModuV4Cell, V5
 
+
+
 // OM006 ModuInstruments [PARKED — OFFICE HOLON ONLY], V5
 let SHOW_NAMEPLATE = false, SHOW_CARDEX = false, SHOW_OLIVETTI = false, SHOW_PENSUM = false;
 function drawInstPanel(r, title, l1, l2) {
@@ -147,6 +161,8 @@ CALL_MAP["007_OLIVETTI"]  = mod_007_olivetti;
 CALL_MAP["008_PENSUM"]    = mod_008_pensum;
 // CM006 ModuInstruments [PARKED — OFFICE HOLON ONLY], V5
 
+
+
 // OM007 ModuCsvLoader [EARLY-RETURN GATE — HACIENDA PATTERN], V5
 let SHOW_CSV_BOX = false;
 let CSV_STATUS = "CSV: PARKED (RETURN GATE)";
@@ -157,6 +173,8 @@ function mod_007_csv_loader() {
 }
 CALL_MAP["007_CSV"] = mod_007_csv_loader;
 // CM007 ModuCsvLoader [EARLY-RETURN GATE — HACIENDA PATTERN], V5
+
+
 
 // OM008 ModuAudio, V5
 let LAST_PLAYED_FILE = "";
@@ -228,10 +246,12 @@ function toggleAuto() {
 function mod_008_audio() {
   const sndState = AUDIO_MUTED ? "MUTED" : (SOUND_ACTIVE ? "ON" : "OFF");
   const fileTag = LAST_PLAYED_FILE ? ` (${LAST_PLAYED_FILE})` : "";
-  txt(`[SND: ${sndState}${fileTag}]`, 480, 8);
+  txt(`[SND: ${sndState}${fileTag}]`, 420, 8);
 }
 CALL_MAP["008_AUDIO"] = mod_008_audio;
 // CM008 ModuAudio, V5
+
+
 
 // OM009 ModuStage, V5
 const LOCUS_NODES = [
@@ -246,7 +266,6 @@ function mod_009_stage() {
   const st = V4_STAGE[r.id] || { sim: "[SIMASIA]", locus: "ALVEOLAR", rgb: "#000000" };
   const on = SOUND_ACTIVE && !AUDIO_MUTED;
 
-  // Left Em-Grid Bay: SIMASIA (Z3) — strictly ON during sound, OFF when silent
   box(24, 252, 402, 568, "#FAF6EE", "#000000", 1);
   box(24, 252, 402, 278, on ? "#000000" : "#FAF6EE", "#000000", 1);
   txt(`SIMASIA (Z3): ${on ? "ON" : "OFF"}`, 32, 258, on ? "#FAF6EE" : "#000000");
@@ -259,7 +278,6 @@ function mod_009_stage() {
     txt("[DORMANT — AWAITING SOUND]", 92, 402);
   }
 
-  // Right Em-Grid Bay: COLOREME / LATEREME — fixed locus, binary ON/OFF only
   box(422, 252, 801, 568, "#FAF6EE", "#000000", 1);
   box(422, 252, 801, 278, on ? "#000000" : "#FAF6EE", "#000000", 1);
   txt(`COLOREME / LATEREME: ${on ? "ON" : "OFF"}`, 430, 258, on ? "#FAF6EE" : "#000000");
@@ -273,8 +291,6 @@ function mod_009_stage() {
 }
 CALL_MAP["009_STAGE"] = mod_009_stage;
 // CM009 ModuStage, V5
-
-
 
 
 
@@ -298,7 +314,6 @@ function mod_010_viseme() {
   const vz = V4_VISEME[r.id] || { vis: "OPEN", visOpen: 24, visW: 70 };
   const on = SOUND_ACTIVE && !AUDIO_MUTED;
 
-  // Clear 2-bay area and lay out the 3-bay stage (Z3 | Z2 | Coloreme/Lat)
   box(22, 250, 803, 570, "#FAF6EE", null);
 
   // Bay 1: SIMASIA (Z3)
@@ -313,7 +328,7 @@ function mod_010_viseme() {
     txt("[DORMANT — SILENT]", 64, 402);
   }
 
-  // Bay 2: VISEME (Z2) — neutral closed lips when silent, active aperture on sound
+  // Bay 2: VISEME (Z2)
   box(286, 252, 536, 568, "#FAF6EE", "#000000", 1);
   box(286, 252, 536, 278, on ? "#000000" : "#FAF6EE", "#000000", 1);
   txt(`VISEME (Z2): ${on ? "ON" : "NEUTRAL"}`, 294, 258, on ? "#FAF6EE" : "#000000");
@@ -333,7 +348,7 @@ function mod_010_viseme() {
     txt("LIPS: NEUTRAL STILL", 336, 504);
   }
 
-  // Bay 3: COLOREME / LATEREME (staggered, zero corner touch)
+  // Bay 3: COLOREME / LATEREME
   box(548, 252, 801, 568, "#FAF6EE", "#000000", 1);
   box(548, 252, 801, 278, on ? "#000000" : "#FAF6EE", "#000000", 1);
   txt(`COLOREME/LAT: ${on ? "ON" : "OFF"}`, 556, 258, on ? "#FAF6EE" : "#000000");
@@ -349,9 +364,7 @@ CALL_MAP["010_VISEME"] = mod_010_viseme;
 
 
 
-
-
-/ OM011 ModuLoader, V5
+// OM011 ModuLoader, V5
 const DST_INPUT = document.createElement("input");
 DST_INPUT.type = "file";
 DST_INPUT.accept = ".csv,.dstx,.txt";
@@ -411,7 +424,6 @@ CALL_MAP["011_LOADER"] = mod_011_loader;
 
 
 
-  
 
 
 
@@ -432,6 +444,8 @@ function renderAll() {
   mod_007_csv_loader();
   mod_008_audio();
   mod_009_stage();
+  mod_010_viseme();
+  mod_011_loader();
 }
 
 cv.addEventListener("click", (e) => {
@@ -450,6 +464,7 @@ window.addEventListener("keydown", (e) => {
   const k = e.key.toUpperCase();
   if (k === "P") { callNextPeck(); }
   if (k === "M") { AUDIO_MUTED = !AUDIO_MUTED; if (AUDIO_MUTED) stopSondeme(); }
+  if (k === "L") { DST_INPUT.click(); }
   renderAll();
 });
 
