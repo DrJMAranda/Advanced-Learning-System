@@ -488,7 +488,7 @@ function drawOcsemeTwin(label, word, x0, yTop, w, active) {
   const wx0 = x0 + Math.round(g.measureText(pre).width), ww = Math.max(20, Math.round(g.measureText(wStr).width));
   box(wx0, yBase, wx0 + ww, yBase + 1, active ? "#3F48CC" : "#8A8D8F", null);
   g.fillStyle = active ? "#3F48CC" : "#666666"; g.textBaseline = "top";
-  g.fillText(sTxt, x0, yBase + 2);
+  g.fillText(sTxt, x0, yBase + 3);
   if (!active) return;
   const bars = Math.max(8, Math.min(28, word.length * 2)), step = ww / bars;
   for (let i = 0; i < bars; i++) {
