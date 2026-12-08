@@ -232,6 +232,63 @@ static bool reg_006 = (
 );
 // CM006 ModuInstruments, V5 261207 23 27 MFB
 // - - - - -
+
+// +++++
+// OM007 ModuCsvLoader [EARLY-RETURN GATE — HACIENDA PATTERN], V5 261208 00 22 MFB
+bool SHOW_CSV_BOX = false;
+char CSV_STATUS[64] = "CSV: PARKED (RETURN GATE)";
+
+void mod_007_csv_loader(HDC g) {
+  return; // Headed off at the pass: remove this line when activating Desk CSV/.dstx loader
+  if (!SHOW_CSV_BOX && TARGET != "007_CSV") return;
+  drawInstPanel(g, {142, 122, 682, 210}, "DST CSV / .DSTX LOADER", CSV_STATUS, "Desk Mode Only");
+}
+static bool reg_007 = (CALL_MAP["007_CSV"] = mod_007_csv_loader, true);
+// CM007 ModuCsvLoader [EARLY-RETURN GATE — HACIENDA PATTERN], V5 261208 00 22 MFB
+// - - - - -
+
+// +++++
+// OM008 ModuAudio, V5 261208 00 30 MFB
+#pragma comment(lib, "winmm.lib")
+std::string LAST_PLAYED_FILE = "";
+bool AUDIO_MUTED = false;
+
+void stopSondeme() {
+  mciSendStringA("close sea_snd", 0, 0, 0);
+}
+
+void playSondeme(const char* file) {
+  if (AUDIO_MUTED || !file || !file[0]) return;
+  stopSondeme();
+  char cmd[256];
+  wsprintfA(cmd, "open \"%s\" type mpegvideo alias sea_snd", file);
+  if (mciSendStringA(cmd, 0, 0, 0) == 0) {
+    mciSendStringA("play sea_snd", 0, 0, 0);
+    LAST_PLAYED_FILE = file;
+  } else {
+    LAST_PLAYED_FILE = std::string("ERR:") + file;
+  }
+}
+
+void triggerV4Audio() {
+  int count = (int)(sizeof(V4_DST) / sizeof(V4_DST[0]));
+  if (V4_IDX < 0 || V4_IDX >= count) return;
+  V4Rec& r = V4_DST[V4_IDX];
+  if (V4_CHAN == 1) playSondeme(r.nson);
+  else if (V4_CHAN == 2) playSondeme(r.xson);
+  else stopSondeme();
+}
+
+void mod_008_audio(HDC g) {
+  if (LAST_PLAYED_FILE.empty() && !AUDIO_MUTED) return;
+  std::string tag = AUDIO_MUTED ? "[SND: MUTED]" : ("[SND: " + LAST_PLAYED_FILE + "]");
+  SetBkMode(g, TRANSPARENT);
+  SetTextColor(g, RGB(0, 0, 0));
+  TextOutA(g, 520, 8, tag.c_str(), (int)tag.size());
+}
+static bool reg_008 = (CALL_MAP["008_AUDIO"] = mod_008_audio, true);
+// CM008 ModuAudio, V5 261208 00 30 MFB
+// - - - - -
     
 // +++++  
 // OM∞ V5 ModuEnd, 261207 02 04 MFB
