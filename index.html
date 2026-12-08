@@ -45,7 +45,7 @@ CALL_MAP["000_HANDSHAKE"] = mod_000_frame;
 
 // OM001 ModuControl, V5
 let TARGET = "IDLE";
-const PECK_ORDER = ["001_CONTROL", "004_GRID", "005_V4CELL", "008_AUDIO", "009_STAGE", "010_VISEME", "011_LOADER"];
+const PECK_ORDER = ["001_CONTROL", "004_GRID", "005_V4CELL", "008_AUDIO", "009_STAGE", "010_VISEME", "011_LOADER", "012_PULSE", "013_OCSEME"];
 let PECK_IDX = 0;
 
 function gotobyname(name) {
@@ -119,17 +119,17 @@ function drawV4Box(r, label, inv, action) {
 function mod_005_v4cell() {
   HIT_BOXES.length = 0;
   const r = V4_DST[V4_IDX];
-  drawV4Box([12, 86, 480, 114], `V4:${r.id} [SONDEME]`, false, null);
-  drawV4Box([484, 86, 646, 114], "NATSON", V4_CHAN === 1, () => { V4_CHAN = 1; triggerV4Audio(); });
-  drawV4Box([650, 86, 813, 114], "XENOSON", V4_CHAN === 2, () => { V4_CHAN = 2; triggerV4Audio(); });
-  drawV4Box([12, 120, 813, 176], `N: ${r.nat} (${r.nson})`, false, () => { V4_CHAN = 1; triggerV4Audio(); });
-  drawV4Box([12, 182, 813, 236], `X: ${r.xen} (${r.xson})`, false, () => { V4_CHAN = 2; triggerV4Audio(); });
+  drawV4Box([12, 82, 480, 108], `V4:${r.id} [SONDEME]`, false, null);
+  drawV4Box([484, 82, 646, 108], "NATSON", V4_CHAN === 1, () => { V4_CHAN = 1; triggerV4Audio(); });
+  drawV4Box([650, 82, 813, 108], "XENOSON", V4_CHAN === 2, () => { V4_CHAN = 2; triggerV4Audio(); });
+  drawV4Box([12, 112, 408, 140], `N: ${r.nat} (${r.nson})`, V4_CHAN === 1, () => { V4_CHAN = 1; triggerV4Audio(); });
+  drawV4Box([414, 112, 813, 140], `X: ${r.xen} (${r.xson})`, V4_CHAN === 2, () => { V4_CHAN = 2; triggerV4Audio(); });
 
   const actions = [
-    () => { V4_IDX = (V4_IDX + V4_DST.length - 1) % V4_DST.length; V4_CHAN = 0; stopSondeme(); },
+    () => { (typeof stepConga === "function") ? stepConga(-1) : (V4_IDX = (V4_IDX + V4_DST.length - 1) % V4_DST.length); V4_CHAN = 0; stopSondeme(); },
     () => { V4_CHAN = 1; triggerV4Audio(); },
     () => { V4_CHAN = 2; triggerV4Audio(); },
-    () => { V4_IDX = (V4_IDX + 1) % V4_DST.length; V4_CHAN = 0; stopSondeme(); },
+    () => { (typeof stepConga === "function") ? stepConga(1) : (V4_IDX = (V4_IDX + 1) % V4_DST.length); V4_CHAN = 0; stopSondeme(); },
     () => { toggleAuto(); }
   ];
   const btns = ["< PREV", "NAT", "XEN", "NEXT >", V4_AUTO ? "STOP" : "AUTO"];
@@ -201,7 +201,7 @@ function stopSondeme() {
 function speakFallback(word, lang) {
   if (AUDIO_MUTED || !("speechSynthesis" in window)) { setSoundOff(); return; }
   const u = new SpeechSynthesisUtterance(word);
-  u.lang = lang; u.rate = 0.95;
+  u.lang = lang; u.rate = (typeof TEMPO_MODES !== "undefined") ? TEMPO_MODES[TEMPO_IDX].rate : 0.95;
   u.onstart = () => { SOUND_ACTIVE = true; renderAll(); };
   u.onend   = () => { setSoundOff(); };
   u.onerror = () => { setSoundOff(); };
@@ -236,9 +236,9 @@ function toggleAuto() {
     V4_CHAN = 1; triggerV4Audio();
     AUTO_TIMER = setInterval(() => {
       if (V4_CHAN === 1) { V4_CHAN = 2; triggerV4Audio(); }
-      else { V4_IDX = (V4_IDX + 1) % V4_DST.length; V4_CHAN = 1; triggerV4Audio(); }
+      else { (typeof stepConga === "function") ? stepConga(1) : (V4_IDX = (V4_IDX + 1) % V4_DST.length); V4_CHAN = 1; triggerV4Audio(); }
       renderAll();
-    }, 1600);
+    }, (typeof TEMPO_MODES !== "undefined") ? TEMPO_MODES[TEMPO_IDX].ms : 1600);
   } else {
     V4_CHAN = 0; stopSondeme();
   }
@@ -262,6 +262,7 @@ const LOCUS_NODES = [
 ];
 
 function mod_009_stage() {
+  return; // Handled by 3-pane OM010 + OM013
   const r = V4_DST[V4_IDX];
   const st = V4_STAGE[r.id] || { sim: "[SIMASIA]", locus: "ALVEOLAR", rgb: "#000000" };
   const on = SOUND_ACTIVE && !AUDIO_MUTED;
@@ -295,37 +296,38 @@ CALL_MAP["009_STAGE"] = mod_009_stage;
 
 
 // OM010 ModuViseme, V5
+let CONGA_T = 0;
 const V4_VISEME = {
-  "0001": { vis: "OPEN-SPREAD", visOpen: 26, visW: 84, img: "LEAP" },
-  "0002": { vis: "BILABIAL-OH", visOpen: 22, visW: 54, img: "OPEN" },
-  "0003": { vis: "WIDE-OPEN",   visOpen: 32, visW: 72, img: "DROP" }
+  "0001": { vis: "OPEN-SPREAD", visOpen: 26, visW: 84, img: "LEAP", past: "SALTÉ / JUMPED",  pres: "SALTO / JUMP",  fut: "SALTARÉ / WILL JUMP" },
+  "0002": { vis: "BILABIAL-OH", visOpen: 22, visW: 54, img: "OPEN", past: "ABRÍ / OPENED",   pres: "ABRO / OPEN",   fut: "ABRIRÉ / WILL OPEN" },
+  "0003": { vis: "WIDE-OPEN",   visOpen: 32, visW: 72, img: "DROP", past: "REGUÉ / WATERED", pres: "RIEGO / WATER", fut: "REGARÉ / WILL WATER" }
 };
-const LOCUS_3BAY = [
-  { name: "LABIAL", x: 568, y: 414 }, { name: "ALVEOLAR", x: 690, y: 414 },
-  { name: "VELAR",  x: 568, y: 464 }, { name: "GLOTTIS",  x: 690, y: 464 }
-];
-function drawR1Pane(x1, x2, tag, rec, isPres) {
-  const st = V4_STAGE[rec.id] || { sim: `[${rec.xen}]` };
-  const vz = V4_VISEME[rec.id] || { img: rec.xen };
-  box(x1, 148, x2, 358, "#FAF6EE", "#000000", isPres ? 2 : 1);
-  box(x1, 148, x2, 172, isPres ? "#000000" : "#FAF6EE", "#000000", 1);
-  txt(`${tag}: ${vz.img || rec.xen}`, x1 + 8, 154, isPres ? "#FAF6EE" : "#000000");
-  txt(st.sim, x1 + 16, 236, isPres ? "#3F48CC" : "#666666");
-  txt(`${rec.nat} / ${rec.xen}`, x1 + 16, 270, isPres ? "#000000" : "#666666");
+const LOCUS_3BAY = [{ name: "LABIAL", x: 568, y: 414 }, { name: "ALVEOLAR", x: 690, y: 414 }, { name: "VELAR", x: 568, y: 464 }, { name: "GLOTTIS", x: 690, y: 464 }];
+function stepConga(d) {
+  if (d > 0) { CONGA_T = (CONGA_T + 1) % 3; if (!CONGA_T) V4_IDX = (V4_IDX + 1) % V4_DST.length; }
+  else { CONGA_T = (CONGA_T + 2) % 3; if (CONGA_T === 2) V4_IDX = (V4_IDX + V4_DST.length - 1) % V4_DST.length; }
+}
+function drawR1Pane(x1, x2, tag, rec, hdrRgb, tenseKey) {
+  if (!rec) { box(x1, 148, x2, 358, "#FAF6EE", "#B4B4B4", 1); return; }
+  const st = V4_STAGE[rec.id] || { sim: `[${rec.xen}]` }, vz = V4_VISEME[rec.id] || { img: rec.xen };
+  box(x1, 148, x2, 358, "#FAF6EE", hdrRgb, tenseKey === "pres" ? 2 : 1);
+  box(x1, 148, x2, 172, hdrRgb, hdrRgb, 1);
+  txt(`${tag}: ${vz.img || rec.xen}`, x1 + 8, 154, "#FAF6EE");
+  txt(st.sim, x1 + 16, 224, hdrRgb);
+  txt(vz[tenseKey] || `${rec.nat} / ${rec.xen}`, x1 + 16, 260, tenseKey === "pres" ? "#000000" : "#444444");
 }
 function mod_010_viseme() {
-  const n = V4_DST.length, prev = V4_DST[(V4_IDX + n - 1) % n], r = V4_DST[V4_IDX], next = V4_DST[(V4_IDX + 1) % n];
-  const st = V4_STAGE[r.id] || { sim: "[SIMASIA]", locus: "ALVEOLAR", rgb: "#000000" };
+  const r = V4_DST[V4_IDX], st = V4_STAGE[r.id] || { sim: "[SIMASIA]", locus: "ALVEOLAR", rgb: "#000000" };
   const vz = V4_VISEME[r.id] || { vis: "OPEN", visOpen: 24, visW: 70 };
   const on = (V4_CHAN > 0 || SOUND_ACTIVE) && !AUDIO_MUTED, speaking = SOUND_ACTIVE && !AUDIO_MUTED;
-  drawR1Pane(12, 273, "PAST", prev, false);
-  drawR1Pane(282, 543, "PRESENT", r, true);
-  drawR1Pane(552, 813, "FUTURE", next, false);
+  drawR1Pane(12, 273, "PAST", CONGA_T >= 2 ? r : null, "#6E7377", "past");
+  drawR1Pane(282, 543, "PRESENT", CONGA_T >= 1 ? r : null, "#237A4B", "pres");
+  drawR1Pane(552, 813, "FUTURE", r, "#1E5AA8", "fut");
   box(12, 366, 273, 576, "#FAF6EE", "#000000", 1);
   box(12, 366, 273, 390, speaking ? "#000000" : "#FAF6EE", "#000000", 1);
   txt(`R2C1 VISEME: ${on ? "ON" : "NEUTRAL"}`, 20, 372, speaking ? "#FAF6EE" : "#000000");
   box(32, 400, 253, 540, "#FAF6EE", "#000000", 1);
-  const cx = 142, cy = 470, hw = Math.floor(vz.visW / 2), hh = Math.floor(vz.visOpen / 2);
+  const cx = 142, cy = 470, hw = vz.visW >> 1, hh = vz.visOpen >> 1;
   if (on) { box(cx - hw, cy - hh, cx + hw, cy + hh, "#000000", "#000000", 2); txt(vz.vis, 84, 550); }
   else { g.beginPath(); g.moveTo(cx - 40, cy); g.lineTo(cx + 40, cy); g.stroke(); txt("LIPS: NEUTRAL", 84, 550); }
   box(552, 366, 813, 576, "#FAF6EE", "#000000", 1);
@@ -336,7 +338,7 @@ function mod_010_viseme() {
     box(node.x, node.y, node.x + 106, node.y + 34, hit ? st.rgb : "#FAF6EE", "#000000", hit ? 2 : 1);
     txt(node.name, node.x + 8, node.y + 10, hit ? "#FAF6EE" : "#000000");
   }
-  txt(on ? `LOCUS: ${st.locus}` : "LOCUS: READY", 568, 548);
+  txt(on ? `LOCUS: ${st.locus}` : `CONGA t=${CONGA_T}`, 568, 548);
 }
 CALL_MAP["010_VISEME"] = mod_010_viseme;
 // CM010 ModuViseme, V5
@@ -446,8 +448,8 @@ function mod_012_pulse() {
     const phase = (PULSE_FRAME % 4) - 1.5;
     const hw = Math.max(12, Math.floor((vz.visW + phase * 6) / 2));
     const hh = Math.max(4, Math.floor((vz.visOpen + phase * 4) / 2));
-    const cx = 411, cy = 404;
-    box(334, 324, 488, 478, "#FAF6EE", null);
+    const cx = 142, cy = 470;
+    box(38, 406, 247, 534, "#FAF6EE", null);
     box(cx - hw, cy - hh, cx + hw, cy + hh, "#000000", "#000000", 2);
   }
 }
@@ -471,13 +473,13 @@ function syllabify(word) {
 }
 function drawOcsemeTwin(label, word, x0, yBase, w, active) {
   const syls = syllabify(word);
-  txt(`${label}: ${syls.join("·")} [${syls.length}]`, x0, yBase - 42, active ? "#3F48CC" : "#666666");
+  txt(`${label}: ${syls.join("·")} [${syls.length}]`, x0, yBase - 40, active ? "#3F48CC" : "#666666");
   box(x0, yBase, x0 + w, yBase + 1, active ? "#3F48CC" : "#8A8D8F", null);
   if (!active) return;
   const bars = Math.max(12, Math.min(28, word.length * 3)), step = Math.floor(w / bars);
   for (let i = 0; i < bars; i++) {
     const u = (i + 0.5) / bars, ch = word[Math.min(word.length - 1, Math.floor(u * word.length))] || "";
-    const h = Math.max(4, Math.round((/[AEIOUÁÉÍÓÚÜ]/i.test(ch) ? 24 : 11) * (0.55 + 0.45 * Math.sin(u * Math.PI))));
+    const h = Math.max(4, Math.round((/[AEIOUÁÉÍÓÚÜ]/i.test(ch) ? 20 : 10) * (0.55 + 0.45 * Math.sin(u * Math.PI))));
     box(x0 + i * step, yBase - h, x0 + i * step + Math.max(2, step - 2), yBase, "#3F48CC", null);
   }
 }
@@ -491,23 +493,15 @@ function mod_013_ocseme() {
   box(tr[0], tr[1], tr[2], tr[3], "#FAF6EE", "#000000", 1);
   txt(`[T: ${t.label} ${t.rate.toFixed(2)}x]`, tr[0] + 6, tr[1] + 4);
   HIT_BOXES.push({ r: tr, action: cycleTempo });
-  box(278, 252, 546, 574, "#FAF6EE", "#000000", 1);
-  box(278, 252, 546, 278, speaking ? "#000000" : "#FAF6EE", "#000000", 1);
-  txt("OSSYL (OCSEME / SYL)", 286, 258, speaking ? "#FAF6EE" : "#000000");
-  drawOcsemeTwin("NAT", r.nat, 294, 386, 236, V4_CHAN === 1 || V4_CHAN === 0);
-  drawOcsemeTwin("XEN", r.xen, 294, 496, 236, V4_CHAN === 2 || V4_CHAN === 0);
+  box(282, 366, 543, 576, "#FAF6EE", "#000000", 1);
+  box(282, 366, 543, 390, speaking ? "#000000" : "#FAF6EE", "#000000", 1);
+  txt("R2C2 OCSYL TWIN", 290, 372, speaking ? "#FAF6EE" : "#000000");
+  drawOcsemeTwin("NAT", r.nat, 296, 466, 233, V4_CHAN === 1 || V4_CHAN === 0);
+  drawOcsemeTwin("XEN", r.xen, 296, 548, 233, V4_CHAN === 2 || V4_CHAN === 0);
 }
 CALL_MAP["013_OCSEME"] = mod_013_ocseme;
 // CM013 ModuOcseme, V5
 
-
-
-
-  
-
-  
-
-  
 
 // OM∞ V5 ModuEnd
 function renderAll() {
@@ -526,6 +520,8 @@ function renderAll() {
   mod_009_stage();
   mod_010_viseme();
   mod_011_loader();
+  mod_012_pulse();
+  mod_013_ocseme();
 }
 
 cv.addEventListener("click", (e) => {
@@ -545,6 +541,7 @@ window.addEventListener("keydown", (e) => {
   if (k === "P") { callNextPeck(); }
   if (k === "M") { AUDIO_MUTED = !AUDIO_MUTED; if (AUDIO_MUTED) stopSondeme(); }
   if (k === "L") { DST_INPUT.click(); }
+  if (k === "T") { cycleTempo(); }
   renderAll();
 });
 
