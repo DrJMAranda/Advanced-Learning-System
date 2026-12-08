@@ -315,12 +315,14 @@ function getCongaPair(r) {
 }
 function drawR1Pane(x1, x2, tag, rec, hdrRgb, tenseKey) {
   if (!rec) { box(x1, 148, x2, 358, "#FAF6EE", "#B4B4B4", 1); return; }
-  const st = V4_STAGE[rec.id] || { sim: `[${rec.xen}]` }, vz = V4_VISEME[rec.id] || { img: rec.xen };
+  const st = V4_STAGE[rec.id] || { sim: `[${rec.xen}]` }, vz = V4_VISEME[rec.id] || { img: rec.xen }, cx = (x1 + x2) >> 1;
   box(x1, 148, x2, 358, "#FAF6EE", hdrRgb, tenseKey === "pres" ? 2 : 1);
   box(x1, 148, x2, 172, hdrRgb, hdrRgb, 1);
-  txt(`${tag}: ${vz.img || rec.xen}`, x1 + 8, 154, "#FAF6EE");
-  txt(st.sim, x1 + 16, 224, hdrRgb);
-  txt(vz[tenseKey] || `${rec.nat} / ${rec.xen}`, x1 + 16, 260, tenseKey === "pres" ? "#000000" : "#444444");
+  g.save(); g.textAlign = "center";
+  txt(`${tag}: ${vz.img || rec.xen}`, cx, 154, "#FAF6EE");
+  txt(st.sim, cx, 238, hdrRgb);
+  txt(vz[tenseKey] || `${rec.nat} / ${rec.xen}`, cx, 274, tenseKey === "pres" ? "#000000" : "#444444");
+  g.restore();
 }
 function mod_010_viseme() {
   const r = V4_DST[V4_IDX], st = V4_STAGE[r.id] || { sim: "[SIMASIA]", locus: "ALVEOLAR", rgb: "#000000" };
