@@ -308,6 +308,11 @@ function stepConga(d) {
   if (d > 0) { CONGA_T = (CONGA_T + 1) % 3; if (!CONGA_T) V4_IDX = (V4_IDX + 1) % V4_DST.length; }
   else { CONGA_T = (CONGA_T + 2) % 3; if (CONGA_T === 2) V4_IDX = (V4_IDX + V4_DST.length - 1) % V4_DST.length; }
 }
+function getCongaPair(r) {
+  const vz = V4_VISEME[r.id] || {}, k = CONGA_T === 0 ? "fut" : (CONGA_T === 1 ? "pres" : "past");
+  const s = vz[k] ? vz[k].split("/").map(x => x.trim()) : null;
+  return s && s.length === 2 ? { nat: s[0], xen: s[1] } : { nat: r.nat, xen: r.xen };
+}
 function drawR1Pane(x1, x2, tag, rec, hdrRgb, tenseKey) {
   if (!rec) { box(x1, 148, x2, 358, "#FAF6EE", "#B4B4B4", 1); return; }
   const st = V4_STAGE[rec.id] || { sim: `[${rec.xen}]` }, vz = V4_VISEME[rec.id] || { img: rec.xen };
