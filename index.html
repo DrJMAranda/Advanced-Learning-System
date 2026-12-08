@@ -425,7 +425,62 @@ CALL_MAP["011_LOADER"] = mod_011_loader;
 
 
 
+// OM012 ModuPulse, V5
+const PULSE_MS = 40; // 0.04s = 25 fps DST frame clock
+let PULSE_FRAME = 0;
+let PULSE_TIMER = null;
 
+function ensurePulseClock() {
+  if (PULSE_TIMER) return;
+  PULSE_TIMER = setInterval(() => {
+    if (SOUND_ACTIVE && !AUDIO_MUTED) {
+      PULSE_FRAME++;
+      renderAll();
+    } else if (PULSE_FRAME !== 0) {
+      PULSE_FRAME = 0;
+      renderAll();
+    }
+  }, PULSE_MS);
+}
+
+function mod_012_pulse() {
+  ensurePulseClock();
+  const active = SOUND_ACTIVE && !AUDIO_MUTED;
+  if (!active) PULSE_FRAME = 0;
+
+  const elapsed = (PULSE_FRAME * 0.04).toFixed(2);
+  const fStr = String(PULSE_FRAME).padStart(3, "0");
+
+  // 25 fps telemetry strip in the open corridor (y: 50..76) above the Em Grid
+  box(12, 50, 813, 76, active ? "#000000" : "#FAF6EE", "#000000", 1);
+  txt(
+    `M012 | 25 FPS (0.04s) | FR:${fStr} | ΔT:${elapsed}s | ${active ? "PULSE: ACTIVE" : "PULSE: DORMANT"}`,
+    20,
+    56,
+    active ? "#FAF6EE" : "#000000"
+  );
+
+  // 25 Hz articulatory micro-pulse inside Bay 2 (Viseme Z2) during active speech
+  if (active) {
+    const r = V4_DST[V4_IDX];
+    const vz = V4_VISEME[r.id] || { visOpen: 24, visW: 70 };
+    const phase = (PULSE_FRAME % 4) - 1.5;
+    const hw = Math.max(12, Math.floor((vz.visW + phase * 6) / 2));
+    const hh = Math.max(4, Math.floor((vz.visOpen + phase * 4) / 2));
+    const cx = 411, cy = 404;
+    box(334, 324, 488, 478, "#FAF6EE", null);
+    box(cx - hw, cy - hh, cx + hw, cy + hh, "#000000", "#000000", 2);
+  }
+}
+CALL_MAP["012_PULSE"] = mod_012_pulse;
+// CM012 ModuPulse, V5
+
+
+
+
+  
+
+  
 
   
 
