@@ -350,6 +350,67 @@ CALL_MAP["010_VISEME"] = mod_010_viseme;
 
 
 
+
+/ OM011 ModuLoader, V5
+const DST_INPUT = document.createElement("input");
+DST_INPUT.type = "file";
+DST_INPUT.accept = ".csv,.dstx,.txt";
+DST_INPUT.style.display = "none";
+document.body.appendChild(DST_INPUT);
+
+function loadDstText(raw) {
+  const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith("#") && !s.startsWith("//"));
+  if (!lines.length) return;
+  const delim = lines[0].includes("|") ? "|" : ",";
+  const nextDst = [];
+  for (const line of lines) {
+    const p = line.split(delim).map(s => s.trim());
+    if (p.length < 5 || p[0].toLowerCase() === "id") continue;
+    const id = p[0];
+    nextDst.push({ id, nat: p[1], xen: p[2], nson: p[3], xson: p[4] });
+    V4_STAGE[id] = {
+      sim:   p[5]  || `[${p[1]} / ${p[2]}]`,
+      locus: (p[9] || "ALVEOLAR").toUpperCase(),
+      rgb:   p[10] || "#C83232"
+    };
+    V4_VISEME[id] = {
+      vis:     p[6] || "OPEN",
+      visOpen: parseInt(p[7], 10) || 24,
+      visW:    parseInt(p[8], 10) || 70
+    };
+  }
+  if (nextDst.length) {
+    stopSondeme();
+    if (V4_AUTO) toggleAuto();
+    V4_DST.length = 0;
+    V4_DST.push(...nextDst);
+    V4_IDX = 0;
+    V4_CHAN = 0;
+    CSV_STATUS = `LOADED: ${nextDst.length} RECS`;
+    renderAll();
+  }
+}
+
+DST_INPUT.addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => loadDstText(reader.result);
+  reader.readAsText(file);
+  DST_INPUT.value = "";
+});
+
+function mod_011_loader() {
+  const r = [664, 4, 813, 24];
+  box(r[0], r[1], r[2], r[3], "#FAF6EE", "#000000", 1);
+  txt(`[L: LOAD (${V4_DST.length})]`, r[0] + 8, r[1] + 5);
+  HIT_BOXES.push({ r, action: () => DST_INPUT.click() });
+}
+CALL_MAP["011_LOADER"] = mod_011_loader;
+// CM011 ModuLoader, V5
+
+
+
   
 
 
