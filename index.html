@@ -249,6 +249,70 @@ function mod_008_audio() {
 CALL_MAP["008_AUDIO"] = mod_008_audio;
 // CM008 ModuAudio, V5
 
+// OM009 ModuGrab, V5
+let DRAG_DESK = false;
+let DRAG_OFF_X = 0, DRAG_OFF_Y = 0;
+
+function isOnDeskGrabLine(mx, my) {
+  return mx >= DESK_RC.left && mx <= DESK_RC.right &&
+         my >= DESK_RC.top  && my <= DESK_RC.top + 18;
+}
+
+function isOnDeskBody(mx, my) {
+  return mx >= DESK_RC.left && mx <= DESK_RC.right &&
+         my >= DESK_RC.top  && my <= DESK_RC.bottom;
+}
+
+cv.addEventListener("mousedown", (e) => {
+  if (e.button !== 0) return;
+  const rect = cv.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  if (isOnDeskGrabLine(mx, my)) {
+    DRAG_DESK = true;
+    SHOW_DESK_BOX = true;
+    DRAG_OFF_X = mx - DESK_RC.left;
+    DRAG_OFF_Y = my - DESK_RC.top;
+    renderAll();
+  }
+});
+
+window.addEventListener("mousemove", (e) => {
+  if (!DRAG_DESK) return;
+  const rect = cv.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  moveFloorZ1(Math.round(mx - DRAG_OFF_X), Math.round(my - DRAG_OFF_Y));
+  renderAll();
+});
+
+window.addEventListener("mouseup", () => {
+  if (!DRAG_DESK) return;
+  DRAG_DESK = false;
+  SHOW_DESK_BOX = false;
+  renderAll();
+});
+
+cv.addEventListener("contextmenu", (e) => {
+  const rect = cv.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  if (isOnDeskBody(mx, my)) {
+    e.preventDefault();
+    SHOW_DESK_BOX = !SHOW_DESK_BOX;
+    renderAll();
+  }
+});
+
+function mod_009_grab() {
+  if (!DRAG_DESK) return;
+  box(DESK_RC.left, DESK_RC.top, DESK_RC.right, DESK_RC.top + 18, "#000000", "#000000");
+  txt("=== GRABBED: MOVING MODU_DESK (Z1) ===", DESK_RC.left + 115, DESK_RC.top + 2, "#FAF6EE");
+}
+CALL_MAP["009_GRAB"] = mod_009_grab;
+// CM009 ModuGrab, V5
+
+
+
+  
+  
 // OM∞ V5 ModuEnd
 function renderAll() {
   mod_000_frame();
