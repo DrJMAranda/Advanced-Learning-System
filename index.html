@@ -1,304 +1,297 @@
-// OM000 Handshake, V5 261207 02 04 MFB
-#include <windows.h>
-#include <map>
-#include <string>
-typedef void (*ModFn)(HDC);
-std::map<std::string, ModFn> CALL_MAP;
-const char* HANDSHAKE_ID = "000 | Hello Net — I am ^&*(";
-void mod_000_frame(HDC g) {
-  HPEN pewter = CreatePen(PS_SOLID, 2, RGB(138, 141, 143));
-  SelectObject(g, pewter);
-  Rectangle(g, 1, 1, 824, 637);
-  DeleteObject(pewter);
-  SetBkMode(g, TRANSPARENT);
-  SetTextColor(g, RGB(0, 0, 0));
-  TextOutA(g, 12, 8, HANDSHAKE_ID, lstrlenA(HANDSHAKE_ID));
-}
-static bool reg_000 = (CALL_MAP["000_HANDSHAKE"] = mod_000_frame, true);
-LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
-  if (m == WM_PAINT) {
-    PAINTSTRUCT ps; HDC g = BeginPaint(h, &ps);
-    RECT rc; GetClientRect(h, &rc);
-    HBRUSH bond20 = CreateSolidBrush(RGB(250, 246, 238));
-    FillRect(g, &rc, bond20); DeleteObject(bond20);
-    for (auto& kv : CALL_MAP) kv.second(g);
-    EndPaint(h, &ps); return 0;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SEA~ALS V5</title>
+<style>
+  html, body {
+    margin: 0; padding: 12px;
+    background: #FAF6EE; color: #000000;
+    font-family: "IBM Plex Mono", "Courier New", monospace;
   }
-  if (m == WM_KEYDOWN && w == VK_ESCAPE) { DestroyWindow(h); return 0; }
-  if (m == WM_DESTROY) { PostQuitMessage(0); return 0; }
-  return DefWindowProc(h, m, w, l);
+  canvas { display: block; background: #FAF6EE; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="stage" width="825" height="638"></canvas>
+<script>
+const cv = document.getElementById("stage");
+const g = cv.getContext("2d");
+const FONT = '13px "IBM Plex Mono", "Courier New", monospace';
+const CALL_MAP = {};
+
+function box(x1, y1, x2, y2, fill, stroke, lw = 1) {
+  if (fill) { g.fillStyle = fill; g.fillRect(x1, y1, x2 - x1, y2 - y1); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.strokeRect(x1 + 0.5, y1 + 0.5, x2 - x1, y2 - y1); }
 }
-// CM000 Handshake, V5 261207 02 04 MFB
-// =====
-// OM001 ModuControl, V5 261207 02 44 MFB
-#include <vector>
-std::string TARGET = "IDLE";
-std::vector<std::string> PECK_ORDER = {
+function txt(str, x, y, color = "#000000") {
+  g.font = FONT; g.fillStyle = color; g.textBaseline = "top";
+  g.fillText(str, x, y);
+}
+
+// OM000 Handshake, V5
+const HANDSHAKE_ID = "000 | Hello Net — I am ^&*(";
+function mod_000_frame() {
+  box(0, 0, 825, 638, "#FAF6EE", null);
+  box(1, 1, 824, 637, null, "#8A8D8F", 2);
+  txt(HANDSHAKE_ID, 12, 8);
+}
+CALL_MAP["000_HANDSHAKE"] = mod_000_frame;
+// CM000 Handshake, V5
+
+// OM001 ModuControl, V5
+let TARGET = "IDLE";
+const PECK_ORDER = [
   "001_CONTROL", "002_DESK", "003_KAYT", "004_TABLE",
   "005_NAMEPLATE", "006_CARDEX", "007_OLIVETTI", "008_PENSUM"
-};
-size_t PECK_IDX = 0;
-void gotobyname(const std::string& name) {
-  TARGET = CALL_MAP.count(name) ? name : "001_CONTROL";
+];
+let PECK_IDX = 0;
+
+function gotobyname(name) {
+  TARGET = CALL_MAP[name] ? name : "001_CONTROL";
 }
-void callNextPeck() {
-  PECK_IDX = (PECK_IDX + 1) % PECK_ORDER.size();
+function callNextPeck() {
+  PECK_IDX = (PECK_IDX + 1) % PECK_ORDER.length;
   gotobyname(PECK_ORDER[PECK_IDX]);
 }
-void mod_001_control(HDC g) {
-  std::string banner = "[CALL_MENU: " + TARGET + "]";
-  SetBkMode(g, TRANSPARENT);
-  SetTextColor(g, RGB(0, 0, 0));
-  TextOutA(g, 12, 26, banner.c_str(), (int)banner.size());
+function mod_001_control() {
+  txt(`[CALL_MENU: ${TARGET}]  [P:Peck | T:M006 | M:Mute | Arrows:Desk]`, 12, 26);
 }
-static bool reg_001 = (CALL_MAP["001_CONTROL"] = mod_001_control, true);
-// CM001 ModuControl, V5 261207 02 44 MFB
-// +++++
-// OM002 ModuDesk, V5 261207 02 56 MFB
-RECT DESK_RC = {142, 285, 682, 555}; // 540x270 Z1
-bool DESK_SKINNED = false;
-RECT getCutoutSlot() {
-  int cx = DESK_RC.left + (540 - 195) / 2; // 314
-  int cy = DESK_RC.bottom - 18 - 90;       // 447
-  return {cx, cy, cx + 195, cy + 90};
-}
-void mod_002_desk(HDC g) {
-  HBRUSH mahog = CreateSolidBrush(RGB(62, 31, 20)); // #3E1F14
-  HBRUSH bond  = CreateSolidBrush(RGB(250, 246, 238));
-  HPEN blk     = CreatePen(PS_SOLID, 1, RGB(0, 0, 0));
-  SelectObject(g, blk);
-  if (!DESK_SKINNED) {
-    SelectObject(g, mahog);
-    Rectangle(g, DESK_RC.left, DESK_RC.top, DESK_RC.right, DESK_RC.bottom);
-  }
-  SelectObject(g, bond);
-  Rectangle(g, DESK_RC.left, DESK_RC.top, DESK_RC.right, DESK_RC.top + 18);
-  SetBkMode(g, TRANSPARENT); SetTextColor(g, RGB(0, 0, 0));
-  const char* grab = "=== GRAB LINE: MODU_DESK (72x36 Z1) ===";
-  TextOutA(g, DESK_RC.left + 135, DESK_RC.top + 2, grab, lstrlenA(grab));
-  RECT slot = getCutoutSlot();
-  if (!DESK_SKINNED) Rectangle(g, slot.left, slot.top, slot.right, slot.bottom);
-  TextOutA(g, slot.left + 32, slot.top + 38, "[23\" CUTOUT SLOT]", 17);
-  DeleteObject(mahog); DeleteObject(bond); DeleteObject(blk);
-}
-static bool reg_002 = (CALL_MAP["002_DESK"] = mod_002_desk, true);
-// CM002 ModuDesk, V5 261207 02 56 MFB
-// - - - - -
-// OM003 ModuRunway, V5 261207 03 00 MFB
-std::vector<RECT*> FLOOR_Z1 = { &DESK_RC };
-bool SHOW_DESK_BOX = false;
-void moveFloorZ1(RECT* r, int nx, int ny) {
-  int w = r->right - r->left, h = r->bottom - r->top;
-  nx = (nx < 0) ? 0 : (nx > 825 - w ? 825 - w : nx);
-  ny = (ny < 28) ? 28 : (ny > 638 - h ? 638 - h : ny);
-  int cx = nx, cy = ny;
-  for (RECT* o : FLOOR_Z1) {
-    if (o == r) continue;
-    if (cx < o->right + 1 && cx + w + 1 > o->left && r->top < o->bottom + 1 && r->bottom + 1 > o->top) cx = r->left;
-    if (cx < o->right + 1 && cx + w + 1 > o->left && cy < o->bottom + 1 && cy + h + 1 > o->top) cy = r->top;
-  }
-  *r = { cx, cy, cx + w, cy + h };
-}
+CALL_MAP["001_CONTROL"] = mod_001_control;
+// CM001 ModuControl, V5
 
-void nudgeDesk(HWND h, int dx, int dy) {
-  moveFloorZ1(&DESK_RC, DESK_RC.left + dx, DESK_RC.top + dy);
-  InvalidateRect(h, 0, FALSE);
+// OM002 ModuDesk, V5
+const DESK_RC = { left: 142, top: 285, right: 682, bottom: 555 }; // 540x270 Z1
+let DESK_SKINNED = false;
+
+function getCutoutSlot() {
+  const cx = DESK_RC.left + Math.floor((540 - 195) / 2); // 314
+  const cy = DESK_RC.bottom - 18 - 90; // 447
+  return { left: cx, top: cy, right: cx + 195, bottom: cy + 90 };
 }
-void mod_003_runway(HDC g) {
+function mod_002_desk() {
+  if (!DESK_SKINNED) box(DESK_RC.left, DESK_RC.top, DESK_RC.right, DESK_RC.bottom, "#3E1F14", "#000000");
+  box(DESK_RC.left, DESK_RC.top, DESK_RC.right, DESK_RC.top + 18, "#FAF6EE", "#000000");
+  txt("=== GRAB LINE: MODU_DESK (72x36 Z1) ===", DESK_RC.left + 115, DESK_RC.top + 2);
+  const slot = getCutoutSlot();
+  if (!DESK_SKINNED) box(slot.left, slot.top, slot.right, slot.bottom, "#FAF6EE", "#000000");
+  txt('[23" CUTOUT SLOT]', slot.left + 26, slot.top + 38);
+}
+CALL_MAP["002_DESK"] = mod_002_desk;
+// CM002 ModuDesk, V5
+
+// OM003 ModuRunway, V5
+let SHOW_DESK_BOX = false;
+function moveFloorZ1(nx, ny) {
+  const w = DESK_RC.right - DESK_RC.left, h = DESK_RC.bottom - DESK_RC.top;
+  nx = Math.max(0, Math.min(825 - w, nx));
+  ny = Math.max(28, Math.min(638 - h, ny));
+  DESK_RC.left = nx; DESK_RC.top = ny;
+  DESK_RC.right = nx + w; DESK_RC.bottom = ny + h;
+}
+function mod_003_runway() {
   if (!SHOW_DESK_BOX) return;
-  int bx = DESK_RC.left, by = (DESK_RC.top - 42 < 28) ? 28 : DESK_RC.top - 42;
-  HBRUSH bond = CreateSolidBrush(RGB(250, 246, 238));
-  HPEN blk = CreatePen(PS_SOLID, 1, RGB(0, 0, 0));
-  SelectObject(g, bond); SelectObject(g, blk);
-  Rectangle(g, bx, by, bx + 330, by + 38);
-  char buf[96];
-  wsprintfA(buf, "MODU_DESK [X:%d Y:%d] [Arrows|C:Center|P:Peck|RClick]", DESK_RC.left, DESK_RC.top);
-  SetBkMode(g, TRANSPARENT); SetTextColor(g, RGB(0, 0, 0));
-  TextOutA(g, bx + 6, by + 11, buf, lstrlenA(buf));
-  DeleteObject(bond); DeleteObject(blk);
+  const bx = DESK_RC.left, by = Math.max(28, DESK_RC.top - 42);
+  box(bx, by, bx + 330, by + 38, "#FAF6EE", "#000000");
+  txt(`MODU_DESK [X:${DESK_RC.left} Y:${DESK_RC.top}]`, bx + 6, by + 11);
 }
-static bool reg_003 = (CALL_MAP["003_RUNWAY"] = mod_003_runway, true);
-// CM003 ModuRunway, V5 261207 03 00 MFB
-// =====
-// OM004 ModuGrid, V5 261207 03 32 MFB
-const int GRID_COLS = 20;
-const int GRID_ROWS = 20;
-bool SHOW_EM_GRID = true;
-RECT getEmCell(int col, int row) {
-  int x0 = 12, y0 = 84, w = 801, h = 542; // Below 18px stage header
-  int cw = w / GRID_COLS, ch = h / GRID_ROWS;
-  return { x0 + col * cw, y0 + row * ch, x0 + (col + 1) * cw, y0 + (row + 1) * ch };
-}
-void mod_004_grid(HDC g) {
+CALL_MAP["003_RUNWAY"] = mod_003_runway;
+// CM003 ModuRunway, V5
+
+// OM004 ModuGrid, V5
+const GRID_COLS = 20, GRID_ROWS = 20;
+let SHOW_EM_GRID = true;
+function mod_004_grid() {
   if (!SHOW_EM_GRID) return;
-  HPEN gridPen = CreatePen(PS_DOT, 1, RGB(180, 180, 180));
-  HPEN oldPen = (HPEN)SelectObject(g, gridPen);
-  for (int r = 0; r < GRID_ROWS; ++r) {
-    for (int c = 0; c < GRID_COLS; ++c) {
-      RECT cell = getEmCell(c, r);
-      MoveToEx(g, cell.left, cell.top, 0);
-      LineTo(g, cell.right, cell.top);
-      MoveToEx(g, cell.left, cell.top, 0);
-      LineTo(g, cell.left, cell.bottom);
-    }
+  const x0 = 12, y0 = 84, cw = Math.floor(801 / GRID_COLS), ch = Math.floor(542 / GRID_ROWS);
+  g.save();
+  g.setLineDash([1, 3]);
+  g.strokeStyle = "#B4B4B4";
+  for (let r = 0; r <= GRID_ROWS; r++) {
+    g.beginPath(); g.moveTo(x0, y0 + r * ch); g.lineTo(x0 + GRID_COLS * cw, y0 + r * ch); g.stroke();
   }
-  SelectObject(g, oldPen);
-  DeleteObject(gridPen);
+  for (let c = 0; c <= GRID_COLS; c++) {
+    g.beginPath(); g.moveTo(x0 + c * cw, y0); g.lineTo(x0 + c * cw, y0 + GRID_ROWS * ch); g.stroke();
+  }
+  g.restore();
 }
-static bool reg_004 = (CALL_MAP["004_GRID"] = mod_004_grid, true);
-// CM004 ModuGrid, V5 261207 03 32 MFB
-// =====
-    // +++++
-// OM005 ModuV4Cell, V5 261207 03 45 MFB
-struct V4Rec { const char *id, *nat, *xen, *nson, *xson; };
-V4Rec V4_DST[] = {
-  {"0001", "SALTE", "JUMPED", "salte_es.mp3", "jumped_en.mp3"},
-  {"0002", "ABRO",  "OPEN",   "abro_es.mp3",  "open_en.mp3"},
-  {"0003", "AGUA",  "WATER",  "agua_es.mp3",  "water_en.mp3"}
-};
-int V4_IDX = 0, V4_CHAN = 0; // 0=IDLE, 1=NATSON, 2=XENOSON
-bool V4_AUTO = false;
+CALL_MAP["004_GRID"] = mod_004_grid;
+// CM004 ModuGrid, V5
 
-void drawV4Box(HDC g, RECT r, const char* txt, bool inv) {
-  HBRUSH bg = CreateSolidBrush(inv ? RGB(0, 0, 0) : RGB(250, 246, 238));
-  HPEN pen = CreatePen(PS_SOLID, 1, RGB(0, 0, 0));
-  SelectObject(g, bg); SelectObject(g, pen);
-  Rectangle(g, r.left, r.top, r.right, r.bottom);
-  SetBkMode(g, TRANSPARENT);
-  SetTextColor(g, inv ? RGB(250, 246, 238) : RGB(0, 0, 0));
-  TextOutA(g, r.left + 8, r.top + 6, txt, lstrlenA(txt));
-  DeleteObject(bg); DeleteObject(pen);
+// OM005 ModuV4Cell, V5
+const V4_DST = [
+  { id: "0001", nat: "SALTE", xen: "JUMPED", nson: "salte_es.mp3", xson: "jumped_en.mp3" },
+  { id: "0002", nat: "ABRO",  xen: "OPEN",   nson: "abro_es.mp3",  xson: "open_en.mp3" },
+  { id: "0003", nat: "AGUA",  xen: "WATER",  nson: "agua_es.mp3",  xson: "water_en.mp3" }
+];
+let V4_IDX = 0, V4_CHAN = 0, V4_AUTO = false, AUTO_TIMER = null;
+const HIT_BOXES = [];
+
+function drawV4Box(r, label, inv, action) {
+  box(r[0], r[1], r[2], r[3], inv ? "#000000" : "#FAF6EE", "#000000", 1);
+  txt(label, r[0] + 8, r[1] + 8, inv ? "#FAF6EE" : "#000000");
+  if (action) HIT_BOXES.push({ r, action });
 }
+function mod_005_v4cell() {
+  HIT_BOXES.length = 0;
+  const r = V4_DST[V4_IDX];
+  drawV4Box([12, 86, 480, 114], `V4:${r.id} [SONDEME]`, false, null);
+  drawV4Box([484, 86, 646, 114], "NATSON", V4_CHAN === 1, () => { V4_CHAN = 1; triggerV4Audio(); });
+  drawV4Box([650, 86, 813, 114], "XENOSON", V4_CHAN === 2, () => { V4_CHAN = 2; triggerV4Audio(); });
+  drawV4Box([12, 120, 813, 176], `N: ${r.nat} (${r.nson})`, false, () => { V4_CHAN = 1; triggerV4Audio(); });
+  drawV4Box([12, 182, 813, 236], `X: ${r.xen} (${r.xson})`, false, () => { V4_CHAN = 2; triggerV4Audio(); });
 
-void mod_005_v4cell(HDC g) {
-  V4Rec& r = V4_DST[V4_IDX];
-  char hdr[48], natL[48], xenL[48];
-  wsprintfA(hdr, "V4:%s [SONDEME]", r.id);
-  wsprintfA(natL, "N: %s (%s)", r.nat, r.nson);
-  wsprintfA(xenL, "X: %s (%s)", r.xen, r.xson);
-  drawV4Box(g, {12, 86, 480, 114}, hdr, false);
-  drawV4Box(g, {484, 86, 646, 114}, "NATSON", V4_CHAN == 1);
-  drawV4Box(g, {650, 86, 813, 114}, "XENOSON", V4_CHAN == 2);
-  drawV4Box(g, {12, 122, 813, 210}, natL, false);
-  drawV4Box(g, {12, 218, 813, 306}, xenL, false);
-  const char* btns[5] = {"< PREV", "NAT", "XEN", "NEXT >", V4_AUTO ? "STOP" : "AUTO"};
-  for (int i = 0; i < 5; ++i) {
-    int x = 12 + i * 161;
-    drawV4Box(g, {x, 586, x + 157, 622}, btns[i], (i == 4 && V4_AUTO));
+  const actions = [
+    () => { V4_IDX = (V4_IDX + V4_DST.length - 1) % V4_DST.length; V4_CHAN = 0; stopSondeme(); },
+    () => { V4_CHAN = 1; triggerV4Audio(); },
+    () => { V4_CHAN = 2; triggerV4Audio(); },
+    () => { V4_IDX = (V4_IDX + 1) % V4_DST.length; V4_CHAN = 0; stopSondeme(); },
+    () => { toggleAuto(); }
+  ];
+  const btns = ["< PREV", "NAT", "XEN", "NEXT >", V4_AUTO ? "STOP" : "AUTO"];
+  for (let i = 0; i < 5; i++) {
+    const x = 12 + i * 161;
+    drawV4Box([x, 586, x + 157, 622], btns[i], i === 4 && V4_AUTO, actions[i]);
   }
 }
-static bool reg_005 = (CALL_MAP["005_V4CELL"] = mod_005_v4cell, true);
-// CM005 ModuV4Cell, V5 261207 03 45 MFB
-// - - - - -
-// +++++
-// OM006 ModuInstruments, V5 261207 23 27 MFB
-bool SHOW_NAMEPLATE = false, SHOW_CARDEX = false, SHOW_OLIVETTI = false, SHOW_PENSUM = false;
+CALL_MAP["005_V4CELL"] = mod_005_v4cell;
+// CM005 ModuV4Cell, V5
 
-void drawInstPanel(HDC g, RECT r, const char* title, const char* l1, const char* l2) {
-  HBRUSH bond = CreateSolidBrush(RGB(250, 246, 238));
-  HPEN blk    = CreatePen(PS_SOLID, 1, RGB(0, 0, 0));
-  SelectObject(g, bond); SelectObject(g, blk);
-  Rectangle(g, r.left, r.top, r.right, r.bottom);
-  SetBkMode(g, TRANSPARENT); SetTextColor(g, RGB(0, 0, 0));
-  TextOutA(g, r.left + 6, r.top + 5,  title, lstrlenA(title));
-  if (l1 && l1[0]) TextOutA(g, r.left + 6, r.top + 23, l1, lstrlenA(l1));
-  if (l2 && l2[0]) TextOutA(g, r.left + 6, r.top + 41, l2, lstrlenA(l2));
-  DeleteObject(bond); DeleteObject(blk);
-}
+// OM006 ModuInstruments, V5
+let SHOW_NAMEPLATE = true, SHOW_CARDEX = true, SHOW_OLIVETTI = true, SHOW_PENSUM = true;
 
-void mod_005_nameplate(HDC g) {
-  if (!SHOW_NAMEPLATE && TARGET != "005_NAMEPLATE") return;
-  drawInstPanel(g, {312, 242, 512, 270}, "Jose M. Aranda-Figueroa, PhD", "", "");
+function drawInstPanel(r, title, l1, l2) {
+  box(r[0], r[1], r[2], r[3], "#FAF6EE", "#000000", 1);
+  txt(title, r[0] + 6, r[1] + 6);
+  if (l1) txt(l1, r[0] + 6, r[1] + 24);
+  if (l2) txt(l2, r[0] + 6, r[1] + 42);
 }
-void mod_006_cardex(HDC g) {
-  if (!SHOW_CARDEX && TARGET != "006_CARDEX") return;
-  drawInstPanel(g, {20, 300, 130, 395}, "CARDEX", "Simasia: 1-3", "V4 Ready");
+function mod_005_nameplate() {
+  if (!SHOW_NAMEPLATE && TARGET !== "005_NAMEPLATE") return;
+  drawInstPanel([285, 242, 540, 270], "Jose M. Aranda-Figueroa, PhD", "", "");
 }
-void mod_007_olivetti(HDC g) {
-  if (!SHOW_OLIVETTI && TARGET != "007_OLIVETTI") return;
-  drawInstPanel(g, {20, 410, 130, 530}, "OLIVETTI P22", "[20x20 Em]", "Locked");
+function mod_006_cardex() {
+  if (!SHOW_CARDEX && TARGET !== "006_CARDEX") return;
+  drawInstPanel([20, 300, 130, 395], "CARDEX", "Simasia: 1-3", "V4 Ready");
 }
-void mod_008_pensum(HDC g) {
-  if (!SHOW_PENSUM && TARGET != "008_PENSUM") return;
-  drawInstPanel(g, {695, 300, 805, 530}, "PENSUM", "1.Z1 2.Nat", "3.Xen 4.Son");
+function mod_007_olivetti() {
+  if (!SHOW_OLIVETTI && TARGET !== "007_OLIVETTI") return;
+  drawInstPanel([20, 410, 130, 530], "OLIVETTI P22", "[20x20 Em]", "Locked");
 }
-void openTable() { SHOW_NAMEPLATE = SHOW_CARDEX = SHOW_OLIVETTI = SHOW_PENSUM = true; }
+function mod_008_pensum() {
+  if (!SHOW_PENSUM && TARGET !== "008_PENSUM") return;
+  drawInstPanel([695, 300, 805, 530], "PENSUM", "1.Z1 2.Nat", "3.Xen 4.Son");
+}
+function openTable() { SHOW_NAMEPLATE = SHOW_CARDEX = SHOW_OLIVETTI = SHOW_PENSUM = true; }
+function toggleTable() {
+  const next = !SHOW_NAMEPLATE;
+  SHOW_NAMEPLATE = SHOW_CARDEX = SHOW_OLIVETTI = SHOW_PENSUM = next;
+}
+CALL_MAP["005_NAMEPLATE"] = mod_005_nameplate;
+CALL_MAP["006_CARDEX"]    = mod_006_cardex;
+CALL_MAP["007_OLIVETTI"]  = mod_007_olivetti;
+CALL_MAP["008_PENSUM"]    = mod_008_pensum;
+// CM006 ModuInstruments, V5
 
-static bool reg_006 = (
-  CALL_MAP["005_NAMEPLATE"] = mod_005_nameplate,
-  CALL_MAP["006_CARDEX"]    = mod_006_cardex,
-  CALL_MAP["007_OLIVETTI"]  = mod_007_olivetti,
-  CALL_MAP["008_PENSUM"]    = mod_008_pensum, true
-);
-// CM006 ModuInstruments, V5 261207 23 27 MFB
-// - - - - -
+// OM007 ModuCsvLoader [EARLY-RETURN GATE — HACIENDA PATTERN], V5
+let SHOW_CSV_BOX = false;
+let CSV_STATUS = "CSV: PARKED (RETURN GATE)";
 
-// +++++
-// OM007 ModuCsvLoader [EARLY-RETURN GATE — HACIENDA PATTERN], V5 261208 00 22 MFB
-bool SHOW_CSV_BOX = false;
-char CSV_STATUS[64] = "CSV: PARKED (RETURN GATE)";
-
-void mod_007_csv_loader(HDC g) {
+function mod_007_csv_loader() {
   return; // Headed off at the pass: remove this line when activating Desk CSV/.dstx loader
-  if (!SHOW_CSV_BOX && TARGET != "007_CSV") return;
-  drawInstPanel(g, {142, 122, 682, 210}, "DST CSV / .DSTX LOADER", CSV_STATUS, "Desk Mode Only");
+  if (!SHOW_CSV_BOX && TARGET !== "007_CSV") return;
+  drawInstPanel([142, 122, 682, 210], "DST CSV / .DSTX LOADER", CSV_STATUS, "Desk Mode Only");
 }
-static bool reg_007 = (CALL_MAP["007_CSV"] = mod_007_csv_loader, true);
-// CM007 ModuCsvLoader [EARLY-RETURN GATE — HACIENDA PATTERN], V5 261208 00 22 MFB
-// - - - - -
+CALL_MAP["007_CSV"] = mod_007_csv_loader;
+// CM007 ModuCsvLoader [EARLY-RETURN GATE — HACIENDA PATTERN], V5
 
-// +++++
-// OM008 ModuAudio, V5 261208 00 30 MFB
-#pragma comment(lib, "winmm.lib")
-std::string LAST_PLAYED_FILE = "";
-bool AUDIO_MUTED = false;
+// OM008 ModuAudio, V5
+let LAST_PLAYED_FILE = "";
+let AUDIO_MUTED = false;
+let SEA_SND = null;
 
-void stopSondeme() {
-  mciSendStringA("close sea_snd", 0, 0, 0);
+function stopSondeme() {
+  if (SEA_SND) { SEA_SND.pause(); SEA_SND = null; }
 }
-
-void playSondeme(const char* file) {
-  if (AUDIO_MUTED || !file || !file[0]) return;
+function playSondeme(file) {
+  if (AUDIO_MUTED || !file) return;
   stopSondeme();
-  char cmd[256];
-  wsprintfA(cmd, "open \"%s\" type mpegvideo alias sea_snd", file);
-  if (mciSendStringA(cmd, 0, 0, 0) == 0) {
-    mciSendStringA("play sea_snd", 0, 0, 0);
-    LAST_PLAYED_FILE = file;
-  } else {
-    LAST_PLAYED_FILE = std::string("ERR:") + file;
-  }
+  SEA_SND = new Audio(file);
+  LAST_PLAYED_FILE = file;
+  SEA_SND.play().catch(() => { LAST_PLAYED_FILE = "ERR:" + file; renderAll(); });
 }
-
-void triggerV4Audio() {
-  int count = (int)(sizeof(V4_DST) / sizeof(V4_DST[0]));
-  if (V4_IDX < 0 || V4_IDX >= count) return;
-  V4Rec& r = V4_DST[V4_IDX];
-  if (V4_CHAN == 1) playSondeme(r.nson);
-  else if (V4_CHAN == 2) playSondeme(r.xson);
+function triggerV4Audio() {
+  const r = V4_DST[V4_IDX];
+  if (!r) return;
+  if (V4_CHAN === 1) playSondeme(r.nson);
+  else if (V4_CHAN === 2) playSondeme(r.xson);
   else stopSondeme();
 }
+function toggleAuto() {
+  V4_AUTO = !V4_AUTO;
+  if (AUTO_TIMER) { clearInterval(AUTO_TIMER); AUTO_TIMER = null; }
+  if (V4_AUTO) {
+    V4_CHAN = 1; triggerV4Audio();
+    AUTO_TIMER = setInterval(() => {
+      if (V4_CHAN === 1) { V4_CHAN = 2; triggerV4Audio(); }
+      else { V4_IDX = (V4_IDX + 1) % V4_DST.length; V4_CHAN = 1; triggerV4Audio(); }
+      renderAll();
+    }, 1400);
+  } else {
+    V4_CHAN = 0; stopSondeme();
+  }
+}
+function mod_008_audio() {
+  if (!LAST_PLAYED_FILE && !AUDIO_MUTED) return;
+  const tag = AUDIO_MUTED ? "[SND: MUTED]" : `[SND: ${LAST_PLAYED_FILE}]`;
+  txt(tag, 520, 8);
+}
+CALL_MAP["008_AUDIO"] = mod_008_audio;
+// CM008 ModuAudio, V5
 
-void mod_008_audio(HDC g) {
-  if (LAST_PLAYED_FILE.empty() && !AUDIO_MUTED) return;
-  std::string tag = AUDIO_MUTED ? "[SND: MUTED]" : ("[SND: " + LAST_PLAYED_FILE + "]");
-  SetBkMode(g, TRANSPARENT);
-  SetTextColor(g, RGB(0, 0, 0));
-  TextOutA(g, 520, 8, tag.c_str(), (int)tag.size());
+// OM∞ V5 ModuEnd
+function renderAll() {
+  mod_000_frame();
+  mod_001_control();
+  mod_004_grid();
+  mod_002_desk();
+  mod_003_runway();
+  mod_005_v4cell();
+  mod_005_nameplate();
+  mod_006_cardex();
+  mod_007_olivetti();
+  mod_008_pensum();
+  mod_007_csv_loader();
+  mod_008_audio();
 }
-static bool reg_008 = (CALL_MAP["008_AUDIO"] = mod_008_audio, true);
-// CM008 ModuAudio, V5 261208 00 30 MFB
-// - - - - -
-    
-// +++++  
-// OM∞ V5 ModuEnd, 261207 02 04 MFB
-int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR, int) {
-  WNDCLASSA wc = {0, WndProc, 0, 0, inst, 0, LoadCursor(0, IDC_ARROW), 0, 0, "SEA_V5"};
-  RegisterClassA(&wc);
-  HWND h = CreateWindowA("SEA_V5", "SEA~ALS V5", WS_OVERLAPPEDWINDOW|WS_VISIBLE, 20, 20, 841, 676, 0, 0, inst, 0);
-  MSG msg; while (GetMessage(&msg, 0, 0, 0)) { TranslateMessage(&msg); DispatchMessage(&msg); }
-  return 0;
-}
-// CM∞ V5 ModuEnd, 261207 02 04 MFB
-// +++++
-  
+
+cv.addEventListener("click", (e) => {
+  const rect = cv.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  for (const hb of HIT_BOXES) {
+    if (mx >= hb.r[0] && mx <= hb.r[2] && my >= hb.r[1] && my <= hb.r[3]) {
+      hb.action();
+      renderAll();
+      return;
+    }
+  }
+});
+
+window.addEventListener("keydown", (e) => {
+  const k = e.key.toUpperCase();
+  if (k === "P") { callNextPeck(); }
+  if (k === "T") { toggleTable(); }
+  if (k === "M") { AUDIO_MUTED = !AUDIO_MUTED; if (AUDIO_MUTED) stopSondeme(); }
+  if (k === "C") { moveFloorZ1(142, 285); }
+  if (e.key === "ArrowLeft")  { moveFloorZ1(DESK_RC.left - 10, DESK_RC.top); }
+  if (e.key === "ArrowRight") { moveFloorZ1(DESK_RC.left + 10, DESK_RC.top); }
+  if (e.key === "ArrowUp")    { moveFloorZ1(DESK_RC.left, DESK_RC.top - 10); }
+  if (e.key === "ArrowDown")  { moveFloorZ1(DESK_RC.left, DESK_RC.top + 10); }
+  renderAll();
+});
+
+renderAll();
+// CM∞ V5 ModuEnd
+</script>
+</body>
+</html>
