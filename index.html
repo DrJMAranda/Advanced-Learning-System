@@ -190,7 +190,48 @@ void mod_005_v4cell(HDC g) {
 static bool reg_005 = (CALL_MAP["005_V4CELL"] = mod_005_v4cell, true);
 // CM005 ModuV4Cell, V5 261207 03 45 MFB
 // - - - - -
+// +++++
+// OM006 ModuInstruments, V5 261207 23 27 MFB
+bool SHOW_NAMEPLATE = false, SHOW_CARDEX = false, SHOW_OLIVETTI = false, SHOW_PENSUM = false;
 
+void drawInstPanel(HDC g, RECT r, const char* title, const char* l1, const char* l2) {
+  HBRUSH bond = CreateSolidBrush(RGB(250, 246, 238));
+  HPEN blk    = CreatePen(PS_SOLID, 1, RGB(0, 0, 0));
+  SelectObject(g, bond); SelectObject(g, blk);
+  Rectangle(g, r.left, r.top, r.right, r.bottom);
+  SetBkMode(g, TRANSPARENT); SetTextColor(g, RGB(0, 0, 0));
+  TextOutA(g, r.left + 6, r.top + 5,  title, lstrlenA(title));
+  if (l1 && l1[0]) TextOutA(g, r.left + 6, r.top + 23, l1, lstrlenA(l1));
+  if (l2 && l2[0]) TextOutA(g, r.left + 6, r.top + 41, l2, lstrlenA(l2));
+  DeleteObject(bond); DeleteObject(blk);
+}
+
+void mod_005_nameplate(HDC g) {
+  if (!SHOW_NAMEPLATE && TARGET != "005_NAMEPLATE") return;
+  drawInstPanel(g, {312, 242, 512, 270}, "Jose M. Aranda-Figueroa, PhD", "", "");
+}
+void mod_006_cardex(HDC g) {
+  if (!SHOW_CARDEX && TARGET != "006_CARDEX") return;
+  drawInstPanel(g, {20, 300, 130, 395}, "CARDEX", "Simasia: 1-3", "V4 Ready");
+}
+void mod_007_olivetti(HDC g) {
+  if (!SHOW_OLIVETTI && TARGET != "007_OLIVETTI") return;
+  drawInstPanel(g, {20, 410, 130, 530}, "OLIVETTI P22", "[20x20 Em]", "Locked");
+}
+void mod_008_pensum(HDC g) {
+  if (!SHOW_PENSUM && TARGET != "008_PENSUM") return;
+  drawInstPanel(g, {695, 300, 805, 530}, "PENSUM", "1.Z1 2.Nat", "3.Xen 4.Son");
+}
+void openTable() { SHOW_NAMEPLATE = SHOW_CARDEX = SHOW_OLIVETTI = SHOW_PENSUM = true; }
+
+static bool reg_006 = (
+  CALL_MAP["005_NAMEPLATE"] = mod_005_nameplate,
+  CALL_MAP["006_CARDEX"]    = mod_006_cardex,
+  CALL_MAP["007_OLIVETTI"]  = mod_007_olivetti,
+  CALL_MAP["008_PENSUM"]    = mod_008_pensum, true
+);
+// CM006 ModuInstruments, V5 261207 23 27 MFB
+// - - - - -
     
 // +++++  
 // OM∞ V5 ModuEnd, 261207 02 04 MFB
