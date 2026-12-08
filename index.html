@@ -41,7 +41,7 @@ CALL_MAP["000_HANDSHAKE"] = mod_000_frame;
 
 // OM001 ModuControl, V5
 let TARGET = "IDLE";
-const PECK_ORDER = ["001_CONTROL", "004_GRID", "005_V4CELL", "008_AUDIO"];
+const PECK_ORDER = ["001_CONTROL", "004_GRID", "005_V4CELL", "008_AUDIO", "009_STAGE"];
 let PECK_IDX = 0;
 
 function gotobyname(name) {
@@ -60,18 +60,13 @@ CALL_MAP["001_CONTROL"] = mod_001_control;
 // OM002 ModuDesk [PARKED — OFFICE HOLON ONLY], V5
 const DESK_RC = { left: 142, top: 285, right: 682, bottom: 555 };
 let DESK_SKINNED = false;
-
-function mod_002_desk() {
-  return; // Parked: KT-Cell mode
-}
+function mod_002_desk() { return; }
 CALL_MAP["002_DESK"] = mod_002_desk;
 // CM002 ModuDesk [PARKED — OFFICE HOLON ONLY], V5
 
 // OM003 ModuRunway [PARKED — OFFICE HOLON ONLY], V5
 let SHOW_DESK_BOX = false;
-function mod_003_runway() {
-  return; // Parked: KT-Cell mode
-}
+function mod_003_runway() { return; }
 CALL_MAP["003_RUNWAY"] = mod_003_runway;
 // CM003 ModuRunway [PARKED — OFFICE HOLON ONLY], V5
 
@@ -136,7 +131,6 @@ CALL_MAP["005_V4CELL"] = mod_005_v4cell;
 
 // OM006 ModuInstruments [PARKED — OFFICE HOLON ONLY], V5
 let SHOW_NAMEPLATE = false, SHOW_CARDEX = false, SHOW_OLIVETTI = false, SHOW_PENSUM = false;
-
 function drawInstPanel(r, title, l1, l2) {
   box(r[0], r[1], r[2], r[3], "#FAF6EE", "#000000", 1);
   txt(title, r[0] + 6, r[1] + 6);
@@ -156,9 +150,8 @@ CALL_MAP["008_PENSUM"]    = mod_008_pensum;
 // OM007 ModuCsvLoader [EARLY-RETURN GATE — HACIENDA PATTERN], V5
 let SHOW_CSV_BOX = false;
 let CSV_STATUS = "CSV: PARKED (RETURN GATE)";
-
 function mod_007_csv_loader() {
-  return; // Headed off at the pass: remove this line when activating CSV/.dstx loader
+  return;
   if (!SHOW_CSV_BOX && TARGET !== "007_CSV") return;
   drawInstPanel([142, 122, 682, 210], "DST CSV / .DSTX LOADER", CSV_STATUS, "KT-Cell Mode");
 }
@@ -168,68 +161,11 @@ CALL_MAP["007_CSV"] = mod_007_csv_loader;
 // OM008 ModuAudio, V5
 let LAST_PLAYED_FILE = "";
 let AUDIO_MUTED = false;
-let SEA_SND = null;
-
-function stopSondeme() {
-  if (SEA_SND) { SEA_SND.pause(); SEA_SND = null; }
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-}
-function speakFallback(word, lang) {
-  if (AUDIO_MUTED || !("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(word);
-  u.lang = lang; u.rate = 0.95;
-  window.speechSynthesis.speak(u);
-  LAST_PLAYED_FILE = `TTS:${word}`;
-  renderAll();
-}
-function playSondeme(file, word, lang) {
-  if (AUDIO_MUTED || !file) return;
-  stopSondeme();
-  SEA_SND = new Audio(file);
-  LAST_PLAYED_FILE = file;
-  SEA_SND.onerror = () => speakFallback(word, lang);
-  SEA_SND.play().catch(() => speakFallback(word, lang));
-}
-function triggerV4Audio() {
-  const r = V4_DST[V4_IDX];
-  if (!r) return;
-  if (V4_CHAN === 1) playSondeme(r.nson, r.nat, "es-MX");
-  else if (V4_CHAN === 2) playSondeme(r.xson, r.xen, "en-US");
-  else stopSondeme();
-}
-function toggleAuto() {
-  V4_AUTO = !V4_AUTO;
-  if (AUTO_TIMER) { clearInterval(AUTO_TIMER); AUTO_TIMER = null; }
-  if (V4_AUTO) {
-    V4_CHAN = 1; triggerV4Audio();
-    AUTO_TIMER = setInterval(() => {
-      if (V4_CHAN === 1) { V4_CHAN = 2; triggerV4Audio(); }
-      else { V4_IDX = (V4_IDX + 1) % V4_DST.length; V4_CHAN = 1; triggerV4Audio(); }
-      renderAll();
-    }, 1400);
-  } else {
-    V4_CHAN = 0; stopSondeme();
-  }
-}
-function mod_008_audio() {
-  if (!LAST_PLAYED_FILE && !AUDIO_MUTED) return;
-  const tag = AUDIO_MUTED ? "[SND: MUTED]" : `[SND: ${LAST_PLAYED_FILE}]`;
-  txt(tag, 520, 8);
-}
-CALL_MAP["008_AUDIO"] = mod_008_audio;
-// CM008 ModuAudio, V5
-
-
-
-
-// OM008 ModuAudio, V5
-let LAST_PLAYED_FILE = "";
-let AUDIO_MUTED = false;
 let SOUND_ACTIVE = false;
 let SEA_SND = null;
 
 const V4_STAGE = {
-  "0001": { sim: "[LEAP / SALTO]", locus: "ALVEOLAR", rgb: "#C83232" },
+  "0001": { sim: "[LEAP / SALTO]",  locus: "ALVEOLAR", rgb: "#C83232" },
   "0002": { sim: "[DOOR / PUERTA]", locus: "LABIAL",   rgb: "#1E5AA8" },
   "0003": { sim: "[DROP / GOTA]",   locus: "VELAR",    rgb: "#237A4B" }
 };
@@ -353,53 +289,6 @@ function renderAll() {
   mod_007_csv_loader();
   mod_008_audio();
   mod_009_stage();
-}
-
-cv.addEventListener("click", (e) => {
-  const rect = cv.getBoundingClientRect();
-  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-  for (const hb of HIT_BOXES) {
-    if (mx >= hb.r[0] && mx <= hb.r[2] && my >= hb.r[1] && my <= hb.r[3]) {
-      hb.action();
-      renderAll();
-      return;
-    }
-  }
-});
-
-window.addEventListener("keydown", (e) => {
-  const k = e.key.toUpperCase();
-  if (k === "P") { callNextPeck(); }
-  if (k === "M") { AUDIO_MUTED = !AUDIO_MUTED; if (AUDIO_MUTED) stopSondeme(); }
-  renderAll();
-});
-
-renderAll();
-// CM∞ V5 ModuEnd
-</script>
-
-
-
-
-
-  
-
-
-  
-// OM∞ V5 ModuEnd
-function renderAll() {
-  mod_000_frame();
-  mod_001_control();
-  mod_004_grid();
-  mod_002_desk();
-  mod_003_runway();
-  mod_005_v4cell();
-  mod_005_nameplate();
-  mod_006_cardex();
-  mod_007_olivetti();
-  mod_008_pensum();
-  mod_007_csv_loader();
-  mod_008_audio();
 }
 
 cv.addEventListener("click", (e) => {
