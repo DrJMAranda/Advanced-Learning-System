@@ -219,6 +219,173 @@ function mod_008_audio() {
 CALL_MAP["008_AUDIO"] = mod_008_audio;
 // CM008 ModuAudio, V5
 
+
+
+
+// OM008 ModuAudio, V5
+let LAST_PLAYED_FILE = "";
+let AUDIO_MUTED = false;
+let SOUND_ACTIVE = false;
+let SEA_SND = null;
+
+const V4_STAGE = {
+  "0001": { sim: "[LEAP / SALTO]", locus: "ALVEOLAR", rgb: "#C83232" },
+  "0002": { sim: "[DOOR / PUERTA]", locus: "LABIAL",   rgb: "#1E5AA8" },
+  "0003": { sim: "[DROP / GOTA]",   locus: "VELAR",    rgb: "#237A4B" }
+};
+
+function setSoundOff() {
+  SOUND_ACTIVE = false;
+  if (!V4_AUTO) V4_CHAN = 0;
+  renderAll();
+}
+function stopSondeme() {
+  if (SEA_SND) { SEA_SND.pause(); SEA_SND = null; }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  SOUND_ACTIVE = false;
+}
+function speakFallback(word, lang) {
+  if (AUDIO_MUTED || !("speechSynthesis" in window)) { setSoundOff(); return; }
+  const u = new SpeechSynthesisUtterance(word);
+  u.lang = lang; u.rate = 0.95;
+  u.onstart = () => { SOUND_ACTIVE = true; renderAll(); };
+  u.onend   = () => { setSoundOff(); };
+  u.onerror = () => { setSoundOff(); };
+  window.speechSynthesis.speak(u);
+  LAST_PLAYED_FILE = `TTS:${word}`;
+  SOUND_ACTIVE = true;
+  renderAll();
+}
+function playSondeme(file, word, lang) {
+  if (AUDIO_MUTED || !file) return;
+  stopSondeme();
+  let spoken = false;
+  const fallback = () => { if (!spoken) { spoken = true; speakFallback(word, lang); } };
+  SEA_SND = new Audio(file);
+  LAST_PLAYED_FILE = file;
+  SOUND_ACTIVE = true;
+  SEA_SND.onended = () => { setSoundOff(); };
+  SEA_SND.onerror = fallback;
+  SEA_SND.play().catch(fallback);
+}
+function triggerV4Audio() {
+  const r = V4_DST[V4_IDX];
+  if (!r) return;
+  if (V4_CHAN === 1) playSondeme(r.nson, r.nat, "es-MX");
+  else if (V4_CHAN === 2) playSondeme(r.xson, r.xen, "en-US");
+  else { stopSondeme(); renderAll(); }
+}
+function toggleAuto() {
+  V4_AUTO = !V4_AUTO;
+  if (AUTO_TIMER) { clearInterval(AUTO_TIMER); AUTO_TIMER = null; }
+  if (V4_AUTO) {
+    V4_CHAN = 1; triggerV4Audio();
+    AUTO_TIMER = setInterval(() => {
+      if (V4_CHAN === 1) { V4_CHAN = 2; triggerV4Audio(); }
+      else { V4_IDX = (V4_IDX + 1) % V4_DST.length; V4_CHAN = 1; triggerV4Audio(); }
+      renderAll();
+    }, 1600);
+  } else {
+    V4_CHAN = 0; stopSondeme();
+  }
+}
+function mod_008_audio() {
+  const sndState = AUDIO_MUTED ? "MUTED" : (SOUND_ACTIVE ? "ON" : "OFF");
+  const fileTag = LAST_PLAYED_FILE ? ` (${LAST_PLAYED_FILE})` : "";
+  txt(`[SND: ${sndState}${fileTag}]`, 480, 8);
+}
+CALL_MAP["008_AUDIO"] = mod_008_audio;
+// CM008 ModuAudio, V5
+
+// OM009 ModuStage, V5
+const LOCUS_NODES = [
+  { name: "LABIAL",   x: 454, y: 340 },
+  { name: "ALVEOLAR", x: 540, y: 315 },
+  { name: "VELAR",    x: 635, y: 340 },
+  { name: "GLOTTIS",  x: 685, y: 450 }
+];
+
+function mod_009_stage() {
+  const r = V4_DST[V4_IDX];
+  const st = V4_STAGE[r.id] || { sim: "[SIMASIA]", locus: "ALVEOLAR", rgb: "#000000" };
+  const on = SOUND_ACTIVE && !AUDIO_MUTED;
+
+  // Left Em-Grid Bay: SIMASIA (Z3) — strictly ON during sound, OFF when silent
+  box(24, 252, 402, 568, "#FAF6EE", "#000000", 1);
+  box(24, 252, 402, 278, on ? "#000000" : "#FAF6EE", "#000000", 1);
+  txt(`SIMASIA (Z3): ${on ? "ON" : "OFF"}`, 32, 258, on ? "#FAF6EE" : "#000000");
+
+  if (on) {
+    box(64, 320, 362, 490, "#FAF6EE", "#000000", 2);
+    txt(st.sim, 130, 396);
+    txt(V4_CHAN === 1 ? `NAT: ${r.nat}` : `XEN: ${r.xen}`, 148, 430);
+  } else {
+    txt("[DORMANT — AWAITING SOUND]", 92, 402);
+  }
+
+  // Right Em-Grid Bay: COLOREME / LATEREME — fixed locus, binary ON/OFF only
+  box(422, 252, 801, 568, "#FAF6EE", "#000000", 1);
+  box(422, 252, 801, 278, on ? "#000000" : "#FAF6EE", "#000000", 1);
+  txt(`COLOREME / LATEREME: ${on ? "ON" : "OFF"}`, 430, 258, on ? "#FAF6EE" : "#000000");
+
+  for (const node of LOCUS_NODES) {
+    const hit = on && (node.name === st.locus);
+    box(node.x, node.y, node.x + 92, node.y + 34, hit ? st.rgb : "#FAF6EE", "#000000", hit ? 2 : 1);
+    txt(node.name, node.x + 8, node.y + 10, hit ? "#FAF6EE" : "#000000");
+  }
+  txt(on ? `ACTIVE LOCUS: ${st.locus}` : "LOCUS: OFF (NO NEUTRAL DRIFT)", 438, 534);
+}
+CALL_MAP["009_STAGE"] = mod_009_stage;
+// CM009 ModuStage, V5
+
+// OM∞ V5 ModuEnd
+function renderAll() {
+  mod_000_frame();
+  mod_001_control();
+  mod_004_grid();
+  mod_002_desk();
+  mod_003_runway();
+  mod_005_v4cell();
+  mod_005_nameplate();
+  mod_006_cardex();
+  mod_007_olivetti();
+  mod_008_pensum();
+  mod_007_csv_loader();
+  mod_008_audio();
+  mod_009_stage();
+}
+
+cv.addEventListener("click", (e) => {
+  const rect = cv.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  for (const hb of HIT_BOXES) {
+    if (mx >= hb.r[0] && mx <= hb.r[2] && my >= hb.r[1] && my <= hb.r[3]) {
+      hb.action();
+      renderAll();
+      return;
+    }
+  }
+});
+
+window.addEventListener("keydown", (e) => {
+  const k = e.key.toUpperCase();
+  if (k === "P") { callNextPeck(); }
+  if (k === "M") { AUDIO_MUTED = !AUDIO_MUTED; if (AUDIO_MUTED) stopSondeme(); }
+  renderAll();
+});
+
+renderAll();
+// CM∞ V5 ModuEnd
+</script>
+
+
+
+
+
+  
+
+
+  
 // OM∞ V5 ModuEnd
 function renderAll() {
   mod_000_frame();
