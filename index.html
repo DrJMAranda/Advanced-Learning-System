@@ -1,3 +1,4 @@
+<!-- = = // OM Handshake, V5 = = -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,6 +29,15 @@ function txt(str, x, y, color = "#000000") {
   g.font = FONT; g.fillStyle = color; g.textBaseline = "top";
   g.fillText(str, x, y);
 }
+
+const HANDSHAKE_ID = "000 | Hello Net — I am ^&*(";
+function mod_000_frame() {
+  box(0, 0, 825, 638, "#FAF6EE", null);
+  box(1, 1, 824, 637, null, "#8A8D8F", 2);
+  txt(HANDSHAKE_ID, 12, 8);
+}
+CALL_MAP["000_HANDSHAKE"] = mod_000_frame;
+// CM Handshake, V5
 
 
 
