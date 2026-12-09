@@ -299,226 +299,155 @@ CALL_MAP["009_STAGE"] = mod_009_stage;
 
 
 
-// OM0100 ModuViseme, V5
+// Voc872-010 | ModuViseme
+function Voc872_010() {
+  const r = V4_DST[V4_IDX] || V4_DST[0];
+  const st = V4_STAGE[r.id] || { sim: "[LEAP / SALTO]", locus: "ALVEOLAR", rgb: "#1E5AA8" };
+  const vState = SOUND_ACTIVE ? (V4_CHAN === 1 ? "OPEN-NAT" : "OPEN-XEN") : "NEUTRAL";
+
+  // R2C1 Viseme
+  box(12, 354, 274, 578, "#FAF6EE", "#000000", 1);
+  box(12, 354, 274, 380, "#FAF6EE", "#000000", 1);
+  txt(`R2C1 VISEME: ${vState}`, 20, 360);
+  box(32, 394, 254, 544, "#FAF6EE", "#000000", 1);
+  ctx.strokeStyle = "#000000";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  if (SOUND_ACTIVE) {
+    ctx.ellipse(143, 469, 44, V4_CHAN === 1 ? 22 : 16, 0, 0, Math.PI * 2);
+  } else {
+    ctx.moveTo(104, 469);
+    ctx.lineTo(182, 469);
+  }
+  ctx.stroke();
+  txt(`LIPS: ${vState}`, 86, 554);
+
+  // R2C3 Latereme
+  box(550, 354, 813, 578, "#FAF6EE", "#000000", 1);
+  box(550, 354, 813, 380, "#FAF6EE", "#000000", 1);
+  txt(`R2C3 LATEREME: ${SOUND_ACTIVE ? st.locus : "READY"}`, 558, 360);
+  const loci = ["LABIAL", "ALVEOLAR", "VELAR", "GLOTTIS"];
+  for (let i = 0; i < 4; i++) {
+    const lx = 564 + (i % 2) * 122;
+    const ly = 394 + Math.floor(i / 2) * 52;
+    const hit = SOUND_ACTIVE && st.locus === loci[i];
+    box(lx, ly, lx + 112, ly + 36, hit ? st.rgb : "#FAF6EE", "#000000", 1);
+    txt(loci[i], lx + 12, ly + 11, hit ? "#FAF6EE" : "#000000");
+  }
+  txt(`CONGA t=${typeof CONGA_T === "number" ? CONGA_T : 0}`, 564, 554);
+}
+CALL_MAP["Voc872-010"] = Voc872_010;
+const mod_010_viseme = Voc872_010;
+// CM Voc872-010 | ModuViseme
+
+
+// Voc872-011 | ModuLoader
+const GAS_STEPS = [0.75, 0.95, 1.15, 1.35];
+let GAS_IDX = 1;
+function tempoRate() { return GAS_STEPS[GAS_IDX]; }
+function tempoMs() { return Math.round(1600 / tempoRate()); }
+function Voc872_011() {
+  drawV4Box([660, 4, 813, 26], `[L: LOAD (${V4_DST.length})]`, false, () => {
+    V4_IDX = (V4_IDX + 1) % V4_DST.length;
+    V4_CHAN = 0;
+    stopSondeme();
+  });
+  const rate = tempoRate();
+  drawV4Box([594, 30, 813, 52], "", false, () => {
+    GAS_IDX = (GAS_IDX + 1) % GAS_STEPS.length;
+  });
+  const fillW = Math.min(217, Math.round((rate / 1.5) * 217));
+  box(595, 31, 595 + fillW, 51, "#1E7A46", "#1E7A46", 0);
+  txt(`GAS: ${rate.toFixed(2)}x`, 602, 34);
+}
+CALL_MAP["Voc872-011"] = Voc872_011;
+const mod_011_loader = Voc872_011;
+// CM Voc872-011 | ModuLoader
+
+
+// Voc872-012 | ModuPulse
+let PULSE_FR = 0;
+function Voc872_012() {
+  if (SOUND_ACTIVE || V4_AUTO) PULSE_FR = (PULSE_FR + 1) % 1000;
+  const frStr = String(PULSE_FR).padStart(3, "0");
+  const dtStr = (PULSE_FR * 0.04).toFixed(2);
+  const pState = (SOUND_ACTIVE || V4_AUTO) ? "ACTIVE" : "DORMANT";
+  box(12, 54, 813, 78, "#FAF6EE", "#000000", 1);
+  txt(`Voc872-012 | 25 FPS (0.04s) | FR:${frStr} | ΔT:${dtStr}s | PULSE: ${pState}`, 20, 60);
+}
+CALL_MAP["Voc872-012"] = Voc872_012;
+const mod_012_pulse = Voc872_012;
+// CM Voc872-012 | ModuPulse
+
+
+// Voc872-013 | ModuOcseme
 let CONGA_T = 0;
-const V4_VISEME = {
-  "0001": { vis: "OPEN-SPREAD", visOpen: 26, visW: 84, img: "LEAP", past: "SALTÉ / JUMPED",  pres: "SALTO / JUMP",  fut: "SALTARÉ / WILL JUMP" },
-  "0002": { vis: "BILABIAL-OH", visOpen: 22, visW: 54, img: "OPEN", past: "ABRÍ / OPENED",   pres: "ABRO / OPEN",   fut: "ABRIRÉ / WILL OPEN" },
-  "0003": { vis: "WIDE-OPEN",   visOpen: 32, visW: 72, img: "DROP", past: "REGUÉ / WATERED", pres: "RIEGO / WATER", fut: "REGARÉ / WILL WATER" }
+const CONGA_BANK = {
+  "0001": [
+    { nat: "SALTÉ",   xen: "JUMPED",    nsyl: "SAL·TÉ [2]",    xsyl: "JUM·PED [2]" },
+    { nat: "SALTO",   xen: "JUMP",      nsyl: "SAL·TO [2]",    xsyl: "JUMP [1]" },
+    { nat: "SALTARÉ", xen: "WILL JUMP", nsyl: "SAL·TA·RÉ [3]", xsyl: "WILL ·JUMP [2]" }
+  ],
+  "0002": [
+    { nat: "ABRÍ",   xen: "OPENED",    nsyl: "A·BRÍ [2]",    xsyl: "O·PENED [2]" },
+    { nat: "ABRO",   xen: "OPEN",      nsyl: "A·BRO [2]",    xsyl: "O·PEN [2]" },
+    { nat: "ABRIRÉ", xen: "WILL OPEN", nsyl: "A·BRI·RÉ [3]", xsyl: "WILL ·O·PEN [3]" }
+  ],
+  "0003": [
+    { nat: "BEBÍ",   xen: "DRANK",      nsyl: "BE·BÍ [2]",    xsyl: "DRANK [1]" },
+    { nat: "BEBO",   xen: "DRINK",      nsyl: "BE·BO [2]",    xsyl: "DRINK [1]" },
+    { nat: "BEBERÉ", xen: "WILL DRINK", nsyl: "BE·BE·RÉ [3]", xsyl: "WILL ·DRINK [2]" }
+  ]
 };
-const LOCUS_3BAY = [{ name: "LABIAL", x: 568, y: 414 }, { name: "ALVEOLAR", x: 690, y: 414 }, { name: "VELAR", x: 568, y: 464 }, { name: "GLOTTIS", x: 690, y: 464 }];
-function stepConga(d) {
-  if (d > 0) { CONGA_T = (CONGA_T + 1) % 3; if (!CONGA_T) V4_IDX = (V4_IDX + 1) % V4_DST.length; }
-  else { CONGA_T = (CONGA_T + 2) % 3; if (CONGA_T === 2) V4_IDX = (V4_IDX + V4_DST.length - 1) % V4_DST.length; }
+function stepConga(dir) {
+  CONGA_T = (CONGA_T + dir + 3) % 3;
+  if (CONGA_T === 0 && dir > 0) V4_IDX = (V4_IDX + 1) % V4_DST.length;
+  if (CONGA_T === 2 && dir < 0) V4_IDX = (V4_IDX + V4_DST.length - 1) % V4_DST.length;
 }
 function getCongaPair(r) {
-  const vz = V4_VISEME[r.id] || {}, k = CONGA_T === 0 ? "fut" : (CONGA_T === 1 ? "pres" : "past");
-  const s = vz[k] ? vz[k].split("/").map(x => x.trim()) : null;
-  return s && s.length === 2 ? { nat: s[0], xen: s[1] } : { nat: r.nat, xen: r.xen };
+  const row = CONGA_BANK[r.id];
+  return row ? row[CONGA_T] : { nat: r.nat, xen: r.xen, nsyl: r.nat, xsyl: r.xen };
 }
-function drawR1Pane(x1, x2, tag, rec, hdrRgb, tenseKey) {
-  if (!rec) { box(x1, 148, x2, 358, "#FAF6EE", "#B4B4B4", 1); return; }
-  const st = V4_STAGE[rec.id] || { sim: `[${rec.xen}]` }, vz = V4_VISEME[rec.id] || { img: rec.xen }, cx = (x1 + x2) >> 1;
-  box(x1, 148, x2, 358, "#FAF6EE", hdrRgb, tenseKey === "pres" ? 2 : 1);
-  box(x1, 148, x2, 172, hdrRgb, hdrRgb, 1);
-  g.save(); g.textAlign = "center";
-  txt(`${tag}: ${vz.img || rec.xen}`, cx, 154, "#FAF6EE");
-  txt(st.sim, cx, 238, hdrRgb);
-  txt(vz[tenseKey] || `${rec.nat} / ${rec.xen}`, cx, 274, tenseKey === "pres" ? "#000000" : "#444444");
-  g.restore();
-}
-function mod_010_viseme() {
-  const r = V4_DST[V4_IDX], st = V4_STAGE[r.id] || { sim: "[SIMASIA]", locus: "ALVEOLAR", rgb: "#000000" };
-  const vz = V4_VISEME[r.id] || { vis: "OPEN", visOpen: 24, visW: 70 };
-  const on = (V4_CHAN > 0 || SOUND_ACTIVE) && !AUDIO_MUTED, speaking = SOUND_ACTIVE && !AUDIO_MUTED;
-  drawR1Pane(12, 273, "PAST", CONGA_T >= 2 ? r : null, "#6E7377", "past");
-  drawR1Pane(282, 543, "PRESENT", CONGA_T >= 1 ? r : null, "#237A4B", "pres");
-  drawR1Pane(552, 813, "FUTURE", r, "#1E5AA8", "fut");
-  box(12, 366, 273, 576, "#FAF6EE", "#000000", 1);
-  box(12, 366, 273, 390, speaking ? "#000000" : "#FAF6EE", "#000000", 1);
-  txt(`R2C1 VISEME: ${on ? "ON" : "NEUTRAL"}`, 20, 372, speaking ? "#FAF6EE" : "#000000");
-  box(32, 400, 253, 540, "#FAF6EE", "#000000", 1);
-  const cx = 142, cy = 470, hw = vz.visW >> 1, hh = vz.visOpen >> 1;
-  if (on) { box(cx - hw, cy - hh, cx + hw, cy + hh, "#000000", "#000000", 2); txt(vz.vis, 84, 550); }
-  else { g.beginPath(); g.moveTo(cx - 40, cy); g.lineTo(cx + 40, cy); g.stroke(); txt("LIPS: NEUTRAL", 84, 550); }
-  box(552, 366, 813, 576, "#FAF6EE", "#000000", 1);
-  box(552, 366, 813, 390, speaking ? "#000000" : "#FAF6EE", "#000000", 1);
-  txt(`R2C3 LATEREME: ${on ? "ON" : "READY"}`, 560, 372, speaking ? "#FAF6EE" : "#000000");
-  for (const node of LOCUS_3BAY) {
-    const hit = on && (node.name === st.locus);
-    box(node.x, node.y, node.x + 106, node.y + 34, hit ? st.rgb : "#FAF6EE", "#000000", hit ? 2 : 1);
-    txt(node.name, node.x + 8, node.y + 10, hit ? "#FAF6EE" : "#000000");
+function Voc872_013() {
+  const r = V4_DST[V4_IDX] || V4_DST[0];
+  const st = V4_STAGE[r.id] || { sim: "[LEAP / SALTO]", locus: "ALVEOLAR", rgb: "#1E5AA8" };
+  const row = CONGA_BANK[r.id] || [getCongaPair(r), getCongaPair(r), getCongaPair(r)];
+  const tenses = ["PAST", "PRESENT", "FUTURE"];
+  const colors = ["#5A626A", "#1E7A46", "#1E5AA8"];
+  const tag = st.sim.replace(/[\[\]]/g, "").split("/")[0].trim();
+
+  for (let i = 0; i < 3; i++) {
+    const cx = 12 + i * 269;
+    const active = CONGA_T === i;
+    box(cx, 148, cx + 263, 348, "#FAF6EE", active ? colors[i] : "#999999", 1);
+    box(cx, 148, cx + 263, 174, colors[i], colors[i], 0);
+    txt(`${tenses[i]}: ${tag}`, cx + 76, 154, "#FAF6EE");
+    txt(st.sim, cx + 76, 226, active ? colors[i] : "#777777");
+    txt(`${row[i].nat} / ${row[i].xen}`, cx + 68, 256, "#333333");
   }
-  txt(on ? `LOCUS: ${st.locus}` : `CONGA t=${CONGA_T}`, 568, 548);
-}
-CALL_MAP["010_VISEME"] = mod_010_viseme;
-// CM0100 ModuViseme, V5
 
+  // R2C2 Ocsyl Twin
+  const cp = getCongaPair(r);
+  box(278, 354, 546, 578, "#FAF6EE", "#000000", 1);
+  box(278, 354, 546, 380, "#FAF6EE", "#000000", 1);
+  txt("R2C2 OCSYL TWIN (1:1)", 286, 360);
 
-// OM0110 ModuLoader, V5
-const DST_INPUT = document.createElement("input");
-DST_INPUT.type = "file";
-DST_INPUT.accept = ".csv,.dstx,.txt";
-DST_INPUT.style.display = "none";
-document.body.appendChild(DST_INPUT);
-
-function loadDstText(raw) {
-  const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith("#") && !s.startsWith("//"));
-  if (!lines.length) return;
-  const delim = lines[0].includes("|") ? "|" : ",";
-  const nextDst = [];
-  for (const line of lines) {
-    const p = line.split(delim).map(s => s.trim());
-    if (p.length < 5 || p[0].toLowerCase() === "id") continue;
-    const id = p[0];
-    nextDst.push({ id, nat: p[1], xen: p[2], nson: p[3], xson: p[4] });
-    V4_STAGE[id] = {
-      sim:   p[5]  || `[${p[1]} / ${p[2]}]`,
-      locus: (p[9] || "ALVEOLAR").toUpperCase(),
-      rgb:   p[10] || "#C83232"
-    };
-    V4_VISEME[id] = {
-      vis:     p[6] || "OPEN",
-      visOpen: parseInt(p[7], 10) || 24,
-      visW:    parseInt(p[8], 10) || 70
-    };
-  }
-  if (nextDst.length) {
-    stopSondeme();
-    if (V4_AUTO) toggleAuto();
-    V4_DST.length = 0;
-    V4_DST.push(...nextDst);
-    V4_IDX = 0;
-    V4_CHAN = 0;
-    CSV_STATUS = `LOADED: ${nextDst.length} RECS`;
-    renderAll();
-  }
-}
-
-DST_INPUT.addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => loadDstText(reader.result);
-  reader.readAsText(file);
-  DST_INPUT.value = "";
-});
-
-function mod_011_loader() {
-  const r = [664, 4, 813, 24];
-  box(r[0], r[1], r[2], r[3], "#FAF6EE", "#000000", 1);
-  txt(`[L: LOAD (${V4_DST.length})]`, r[0] + 8, r[1] + 5);
-  HIT_BOXES.push({ r, action: () => DST_INPUT.click() });
-}
-CALL_MAP["011_LOADER"] = mod_011_loader;
-// CM0110 ModuLoader, V5
-
-
-
-
-// OM0120 ModuPulse, V5
-const PULSE_MS = 40; // 0.04s = 25 fps DST frame clock
-let PULSE_FRAME = 0;
-let PULSE_TIMER = null;
-
-function ensurePulseClock() {
-  if (PULSE_TIMER) return;
-  PULSE_TIMER = setInterval(() => {
-    if (SOUND_ACTIVE && !AUDIO_MUTED) {
-      PULSE_FRAME++;
-      renderAll();
-    } else if (PULSE_FRAME !== 0) {
-      PULSE_FRAME = 0;
-      renderAll();
+  const bands = [
+    { y: 390, lbl: `NAT: ${cp.nsyl}`, bars: [4, 7, 11, 13, 8, 8, 8, 13, 12, 8, 11, 9] },
+    { y: 482, lbl: `XEN: ${cp.xsyl}`, bars: [5, 8, 12, 10, 7, 7, 8, 12, 11, 7, 5, 4] }
+  ];
+  for (let b = 0; b < 2; b++) {
+    box(290, bands[b].y, 534, bands[b].y + 84, "#FAF6EE", "#BBBBBB", 1);
+    for (let k = 0; k < bands[b].bars.length; k++) {
+      const h = bands[b].bars[k] + (SOUND_ACTIVE ? ((k + PULSE_FR) % 4) : 0);
+      box(352 + k * 9, bands[b].y + 34 - h, 359 + k * 9, bands[b].y + 34, "#3B4CCA", "#3B4CCA", 0);
     }
-  }, PULSE_MS);
-}
-
-function mod_012_pulse() {
-  ensurePulseClock();
-  const active = SOUND_ACTIVE && !AUDIO_MUTED;
-  if (!active) PULSE_FRAME = 0;
-
-  const elapsed = (PULSE_FRAME * 0.04).toFixed(2);
-  const fStr = String(PULSE_FRAME).padStart(3, "0");
-
-  // 25 fps telemetry strip in the open corridor (y: 50..76) above the Em Grid
-  box(12, 50, 813, 76, active ? "#000000" : "#FAF6EE", "#000000", 1);
-  txt(
-    `M012 | 25 FPS (0.04s) | FR:${fStr} | ΔT:${elapsed}s | ${active ? "PULSE: ACTIVE" : "PULSE: DORMANT"}`,
-    20,
-    56,
-    active ? "#FAF6EE" : "#000000"
-  );
-
-  // 25 Hz articulatory micro-pulse inside Bay 2 (Viseme Z2) during active speech
-  if (active) {
-    const r = V4_DST[V4_IDX];
-    const vz = V4_VISEME[r.id] || { visOpen: 24, visW: 70 };
-    const phase = (PULSE_FRAME % 4) - 1.5;
-    const hw = Math.max(12, Math.floor((vz.visW + phase * 6) / 2));
-    const hh = Math.max(4, Math.floor((vz.visOpen + phase * 4) / 2));
-    const cx = 142, cy = 470;
-    box(38, 406, 247, 534, "#FAF6EE", null);
-    box(cx - hw, cy - hh, cx + hw, cy + hh, "#000000", "#000000", 2);
+    txt(bands[b].lbl, 298, bands[b].y + 42, "#3B4CCA");
   }
 }
-CALL_MAP["012_PULSE"] = mod_012_pulse;
-// CM0120 ModuPulse, V5
-
-
-
-
-// OM0130 ModuOcseme, V5
-let TEMPO_VAL = 0.35, TEMPO_DRAG = false;
-function tempoRate() { return +(0.50 + TEMPO_VAL * 1.30).toFixed(2); }
-function tempoMs()   { return Math.round(2400 - TEMPO_VAL * 1700); }
-function setTempoFromX(mx) {
-  TEMPO_VAL = Math.max(0, Math.min(1, (mx - 610) / 203));
-  if (V4_AUTO) { toggleAuto(); toggleAuto(); }
-}
-function cycleTempo() {
-  TEMPO_VAL = TEMPO_VAL > 0.85 ? 0.15 : +(TEMPO_VAL + 0.30).toFixed(2);
-  if (V4_AUTO) { toggleAuto(); toggleAuto(); }
-}
-function syllabify(word) {
-  const parts = String(word || "").match(/[^AEIOUÁÉÍÓÚÜ]*[AEIOUÁÉÍÓÚÜ]+(?:[^AEIOUÁÉÍÓÚÜ](?![AEIOUÁÉÍÓÚÜ]))*/gi);
-  return parts && parts.length ? parts : [String(word || "")];
-}
-function drawOcsemeTwin(label, word, x0, yTop, w, active) {
-  const syls = syllabify(word), wStr = syls.join("·"), pre = `${label}: `, sTxt = `${pre}${wStr} [${syls.length}]`;
-  const fPx = Math.min(18, Math.max(13, Math.floor(w / (sTxt.length * 0.62))));
-  const yBase = yTop + 18 + fPx;
-  g.font = `${fPx}px "IBM Plex Mono", "Courier New", monospace`;
-  const wx0 = x0 + Math.round(g.measureText(pre).width), ww = Math.max(20, Math.round(g.measureText(wStr).width));
-  box(wx0, yBase, wx0 + ww, yBase + 1, active ? "#3F48CC" : "#8A8D8F", null);
-  g.fillStyle = active ? "#3F48CC" : "#666666"; g.textBaseline = "top";
-  g.fillText(sTxt, x0, yBase + 3);
-  if (!active) return;
-  const bars = Math.max(8, Math.min(28, word.length * 2)), step = ww / bars;
-  for (let i = 0; i < bars; i++) {
-    const u = (i + 0.5) / bars, ch = word[Math.min(word.length - 1, Math.floor(u * word.length))] || "";
-    const h = Math.max(4, Math.min(fPx, Math.round((/[AEIOUÁÉÍÓÚÜ]/i.test(ch) ? fPx : fPx * 0.5) * (0.55 + 0.45 * Math.sin(u * Math.PI)))));
-    box(Math.round(wx0 + i * step), yBase - h, Math.round(wx0 + (i + 1) * step - 1), yBase, "#3F48CC", null);
-  }
-}
-function mod_013_ocseme() {
-  const r = V4_DST[V4_IDX], speaking = SOUND_ACTIVE && !AUDIO_MUTED, cp = (typeof getCongaPair === "function") ? getCongaPair(r) : r;
-  const fillW = Math.round(TEMPO_VAL * 203);
-  box(610, 26, 813, 46, "#FAF6EE", "#000000", 1);
-  if (fillW > 2) box(610, 26, 610 + fillW, 46, "#237A4B", "#000000", 1);
-  txt(`GAS: ${tempoRate().toFixed(2)}x`, 618, 30, fillW > 90 ? "#FAF6EE" : "#000000");
-  HIT_BOXES.push({ r: [610, 26, 813, 46], action: () => {} });
-  box(282, 366, 543, 576, "#FAF6EE", "#000000", 1);
-  box(282, 366, 543, 390, speaking ? "#000000" : "#FAF6EE", "#000000", 1);
-  txt("R2C2 OCSYL TWIN (1:1)", 290, 372, speaking ? "#FAF6EE" : "#000000");
-  box(290, 398, 535, 480, "#FAF6EE", "#B4B4B4", 1);
-  box(290, 488, 535, 570, "#FAF6EE", "#B4B4B4", 1);
-  drawOcsemeTwin("NAT", cp.nat, 298, 398, 229, V4_CHAN === 1 || V4_CHAN === 0);
-  drawOcsemeTwin("XEN", cp.xen, 298, 488, 229, V4_CHAN === 2 || V4_CHAN === 0);
-}
-CALL_MAP["013_OCSEME"] = mod_013_ocseme;
-// CM0130 ModuOcseme, V5
+CALL_MAP["Voc872-013"] = Voc872_013;
+const mod_013_ocseme = Voc872_013;
+// CM Voc872-013 | ModuOcseme
 
 
 // OM Laminiscate
