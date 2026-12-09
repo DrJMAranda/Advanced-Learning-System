@@ -107,7 +107,7 @@ CALL_MAP["004_GRID"] = mod_004_grid;
 
 
 
-// OM0050 ModuV4Cell, V5
+// Voc872-005 | ModuV4Cell
 const V4_DST = [
   { id: "0001", nat: "SALTE", xen: "JUMPED", nson: "salte_es.mp3", xson: "jumped_en.mp3" },
   { id: "0002", nat: "ABRO",  xen: "OPEN",   nson: "abro_es.mp3",  xson: "open_en.mp3" },
@@ -121,10 +121,10 @@ function drawV4Box(r, label, inv, action) {
   txt(label, r[0] + 8, r[1] + 8, inv ? "#FAF6EE" : "#000000");
   if (action) HIT_BOXES.push({ r, action });
 }
-function mod_005_v4cell() {
+function Voc872_005() {
   HIT_BOXES.length = 0;
   const r = V4_DST[V4_IDX];
-  drawV4Box([12, 82, 480, 108], `V4:${r.id} [SONDEME]`, false, null);
+  drawV4Box([12, 82, 480, 108], `Voc872:${r.id} [SONDEME]`, false, null);
   drawV4Box([484, 82, 646, 108], "NATSON", V4_CHAN === 1, () => { V4_CHAN = 1; triggerV4Audio(); });
   drawV4Box([650, 82, 813, 108], "XENOSON", V4_CHAN === 2, () => { V4_CHAN = 2; triggerV4Audio(); });
   drawV4Box([12, 112, 408, 140], `N: ${r.nat} (${r.nson})`, V4_CHAN === 1, () => { V4_CHAN = 1; triggerV4Audio(); });
@@ -143,12 +143,12 @@ function mod_005_v4cell() {
     drawV4Box([x, 586, x + 157, 622], btns[i], i === 4 && V4_AUTO, actions[i]);
   }
 }
-CALL_MAP["005_V4CELL"] = mod_005_v4cell;
-// CM0050 ModuV4Cell, V5
+CALL_MAP["Voc872-005"] = Voc872_005;
+const mod_005_v4cell = Voc872_005;
+// CM Voc872-005 | ModuV4Cell
 
 
-
-// OM0060 ModuInstruments [PARKED — OFFICE HOLON ONLY], V5
+// Ofc000-006 | ModuInstruments
 let SHOW_NAMEPLATE = false, SHOW_CARDEX = false, SHOW_OLIVETTI = false, SHOW_PENSUM = false;
 function drawInstPanel(r, title, l1, l2) {
   box(r[0], r[1], r[2], r[3], "#FAF6EE", "#000000", 1);
@@ -156,15 +156,13 @@ function drawInstPanel(r, title, l1, l2) {
   if (l1) txt(l1, r[0] + 6, r[1] + 24);
   if (l2) txt(l2, r[0] + 6, r[1] + 42);
 }
-function mod_005_nameplate() { return; }
-function mod_006_cardex()    { return; }
-function mod_007_olivetti()  { return; }
-function mod_008_pensum()    { return; }
-CALL_MAP["005_NAMEPLATE"] = mod_005_nameplate;
-CALL_MAP["006_CARDEX"]    = mod_006_cardex;
-CALL_MAP["007_OLIVETTI"]  = mod_007_olivetti;
-CALL_MAP["008_PENSUM"]    = mod_008_pensum;
-// CM0060 ModuInstruments [PARKED — OFFICE HOLON ONLY], V5
+function Ofc000_006() { return; }
+CALL_MAP["Ofc000-006"] = Ofc000_006;
+const mod_005_nameplate = Ofc000_006;
+const mod_006_cardex    = Ofc000_006;
+const mod_007_olivetti  = Ofc000_006;
+const mod_008_pensum    = Ofc000_006;
+// CM Ofc000-006 | ModuInstruments
 
 
 
