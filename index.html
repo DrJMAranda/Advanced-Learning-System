@@ -31,7 +31,7 @@ function txt(str, x, y, color = "#000000") {
 
 
 
-// OM000 Handshake, V5
+// OM0000 Handshake, V5
 const HANDSHAKE_ID = "000 | Hello Net — I am ^&*(";
 function mod_000_frame() {
   box(0, 0, 825, 638, "#FAF6EE", null);
@@ -39,11 +39,11 @@ function mod_000_frame() {
   txt(HANDSHAKE_ID, 12, 8);
 }
 CALL_MAP["000_HANDSHAKE"] = mod_000_frame;
-// CM000 Handshake, V5
+// CM0000 Handshake, V5
 
 
 
-// OM001 ModuControl, V5
+// OM0010 ModuControl, V5
 let TARGET = "IDLE";
 const PECK_ORDER = ["001_CONTROL", "004_GRID", "005_V4CELL", "008_AUDIO", "009_STAGE", "010_VISEME", "011_LOADER", "012_PULSE", "013_OCSEME"];
 let PECK_IDX = 0;
@@ -59,28 +59,28 @@ function mod_001_control() {
   txt(`[CALL_MENU: ${TARGET}]  [KT-CELL | P:Peck | M:Mute | L:Load | Click:V4]`, 12, 26);
 }
 CALL_MAP["001_CONTROL"] = mod_001_control;
-// CM001 ModuControl, V5
+// CM0010 ModuControl, V5
 
 
 
-// OM002 ModuDesk [PARKED — OFFICE HOLON ONLY], V5
+// OM0020 ModuDesk [PARKED — OFFICE HOLON ONLY], V5
 const DESK_RC = { left: 142, top: 285, right: 682, bottom: 555 };
 let DESK_SKINNED = false;
 function mod_002_desk() { return; }
 CALL_MAP["002_DESK"] = mod_002_desk;
-// CM002 ModuDesk [PARKED — OFFICE HOLON ONLY], V5
+// CM0020 ModuDesk [PARKED — OFFICE HOLON ONLY], V5
 
 
 
-// OM003 ModuRunway [PARKED — OFFICE HOLON ONLY], V5
+// OM0030 ModuRunway [PARKED — OFFICE HOLON ONLY], V5
 let SHOW_DESK_BOX = false;
 function mod_003_runway() { return; }
 CALL_MAP["003_RUNWAY"] = mod_003_runway;
-// CM003 ModuRunway [PARKED — OFFICE HOLON ONLY], V5
+// CM0030 ModuRunway [PARKED — OFFICE HOLON ONLY], V5
 
 
 
-// OM004 ModuGrid, V5
+// OM0040 ModuGrid, V5
 const GRID_COLS = 20, GRID_ROWS = 20;
 let SHOW_EM_GRID = true;
 function mod_004_grid() {
@@ -98,11 +98,11 @@ function mod_004_grid() {
   g.restore();
 }
 CALL_MAP["004_GRID"] = mod_004_grid;
-// CM004 ModuGrid, V5
+// CM0040 ModuGrid, V5
 
 
 
-// OM005 ModuV4Cell, V5
+// OM0050 ModuV4Cell, V5
 const V4_DST = [
   { id: "0001", nat: "SALTE", xen: "JUMPED", nson: "salte_es.mp3", xson: "jumped_en.mp3" },
   { id: "0002", nat: "ABRO",  xen: "OPEN",   nson: "abro_es.mp3",  xson: "open_en.mp3" },
@@ -139,11 +139,11 @@ function mod_005_v4cell() {
   }
 }
 CALL_MAP["005_V4CELL"] = mod_005_v4cell;
-// CM005 ModuV4Cell, V5
+// CM0050 ModuV4Cell, V5
 
 
 
-// OM006 ModuInstruments [PARKED — OFFICE HOLON ONLY], V5
+// OM0060 ModuInstruments [PARKED — OFFICE HOLON ONLY], V5
 let SHOW_NAMEPLATE = false, SHOW_CARDEX = false, SHOW_OLIVETTI = false, SHOW_PENSUM = false;
 function drawInstPanel(r, title, l1, l2) {
   box(r[0], r[1], r[2], r[3], "#FAF6EE", "#000000", 1);
@@ -159,11 +159,11 @@ CALL_MAP["005_NAMEPLATE"] = mod_005_nameplate;
 CALL_MAP["006_CARDEX"]    = mod_006_cardex;
 CALL_MAP["007_OLIVETTI"]  = mod_007_olivetti;
 CALL_MAP["008_PENSUM"]    = mod_008_pensum;
-// CM006 ModuInstruments [PARKED — OFFICE HOLON ONLY], V5
+// CM0060 ModuInstruments [PARKED — OFFICE HOLON ONLY], V5
 
 
 
-// OM007 ModuCsvLoader [EARLY-RETURN GATE — HACIENDA PATTERN], V5
+// OM0070 ModuCsvLoader [EARLY-RETURN GATE — HACIENDA PATTERN], V5
 let SHOW_CSV_BOX = false;
 let CSV_STATUS = "CSV: PARKED (RETURN GATE)";
 function mod_007_csv_loader() {
@@ -172,11 +172,11 @@ function mod_007_csv_loader() {
   drawInstPanel([142, 122, 682, 210], "DST CSV / .DSTX LOADER", CSV_STATUS, "KT-Cell Mode");
 }
 CALL_MAP["007_CSV"] = mod_007_csv_loader;
-// CM007 ModuCsvLoader [EARLY-RETURN GATE — HACIENDA PATTERN], V5
+// CM0070 ModuCsvLoader [EARLY-RETURN GATE — HACIENDA PATTERN], V5
 
 
 
-// OM008 ModuAudio, V5
+// OM0080 ModuAudio, V5
 let LAST_PLAYED_FILE = "";
 let AUDIO_MUTED = false;
 let SOUND_ACTIVE = false;
@@ -251,10 +251,10 @@ function mod_008_audio() {
   txt(`[SND: ${sndState}${fileTag}]`, 420, 8);
 }
 CALL_MAP["008_AUDIO"] = mod_008_audio;
-// CM008 ModuAudio, V5
+// CM0080 ModuAudio, V5
 
 
-// OM009 ModuStage, V5
+// OM0090 ModuStage, V5
 const LOCUS_NODES = [
   { name: "LABIAL",   x: 454, y: 340 },
   { name: "ALVEOLAR", x: 540, y: 315 },
@@ -292,11 +292,11 @@ function mod_009_stage() {
   txt(on ? `ACTIVE LOCUS: ${st.locus}` : "LOCUS: OFF (NO NEUTRAL DRIFT)", 438, 534);
 }
 CALL_MAP["009_STAGE"] = mod_009_stage;
-// CM009 ModuStage, V5
+// CM0090 ModuStage, V5
 
 
 
-// OM010 ModuViseme, V5
+// OM0100 ModuViseme, V5
 let CONGA_T = 0;
 const V4_VISEME = {
   "0001": { vis: "OPEN-SPREAD", visOpen: 26, visW: 84, img: "LEAP", past: "SALTÉ / JUMPED",  pres: "SALTO / JUMP",  fut: "SALTARÉ / WILL JUMP" },
@@ -349,10 +349,10 @@ function mod_010_viseme() {
   txt(on ? `LOCUS: ${st.locus}` : `CONGA t=${CONGA_T}`, 568, 548);
 }
 CALL_MAP["010_VISEME"] = mod_010_viseme;
-// CM010 ModuViseme, V5
+// CM0100 ModuViseme, V5
 
 
-// OM011 ModuLoader, V5
+// OM0110 ModuLoader, V5
 const DST_INPUT = document.createElement("input");
 DST_INPUT.type = "file";
 DST_INPUT.accept = ".csv,.dstx,.txt";
@@ -408,12 +408,12 @@ function mod_011_loader() {
   HIT_BOXES.push({ r, action: () => DST_INPUT.click() });
 }
 CALL_MAP["011_LOADER"] = mod_011_loader;
-// CM011 ModuLoader, V5
+// CM0110 ModuLoader, V5
 
 
 
 
-// OM012 ModuPulse, V5
+// OM0120 ModuPulse, V5
 const PULSE_MS = 40; // 0.04s = 25 fps DST frame clock
 let PULSE_FRAME = 0;
 let PULSE_TIMER = null;
@@ -461,12 +461,12 @@ function mod_012_pulse() {
   }
 }
 CALL_MAP["012_PULSE"] = mod_012_pulse;
-// CM012 ModuPulse, V5
+// CM0120 ModuPulse, V5
 
 
 
 
-// OM013 ModuOcseme, V5
+// OM0130 ModuOcseme, V5
 let TEMPO_VAL = 0.35, TEMPO_DRAG = false;
 function tempoRate() { return +(0.50 + TEMPO_VAL * 1.30).toFixed(2); }
 function tempoMs()   { return Math.round(2400 - TEMPO_VAL * 1700); }
@@ -515,10 +515,10 @@ function mod_013_ocseme() {
   drawOcsemeTwin("XEN", cp.xen, 298, 488, 229, V4_CHAN === 2 || V4_CHAN === 0);
 }
 CALL_MAP["013_OCSEME"] = mod_013_ocseme;
-// CM013 ModuOcseme, V5
+// CM0130 ModuOcseme, V5
 
 
-// OM∞ V5 ModuEnd
+// OM Laminiscate
 function renderAll() {
   mod_000_frame();
   mod_001_control();
@@ -561,7 +561,7 @@ window.addEventListener("keydown", (e) => {
 });
 
 renderAll();
-// CM∞ V5 ModuEnd
 </script>
 </body>
 </html>
+<!-- = = // CM Laminiscate = = -->
