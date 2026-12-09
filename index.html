@@ -37,19 +37,10 @@ function mod_Hnd000_000() {
   txt(HANDSHAKE_ID, 12, 8);
 }
 CALL_MAP["Hnd000-000"] = mod_Hnd000_000;
+
+const mod_000_frame = mod_Hnd000_000;
+CALL_MAP["000_HANDSHAKE"] = mod_Hnd000_000;
 // CM Hnd000-000 | Handshake
-
-
-
-// OM0000 Handshake, V5
-const HANDSHAKE_ID = "000 | Hello Net — I am ^&*(";
-function mod_000_frame() {
-  box(0, 0, 825, 638, "#FAF6EE", null);
-  box(1, 1, 824, 637, null, "#8A8D8F", 2);
-  txt(HANDSHAKE_ID, 12, 8);
-}
-CALL_MAP["000_HANDSHAKE"] = mod_000_frame;
-// CM0000 Handshake, V5
 
 
 
