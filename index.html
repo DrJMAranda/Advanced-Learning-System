@@ -44,23 +44,27 @@ CALL_MAP["000_HANDSHAKE"] = mod_Hnd000_000;
 
 
 
-// OM0010 ModuControl, V5
+// Voc872-001 | ModuControl
 let TARGET = "IDLE";
-const PECK_ORDER = ["001_CONTROL", "004_GRID", "005_V4CELL", "008_AUDIO", "009_STAGE", "010_VISEME", "011_LOADER", "012_PULSE", "013_OCSEME"];
+const PECK_ORDER = [
+  "Voc872-001", "Voc872-004", "Voc872-005", "Voc872-007",
+  "Voc872-008", "Voc872-009", "Voc872-010", "Voc872-011",
+  "Voc872-012", "Voc872-013"
+];
 let PECK_IDX = 0;
 
 function gotobyname(name) {
-  TARGET = CALL_MAP[name] ? name : "001_CONTROL";
+  TARGET = CALL_MAP[name] ? name : "Voc872-001";
 }
 function callNextPeck() {
   PECK_IDX = (PECK_IDX + 1) % PECK_ORDER.length;
   gotobyname(PECK_ORDER[PECK_IDX]);
 }
-function mod_001_control() {
-  txt(`[CALL_MENU: ${TARGET}]  [KT-CELL | P:Peck | M:Mute | L:Load | Click:V4]`, 12, 26);
+function Voc872_001() {
+  txt(`Voc872-001 | [CALL: ${TARGET}] [P:Peck | M:Mute | L:Load | Click:V4]`, 12, 26);
 }
-CALL_MAP["001_CONTROL"] = mod_001_control;
-// CM0010 ModuControl, V5
+CALL_MAP["Voc872-001"] = Voc872_001;
+// CM Voc872-001 | ModuControl
 
 
 
